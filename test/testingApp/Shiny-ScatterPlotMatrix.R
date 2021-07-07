@@ -1,0 +1,335 @@
+library(shiny)
+library(shinyjs)
+# unload 'scatterPlotMatrix' (only useful for development)
+# detach("package:scatterPlotMatrix", unload=TRUE)
+library(scatterPlotMatrix)
+
+# load 'htmlwidgets' (useful for 'Save As Html" action)
+library(htmlwidgets)
+
+###############################
+#  Define client user interface
+###############################
+
+ui <- fluidPage(
+  useShinyjs(),  # Set up shinyjs
+  # Populate with some widgets
+  titlePanel("Fake NextStep"),
+  wellPanel(
+    fluidRow(
+      column(
+        2,
+        numericInput("sampleSize", "Sample Size:", "1000")
+      ),
+      column(
+        2,
+        numericInput("columnCount", "Column Count:", "12")
+      ),
+      column(
+        2,
+        checkboxInput("rotateTitleCB", "Rotate Titles", FALSE)
+      ),
+      column(
+        2,
+        checkboxInput("columnLabelsCB", "Give labels to use in place of column names", FALSE)
+      )
+    ),
+    fluidRow(
+      column(
+        2,
+        selectInput("distribType", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+      ),
+      column(
+        2,
+        checkboxInput("linearRegressionCB", "Linear Regression", FALSE)
+      ),
+      column(
+        2,
+        checkboxInput("loessCB", "Local Polynomial Regression", FALSE)
+      ),
+      column(
+        2,
+        selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
+      ),
+      column(
+        2,
+        selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+      )
+    ),
+    fluidRow(
+      column(
+        2,
+        selectInput("colSelect", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+      ),
+      column(
+        2,
+        selectInput("inputColumnsSelect", "Input Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+      ),
+      column(
+        2,
+        selectInput("categoricalColumnsSelect", "Categorical Columns:", choices = list("1/3" = 3, "1/4" = 4), selected = "1/3")
+      )
+    )
+  ),
+  actionButton("buildAction", "Generate Sampling & Build Scatter Plot Matrix"),
+  br(),
+  br(),
+  wellPanel(
+    fluidRow(
+      column(
+        2,
+        selectInput("distribType2", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+      ),
+      column(
+        2,
+        checkboxInput("linearRegressionCB2", "Linear Regression", FALSE)
+      ),
+      column(
+        2,
+        checkboxInput("loessCB2", "Local Polynomial Regression", FALSE)
+      ),
+      column(
+        2,
+        selectInput("continuousCsSelect2", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
+      ),
+      column(
+        2,
+        selectInput("categoricalCsSelect2", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+      )
+    ),
+    fluidRow(
+      column(
+        2,
+        selectInput("colSelect2", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3, "Add First Four" = 4), selected = "All")
+      ),
+      column(
+        2,
+        selectInput("zAxisSelect2", "Z Axis:", character(0))
+      ),
+      column(
+        2,
+        checkboxInput("zAxisUsedCB2", "Use Z Axis", FALSE)
+      ),
+      column(
+        2,
+        selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
+      ),
+      column(
+        2,
+        actionButton("downloadButton", "Download Widget")
+      ),
+      column(
+        2,
+        downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
+      )
+    )
+  ),
+  fluidRow(
+    column(
+      12,
+      scatterPlotMatrixOutput("scatterPlotMatrix", height = 960), 
+      align="center"
+    )
+  )
+)
+
+#####################
+# Define server logic
+#####################
+
+server <- function(input, output, session) {
+  
+  All <- function(names) {
+    sapply(1:length(names), function(i) TRUE)
+  }
+  Odd <- function(names) {
+    sapply(1:length(names), function(i) (i %% 2) == 1)
+  }
+  Even <- function(names) {
+    sapply(1:length(names), function(i) i %% 2 == 0)
+  }
+  None <- function(names) {
+    sapply(1:length(names), function(i) FALSE)
+  }
+  colSelectFnList <- c(All, Odd, Even)
+  histoSelectFnList <- c(All, Odd, Even, None)
+  inputColumnsSelectFnList <- c(All, Odd, Even)
+
+  # Create Reactive expression which generates fake data based on 'input$buildAction' changes
+  fakeData <- eventReactive(input$buildAction, {
+    columnNames <- sapply(1:input$columnCount, function(i) paste("Col", i, sep = ""))
+    columnLabels <- sapply(1:input$columnCount, function(i) paste("Long-name<br>for<br>column", i, sep = " "))
+    categoricalColumnsRatio <- as.numeric(isolate(input$categoricalColumnsSelect))
+    categorical <- sapply(1:input$columnCount, function(i) {
+      if (i %% categoricalColumnsRatio == 1) {
+        catId <- (i + categoricalColumnsRatio - 1) / categoricalColumnsRatio
+        prefix <- paste("Cat", catId, "-", sep = "")
+        return(paste(prefix, c(1:(catId * 2)), sep = ""))
+      }
+      return(NULL)
+    })
+    mat <- sapply(1:input$columnCount, function(i) {
+      if (i %% categoricalColumnsRatio == 1) {
+        return(sample(categorical[[i]], size = input$sampleSize, replace = T))
+      }
+      if (i %% 2 == 0) {
+        return(10^(i %% 24) * rnorm(input$sampleSize, 35, 5))
+      }
+      return(10^-(i %% 24) * runif(input$sampleSize, -i, i))
+    })
+
+    toreturn <- {}
+    toreturn$data <- data.frame(mat)
+    names(toreturn$data) <- columnNames
+    toreturn$categorical <- categorical
+    toreturn$columnLabels <- columnLabels
+    toreturn
+  })
+
+  # If 'buildAction' has been clicked ...
+  output$scatterPlotMatrix <- renderScatterPlotMatrix({
+    args <- fakeData()
+    dataForDownload <<- args$data
+    dimNames <- colnames(args$data)
+
+    inputColumnsIndex <- as.numeric(isolate(input$inputColumnsSelect))
+    inputColumns <- as.logical(inputColumnsSelectFnList[[inputColumnsIndex]](dimNames))
+
+    colFnIndex <- as.numeric(isolate(input$colSelect))
+    keptColumns <- as.logical(colSelectFnList[[colFnIndex]](dimNames))
+
+    linearFlag <- ifelse(isolate(input$linearRegressionCB), 1, 0)
+    loessFlag <- ifelse(isolate(input$loessCB), 2, 0)
+
+    scatterPlotMatrix(
+      data = args$data,
+      controlWidgets = NULL,
+      categorical = args$categorical,
+      inputColumns = inputColumns,
+      keptColumns = keptColumns,
+      distribType = as.numeric(isolate(input$distribType)),
+      regressionType = linearFlag + loessFlag,
+      rotateTitle = isolate(input$rotateTitleCB),
+      columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
+      continuousCS = as.character(isolate(input$continuousCsSelect)),
+      categoricalCS = as.character(isolate(input$categoricalCsSelect)),
+      eventInputId = "myPlotEvent"
+    )
+  })
+
+  observe({
+    axisInit <<- TRUE
+    choices = colnames(fakeData()$data)
+    updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = character(0))
+    axisInit <<- FALSE
+  })
+
+  # If 'myPlotEvent' has been changed ...
+  observeEvent(input$myPlotEvent, {
+    if (axisInit == FALSE && !is.null(input$myPlotEvent) && input$myPlotEvent$type == "selectionChange") {
+      eventValue = input$myPlotEvent$value
+      if (length(eventValue) != 0) {
+        selection = eventValue[[1]]
+        choices = isolate(colnames(fakeData()$data))
+        updateCheckboxInput(session, "zAxisUsedCB2", value = !is.null(selection$zDim))
+        if (!is.null(selection$zDim)) {
+          updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = selection$zDim)
+        }
+      }
+    }
+  })
+
+  # If 'distribType2' has been changed ...
+  observeEvent(input$distribType2, {
+    scatterPlotMatrix::setDistribType("scatterPlotMatrix", input$distribType2)
+  })
+
+  # If 'linearRegressionCB2' or 'loessCB2' have been changed ...
+  observe({
+    linearFlag <- ifelse(input$linearRegressionCB2, 1, 0)    
+    loessFlag <- ifelse(input$loessCB2, 2, 0)    
+    scatterPlotMatrix::setRegressionType("scatterPlotMatrix", linearFlag + loessFlag)
+  })
+
+  # If 'continuousCsSelect2' has been changed ...
+  observeEvent(input$continuousCsSelect2, {
+    scatterPlotMatrix::setContinuousColorScale("scatterPlotMatrix", input$continuousCsSelect2)
+  })
+
+  # If 'categoricalCsSelect2' has been changed ...
+  observeEvent(input$categoricalCsSelect2, {
+    scatterPlotMatrix::setCategoricalColorScale("scatterPlotMatrix", input$categoricalCsSelect2)
+  })
+
+  observe({
+    scatterPlotMatrix::changeMouseMode("scatterPlotMatrix", input$mouseMode)
+  })
+  
+  # If 'colSelect2' has been changed ...
+  observeEvent(input$colSelect2, {
+    args <- fakeData()
+    dimNames <- colnames(args$data)
+    colFnIndex <- as.numeric(isolate(input$colSelect2))
+    if (colFnIndex == 4) {
+      keptColumns <- list()
+      for (i in 1:4) {
+        keptColumns[dimNames[i]] <- list(TRUE)
+      }
+      scatterPlotMatrix::setKeptColumns("scatterPlotMatrix", keptColumns)
+    }
+    else {
+      keptColumns <- as.logical(colSelectFnList[[colFnIndex]](dimNames))
+      scatterPlotMatrix::setKeptColumns("scatterPlotMatrix", keptColumns)
+    }
+  })
+
+  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
+  observeEvent(input$downloadButton, {
+      scatterPlotMatrix::getPlotConfig("scatterPlotMatrix", "ConfigForDownload")
+  })
+
+  # When the 'ConfigForDownload' reactive input is changed, create a scatterPlotMatrix and save it by emulating a click on 'associatedDownloadButton'
+  observeEvent(input$ConfigForDownload, {
+    spmForDownload <<- scatterPlotMatrix(
+      data = dataForDownload,
+      controlWidgets = NULL,
+      categorical = input$ConfigForDownload$categorical,
+      inputColumns = input$ConfigForDownload$inputColumns,
+      keptColumns = input$ConfigForDownload$keptColumns,
+      zAxisDim = input$ConfigForDownload$zAxisDim,
+      distribType = as.numeric(input$ConfigForDownload$distribType),
+      regressionType = as.numeric(input$ConfigForDownload$regressionType),
+      rotateTitle = input$ConfigForDownload$rotateTitle,
+      columnLabels = input$ConfigForDownload$columnLabels,
+      continuousCS = input$ConfigForDownload$continuousCS,
+      categoricalCS = input$ConfigForDownload$categoricalCS
+    )
+    shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+  })
+
+  # if a click on 'associatedDownloadButton' occured, save 'spmForDownload' widget (previously created)
+  output$associatedDownloadButton <- downloadHandler(
+    filename = function() {
+      paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")
+    },
+    content = function(tmpContentFile) {
+      saveWidget(spmForDownload, tmpContentFile)
+    }
+  )
+
+  observeEvent(input$zAxisSelect2, {
+    if (axisInit == FALSE) {
+      scatterPlotMatrix::setZAxis("scatterPlotMatrix", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
+    }
+  })
+  
+  observeEvent(input$zAxisUsedCB2, {
+    scatterPlotMatrix::setZAxis("scatterPlotMatrix", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
+  })
+  
+}
+
+##########################
+# Create Shiny app objects
+##########################
+shinyApp(ui, server)

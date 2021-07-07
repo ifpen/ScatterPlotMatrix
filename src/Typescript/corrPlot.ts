@@ -1,0 +1,527 @@
+// eslint-disable-next-line no-unused-vars
+namespace spm {
+    export class CorrPlot {
+        static readonly padding = { r: 10, t: 10 };
+        // static readonly padding = { l: 30, r: 10, b: 30, t: 10 };
+
+        bindto: string;
+
+        spData: SpData;
+
+        index: number;
+
+        width: number = 0;
+
+        height: number = 0;
+
+        xColumn: Column;
+
+        yColumn: Column;
+
+        zColumn: Column | null;
+
+        row: number;
+
+        col: number;
+
+        continuousCsId: string;
+
+        categoricalCsId: string;
+
+        axisVisibility = { xTitle: true, xValues: true, yTitle: true, yValues: true };
+
+        catColorScale: d3.ScaleOrdinal<number, string>;
+
+        constructor(spData: SpData, config: PlotConfig) {
+            this.spData = spData;
+
+            this.bindto = config.bindto;
+            this.index = config.index;
+            this.xColumn = spData.columns[spData.dimensions[0]];
+            this.yColumn = spData.columns[spData.dimensions[0]];
+            this.zColumn = null;
+            this.row = config.row;
+            this.col = config.col;
+            this.continuousCsId = config.continuousCsId;
+            this.categoricalCsId = config.categoricalCsId;
+            this.axisVisibility = config.axisVisibility;
+
+            this.catColorScale = SpConst.CATEGORIAL_CS[this.categoricalCsId];
+        }
+
+        setXColumn(column: Column) {
+            this.xColumn = column;
+        }
+
+        setYColumn(column: Column) {
+            this.yColumn = column;
+        }
+
+        setZColumn(column: Column | null) {
+            this.zColumn = column;
+        }
+
+        formatXValue(value: number | { valueOf(): number; }) {
+            return this.xColumn.formatedValue(value);
+        }
+
+        formatYValue(value: number | { valueOf(): number; }) {
+            return this.yColumn.formatedValue(value);
+        }
+
+        formatZValue(value: number | { valueOf(): number; }) {
+            return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
+        }
+
+        draw(updateType: UpdateType) {
+            const thisPlot = this;
+
+            this.updateZScale();
+
+            const plotSelection = this.plotSelection();
+
+            plotSelection.select(".corrPlotArea").remove();
+
+            const areaSelection = plotSelection.append("g")
+                .attr("class", "corrPlotArea")
+                .attr("transform", "translate(0," + CorrPlot.padding.t + ")");
+
+            const cpBorder = areaSelection.append("rect")
+                .attr("class", "cpBorder")
+                .attr("width", this.width - CorrPlot.padding.r)
+                .attr("height", this.height - CorrPlot.padding.t)
+                .on("mouseover", function() {
+                    thisPlot.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, thisPlot);
+                })
+                .on("mouseout", function() {
+                    const coord = d3.mouse(this);
+                    if (coord[0] < 0 || coord[0] > thisPlot.width 
+                    || coord[1] < 0 || coord[0] > thisPlot.width) {
+                        thisPlot.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, null);
+                    }
+                })
+
+            if (this.xColumn.categories === null && this.yColumn.categories === null) {
+                this.drawCCTreemap(updateType, areaSelection);
+            }
+            else {
+                this.drawNA(updateType, areaSelection);
+                cpBorder.classed("cpNaBorder", true);
+            }
+        }
+
+        hlGraph(highlight: boolean) {
+            const plotSelection = this.plotSelection();
+            if (this.xColumn.categories === null && this.yColumn.categories === null) {
+                plotSelection.select(".cpBorder")
+                    .classed("hlGraph", highlight);
+                // plotSelection.select("circle.Root")
+                //     .classed("hlGraph", highlight);
+            }
+            else {
+                plotSelection.select(".cpBorder")
+                    .classed("hlGraph", highlight);
+            }
+        }
+
+        plotSelection(plotSelection?: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>) {
+            if (plotSelection) {
+                return plotSelection;
+            }
+            const thisPlot = this;
+
+            const mspGroup = d3.select(this.bindto + " .mspGroup");
+            return mspGroup.selectAll<SVGGElement, CorrPlot>(".corrPlot")
+                .filter(function (plot) {
+                    return plot.row === thisPlot.row && plot.col === thisPlot.col;
+                });
+        }
+
+        // eslint-disable-next-line max-lines-per-function
+        private drawCCTreemap(
+            _updateType: UpdateType,
+            areaSelection: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>
+        ) {
+            const thisPlot = this;
+
+            const corrValues = this.corrValues();
+
+            const packLayout = d3.pack()
+                .size([this.width - CorrPlot.padding.r, this.height - CorrPlot.padding.t])
+                .padding(2)
+
+            const rootNode = d3.hierarchy(corrValues)
+
+            rootNode.sum(function (d) {
+                return Math.abs(d.value);
+            });
+
+            packLayout(rootNode);
+
+            areaSelection
+                .selectAll("circle")
+                .data(rootNode.descendants())
+                .enter()
+                .append("circle")
+                .attr("class", d => d.data.clazz)
+                .attr("cx", d => {
+                    // @ts-ignore - x property added by 'd3.pack'
+                    const cx = d.x;
+                    if (isNaN(cx)) {
+                        if (d.data.keptCount > 1) {
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                        }
+                        return 0;
+                    }
+                    return cx;
+                })
+                .attr("cy", d => {
+                    // @ts-ignore - x property added by 'd3.pack'
+                    const cy = d.y;
+                    if (isNaN(cy)) {
+                        if (d.data.keptCount > 1) {
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                        }
+                        return 0;
+                    }
+                    return cy;
+                })
+                .attr("r", d => { 
+                    // @ts-ignore - r property added by 'd3.pack'
+                    const r = d.r;
+                    if (isNaN(r)) {
+                        if (d.data.keptCount > 1) {
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                        }
+                        return 0;
+                    }
+                    return r;
+                })
+                .on("mouseover", function(node: d3.HierarchyNode<CorrValues>) {
+                    thisPlot.mouseoverCircle(this, node);
+                })
+                .on("mouseout", function() {
+                    thisPlot.mouseout(d3.select(this));
+                })
+                .filter(d => d.data.clazz !== "Root" && d.data.clazz !== "Remaining" )
+                .attr("fill", function (d) {
+                    if (d.data.clazz === "All") {
+                        return "grey";
+                    }
+                    const catIndex = + d.data.name;
+                    return thisPlot.catColorScale(catIndex);
+                });
+        }
+
+        private drawNA(
+            _updateType: UpdateType,
+            areaSelection: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>
+        ) {
+            const corrText = "NA";
+            const fontSize = (this.height / 5) + "px";
+
+            areaSelection.append("text")
+                .attr("class", "corrNumber")
+                .attr("x", (this.width - CorrPlot.padding.r) / 2)
+                .attr("y", (this.height - CorrPlot.padding.t) / 2)
+                .attr("font-size", fontSize)
+                .attr("text-anchor", "middle")
+                .attr("dominant-baseline", "middle")
+                .text(corrText);
+        }
+
+        // eslint-disable-next-line max-lines-per-function
+        private corrValues() {
+            const corrValues: CorrValues = {
+                name: "Root",
+                clazz: "Root",
+                children: [],
+                value: NaN,
+                pointsCount: NaN,
+                keptCount: NaN
+            };
+
+            // About Pearson correlation for all points
+            const corr = CorrPlot.getPearsonCorrelation(
+                this.spData.cutData().map(row => row[this.xColumn.dim]),
+                this.spData.cutData().map(row => row[this.yColumn.dim])
+            );
+            corrValues.children.push({
+                name: "All",
+                clazz: "All",
+                children: [],
+                value: corr,
+                pointsCount: this.spData.sampleData.length,
+                keptCount: this.spData.cutData().length
+            });
+
+            // About Pearson correlation for each category of points
+            let corrCount = 1;
+            let corrCumul = Math.abs(corr);
+            const zColumn = this.zColumn;
+            if (zColumn !== null && zColumn.categories) {
+                const categories = zColumn.categories;
+                categories.forEach((cat, i) => {
+                    const filteredData = this.spData.cutData().filter(row => {
+                        const catIndex = row[zColumn.dim];
+                        return categories[catIndex] === cat;
+                    });
+                    const catCorr = CorrPlot.getPearsonCorrelation(
+                        filteredData.map(row => row[this.xColumn.dim]),
+                        filteredData.map(row => row[this.yColumn.dim])
+                    );
+                    const catData = this.spData.sampleData.filter(row => {
+                        const catIndex = row[zColumn.dim];
+                        return categories[catIndex] === cat;
+                    });
+                    corrValues.children.push({
+                        name: i.toString(),
+                        clazz: "Cat",
+                        children: [],
+                        value: catCorr,
+                        pointsCount: catData.length,
+                        keptCount: filteredData.length
+                    });
+                    corrCount = corrCount + 1;
+                    corrCumul = corrCumul + Math.abs(catCorr);
+                });
+            }
+
+            // About circle representing total uncorrelation
+            corrValues.children.push({
+                name: "Remaining",
+                clazz: "Remaining",
+                children: [],
+                value: corrCount - corrCumul,
+                pointsCount: NaN,
+                keptCount: NaN
+            });
+            return corrValues;
+        }
+
+        private static rootNode(node: d3.HierarchyNode<CorrValues>) {
+            let rootNode = node;
+            while (rootNode.parent !== null) {
+                rootNode = rootNode.parent;
+            }
+            return rootNode;
+        }
+
+        // eslint-disable-next-line max-lines-per-function
+        private mouseoverCircle(
+            circle: SVGCircleElement,
+            node: d3.HierarchyNode<CorrValues>
+        ) {
+            this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
+
+            const circleSelection = d3.select(circle);
+
+            const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
+
+            const circleBound = circle.getBoundingClientRect();
+            const r = +circleSelection.attr("r");
+
+            d3.select(this.bindto + " .mspTooltip").remove();
+            const mspDiv = d3.select(this.bindto + " .mspDiv")
+            const tooltip = mspDiv.append("div")
+                .attr("class", "mspTooltip")
+                .style("display", "block")
+                .style("left", (circleBound.x - xParent + r * Math.sqrt(3) + 10) + "px")
+                .style("top", (circleBound.y - yParent + r * Math.sqrt(3)) + "px");
+
+            tooltip.append("div")
+                .attr("class", "title")
+                .html("Correlation Circular Treemap");
+
+            if (typeof node.data === "undefined") {
+                this.mouseoverCircleRoot(circleSelection, node);
+                return;
+            }
+
+            switch (node.data.clazz) {
+                case "All": 
+                    this.mouseoverCircleAll(circleSelection, node);
+                    break;
+            
+                case "Cat": 
+                    this.mouseoverCircleCat(circleSelection, node);
+                    break;
+            
+                case "Remaining": 
+                    // this.mouseoverCircleRemaining(circleSelection, node);
+                    this.mouseoverCircleRoot(circleSelection, node);
+                break;
+            
+                case "Root": 
+                    this.mouseoverCircleRoot(circleSelection, node);
+                    break;
+            
+                default:
+                    break;
+            }
+
+            const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
+                .attr("class", "subTipDiv");
+
+            subTipDiv.append("div")
+                .html(`x: ${this.xColumn.label.replace(/<br>/gi, " ")}`);
+            subTipDiv.append("div")
+                .html(`y: ${this.yColumn.label.replace(/<br>/gi, " ")}`);
+        }
+
+        private mouseoverCircleAll(
+            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
+            node: d3.HierarchyNode<CorrValues>
+        ) {
+            const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
+                .attr("class", "subTipDiv");
+
+            const color = "grey";
+
+            subTipDiv.append("div")
+                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(node.data.value)}</span>`);
+
+            const zColumn = this.zColumn;
+            if (zColumn !== null && zColumn.categories) {
+                subTipDiv.append("div")
+                    .html(`Correlation, whatever the value of ${zColumn.label.replace(/<br>/gi, " ")}`);
+            }
+
+            subTipDiv.append("div")
+                .html(`Number of points: ${node.data.keptCount} (cut points: ${node.data.pointsCount - node.data.keptCount})`);
+    }
+
+        private mouseoverCircleCat(
+            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
+            node: d3.HierarchyNode<CorrValues>
+        ) {
+            const zColumn = this.zColumn;
+            if (!zColumn || !zColumn.categories) {
+                console.log("'mouseoverCircleCat' called, but Z column is not categorial");
+                return;
+            }
+            const thisPlot = this;
+
+            const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
+                .attr("class", "subTipDiv");
+
+            const category = zColumn.categories[+node.data.name];
+            const catIndex = + node.data.name;
+            const color = thisPlot.catColorScale(catIndex);
+
+            subTipDiv.append("div")
+                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(node.data.value)}</span>`);
+                
+            subTipDiv.append("div")
+                .html(`Correlation when ${zColumn.label.replace(/<br>/gi, " ")} = ${category}`);
+                
+            subTipDiv.append("div")
+                .html(`Number of points: ${node.data.keptCount} (cut points: ${node.data.pointsCount - node.data.keptCount})`);
+        }
+
+        // private mouseoverCircleRemaining(
+        //     _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
+        //     node: d3.HierarchyNode<CorrValues>
+        // ) {
+        //     const tooltip = d3.select(this.bindto + " .mspTooltip");
+
+        //     if (this.zColumn.categories) {
+        //         tooltip.append("div")
+        //             .html(`Σ(1 - |correlation|): ${ExpFormat.format(node.data.value)}`);
+        //     }
+        //     else {
+        //         tooltip.append("div")
+        //             .html(`1 - |correlation|: ${ExpFormat.format(node.data.value)}`);
+        //     }
+        // }
+
+        private mouseoverCircleRoot(
+            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
+            node: d3.HierarchyNode<CorrValues>
+        ) {
+            const rootNode = CorrPlot.rootNode(node);
+            rootNode.descendants().forEach(childNode => {
+                switch (childNode.data.clazz) {
+                    case "All": {
+                        this.mouseoverCircleAll(_circleSelection, childNode);
+                        break;
+                    }
+                    case "Cat": {
+                        this.mouseoverCircleCat(_circleSelection, childNode);
+                        break;
+                    }
+                    // case "Remaining": {
+                    //     this.mouseoverCircleRemaining(_circleSelection, childNode);
+                    //     break;
+                    // }
+                    default:
+                        break;
+                }
+            });
+        }
+
+        private mouseout(
+            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>
+        ) {
+            d3.select(this.bindto + " .mspTooltip").style("display", "none");
+        }
+
+        private updateZScale() {
+            const zColumn = this.zColumn;
+            if (zColumn !== null && zColumn.categories !== null) {
+                const zMax = zColumn.domain()[1];
+                this.catColorScale = SpConst.CATEGORIAL_CS[this.categoricalCsId]
+                    .domain(d3.range(zMax));
+            }
+        }
+
+        private static getPearsonCorrelation(x: number[], y: number[]) {
+                // Source: https://memory.psych.mun.ca/tech/js/correlation.shtml
+                let shortestArrayLength = 0;
+        
+                if (x.length === y.length) {
+                        shortestArrayLength = x.length;
+                } else if (x.length > y.length) {
+                        shortestArrayLength = y.length;
+                        console.error("x has more items in it, the last " + (x.length - shortestArrayLength) + " item(s) will be ignored");
+                } else {
+                        shortestArrayLength = x.length;
+                        console.error("y has more items in it, the last " + (y.length - shortestArrayLength) + " item(s) will be ignored");
+                }
+        
+                let sum_x = 0;
+                let sum_y = 0;
+                let sum_xy = 0;
+                let sum_x2 = 0;
+                let sum_y2 = 0;
+        
+                for (let i = 0; i < shortestArrayLength; i++) {
+                        sum_x += x[i];
+                        sum_y += y[i];
+                        sum_xy += x[i] * y[i];
+                        sum_x2 += x[i] * x[i];
+                        sum_y2 += y[i] * y[i];
+                }
+        
+                const step1 = (shortestArrayLength * sum_xy) - (sum_x * sum_y);
+                const step2 = (shortestArrayLength * sum_x2) - (sum_x * sum_x);
+                const step3 = (shortestArrayLength * sum_y2) - (sum_y * sum_y);
+                const step4 = Math.sqrt(step2 * step3);
+                const answer = step1 / step4;
+        
+                return answer;
+        }
+    }
+
+    type CorrValues = {
+        name: string;
+        clazz: string;
+        children: CorrValues[];
+        value: number;
+        pointsCount: number;
+        keptCount: number;
+    }
+}

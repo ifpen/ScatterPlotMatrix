@@ -1,0 +1,125 @@
+// eslint-disable-next-line no-unused-vars
+namespace spm {
+    export class SpConst {
+        static readonly CONTINUOUS_CS: Record<string, (t: number) => string> = {
+            Blues: d3.interpolateBlues,
+            RdBu: d3.interpolateRdBu,
+            YlGnBu: d3.interpolateYlGnBu,
+            YlOrRd: d3.interpolateYlOrRd,
+            Reds: d3.interpolateReds
+        };
+
+        static readonly CONTINUOUS_CS_IDS: string[] = Object.keys(SpConst.CONTINUOUS_CS);
+
+        static readonly CATEGORIAL_CS: Record<string, d3.ScaleOrdinal<number, string>> = {
+            Category10: d3.scaleOrdinal<number, string>(d3.schemeCategory10),
+            Accent: d3.scaleOrdinal<number, string>(d3.schemeAccent),
+            Dark2: d3.scaleOrdinal<number, string>(d3.schemeDark2),
+            Paired: d3.scaleOrdinal<number, string>(d3.schemePaired),
+            Set1: d3.scaleOrdinal<number, string>(d3.schemeSet1)
+        };
+
+        static readonly CATEGORIAL_CS_IDS: string[] = Object.keys(SpConst.CATEGORIAL_CS);
+
+        static readonly dblClickDelay = 350;
+
+        static readonly histogramRep = {
+            key: "histogramRep",
+            label: "Histogram"
+        }
+
+        static readonly densityRep = {
+            key: "densityRep",
+            label: "Density Plot"
+        }
+
+        static readonly distribRepList = [SpConst.histogramRep, SpConst.densityRep];
+
+        static readonly tooltipMouse = {
+            key: "tooltip",
+            label: "Tooltip"
+        }
+
+        static readonly filterMouse = {
+            key: "filter",
+            label: "Filter"
+        }
+
+        static readonly zoomMouse = {
+            key: "zoom",
+            label: "Zoom"
+        }
+
+        static readonly mouseModeList = [SpConst.tooltipMouse, SpConst.filterMouse, SpConst.zoomMouse];
+
+        static readonly CAT_RATIO = 4;
+
+        static readonly NO_CAT_COLOR = "#43665e";
+
+        static readonly LIGHTER_NO_CAT_COLOR = "#69b3a2";
+    }
+
+    export type SpmConfig = {
+        data: d3.DSVRowArray<string>;
+        rowLabels: string[] | null | undefined;
+        controlWidgets: boolean | null | undefined;
+        categorical: ((string | number)[] | null | undefined)[] | null | undefined;
+        inputColumns: boolean[] | null | undefined;
+        keptColumns: boolean[] | null | undefined;
+        zAxisDim: string | null | undefined;
+        distribType: number | null | undefined;
+        regressionType: number | null | undefined;
+        rotateTitle: boolean | null | undefined;
+        columnLabels: string[] | null | undefined;
+        continuousCS: string | null | undefined;
+        categoricalCS: string | null | undefined;
+    };
+
+    export type MspConfig = {
+        data: d3.DSVRowArray<string>;
+        rowLabels: string[] | null | undefined;
+        controlWidgets: boolean | null | undefined;
+        categorical: ((string | number)[] | null | undefined)[] | null | undefined;
+        inputColumns: boolean[] | null | undefined;
+        keptColumns: boolean[] | null | undefined;
+        xAxisDim: string | null | undefined;
+        yAxisDim: string | null | undefined;
+        zAxisDim: string | null | undefined;
+        distribType: number | null | undefined;
+        regressionType: number | null | undefined;
+        columnLabels: string[] | null | undefined;
+        continuousCS: string | null | undefined;
+        categoricalCS: string | null | undefined;
+        visibilityPadId: string | null | undefined;
+        selectionPadId: string | null | undefined;
+    };
+
+    export type Row = Record<string, number>;
+
+    export type PlotConfig = {
+        bindto: string;
+        index: number;
+        row: number;
+        col: number;
+        regressionType: number;
+        mouseMode: string;
+        continuousCsId: string;
+        categoricalCsId: string;
+        distribVisibility: boolean;
+        distribType: number;
+        axisVisibility: { 
+            xTitle: boolean; 
+            xValues: boolean; 
+            yTitle: boolean; 
+            yValues: boolean;
+        }
+    }
+
+    export type Orientation = string;
+
+    export type UpdateType = number;
+
+    export type ContCutoff = [number, number];
+
+    export type CatCutoff = number | string;
+}

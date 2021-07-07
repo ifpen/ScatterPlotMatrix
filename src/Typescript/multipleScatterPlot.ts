@@ -1,0 +1,708 @@
+// eslint-disable-next-line no-unused-vars
+namespace spm {
+    export class MultipleScatterPlot {
+        static readonly margin = { t: 15, r: 10, b: 0, l: 0 };
+    
+        static readonly axesClasses = ["XAxis", "YAxis", "ZAxis"];
+    
+        static readonly grid = { nCol: 3, nRow: 3 };
+    
+        static readonly PLOT_EVENT = "plotEvent";
+    
+        static readonly SELECTION_EVENT = "selectionChange";
+    
+        bindto: string;
+    
+        // @ts-ignore
+        spData: SpData;
+    
+        width = 900;
+    
+        height = 750;
+    
+        scatterPlotList: ScatterPlot[] = [];
+        
+        mouseMode = SpConst.tooltipMouse.key;
+    
+        legendVisibility = true;
+    
+        distribVisibility = true;
+    
+        distribType = 
+            // DistributionPlot.DENS_REP;
+            // DistributionPlot.DENS_REP |
+            DistributionPlot.HISTO_REP;
+    
+        regressionType = 
+            0;
+            // RegressionPlot.LOESS_REP;
+            // RegressionPlot.LOESS_REP |
+            // RegressionPlot.LINEAR_REP;
+    
+        continuousCsId: string = SpConst.CONTINUOUS_CS_IDS[0];
+    
+        categoricalCsId: string = SpConst.CATEGORIAL_CS_IDS[0];
+    
+        dispatch = d3.dispatch<EventTarget>(MultipleScatterPlot.PLOT_EVENT);
+    
+        selectionPad: SelectionPad;
+    
+        visibilityPad: VisibilityPad;
+    
+        constructor(id: string, width: number, height: number) {
+            this.bindto = "#" + id;
+            this.setSize(width, height);
+    
+            this.visibilityPad = new VisibilityPad(this);
+            this.selectionPad = new SelectionPad(this);
+        }
+    
+        public resize(width: number, height: number) {
+            this.setSize(width, height);
+    
+            d3.select(this.bindto + " .MultiPlot svg")
+                .attr("width", this.width + MultipleScatterPlot.margin.l + MultipleScatterPlot.margin.r)
+                .attr("height", this.height + MultipleScatterPlot.margin.b + MultipleScatterPlot.margin.t);
+    
+            this.removePlots();
+            this.updatePlots(ScatterPlot.INIT);
+        }
+    
+        private setSize(width: number, height: number) {
+            this.width = width - MultipleScatterPlot.margin.l - MultipleScatterPlot.margin.r;
+            this.height = height - MultipleScatterPlot.margin.b - MultipleScatterPlot.margin.t;
+        }
+    
+        public removePlots() {
+            this.scatterPlotList.forEach(plot => {
+                plot.removePlot();
+            });
+        }
+    
+        public id() {
+            return this.bindto.substring(1);
+        }
+    
+        public generate(config: MspConfig) {
+            if (d3.select(this.bindto).empty()) {
+                throw new Error("'bindto' dom element not found:" + this.bindto);
+            }
+            this.scatterPlotList.splice(0, this.scatterPlotList.length);
+            this.initData(config);
+            
+            this.buildMainDomElements(config);
+    
+            this.visibilityPad.generate(config.visibilityPadId);
+            this.selectionPad.generate(config.selectionPadId).update();
+    
+            this.appendPlotSvg();
+            this.appendDistribRepSelect();
+            this.appendAxesSelectors();
+            this.initLegendVisibilityCB();
+            this.initZAxisUsedCB();
+            this.appendMouseModeSelect();
+            this.initRegressionCB();
+    
+            this.updatePlots(ScatterPlot.INIT);
+            this.selectionPad.sendSelectionEvent();
+    
+            return this;
+        }
+    
+        on<T extends EventTarget>(
+            type: string,
+            callback: (this: T, ...args: any[]) => void
+        ) {
+            // @ts-ignore
+            this.dispatch.on(type, callback);
+        }
+    
+        // eslint-disable-next-line max-lines-per-function
+        initData(config: MspConfig) {
+            if (!config.continuousCS) {
+                this.continuousCsId = SpConst.CONTINUOUS_CS_IDS[0];
+            }
+            else if (SpConst.CONTINUOUS_CS_IDS.includes(config.continuousCS)) {
+                this.continuousCsId = config.continuousCS;
+            }
+            else {
+                console.log("Unknown continuous color scale: " + config.continuousCS);
+            }
+    
+            if (!config.categoricalCS) {
+                this.categoricalCsId = SpConst.CATEGORIAL_CS_IDS[0];
+            }
+            else if (SpConst.CATEGORIAL_CS_IDS.includes(config.categoricalCS)) {
+                this.categoricalCsId = config.categoricalCS;
+            }
+            else {
+                console.log("Unknown categorical color scale: " + config.categoricalCS);
+            }
+    
+            if (!config.distribType) {
+                this.distribType = 2;
+            }
+            else if ([0, 1, 2, 3].includes(config.distribType)) {
+                this.distribType = config.distribType;
+            }
+            else {
+                console.log("Unknown distribType: " + config.distribType);
+            }
+            
+            if (!config.regressionType) {
+                this.regressionType = 0;
+            }
+            else if ([0, 1, 2, 3].includes(config.regressionType)) {
+                this.regressionType = config.regressionType;
+            }
+            else {
+                console.log("Unknown regressionType: " + config.regressionType);
+            }
+
+            this.spData = new SpData(config);
+            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.on(SpData.ROW_FILTER_EVENT, MultipleScatterPlot.prototype.rowFilterChange.bind(this));
+    
+            for (let j = 0; j < MultipleScatterPlot.grid.nRow; j++) {
+                for (let i = 0; i < MultipleScatterPlot.grid.nCol; i++) {
+                    this.pushNewSP(i, j);
+                }
+            }
+            this.initAxes(config);
+        }
+    
+        private initAxes(config: MspConfig) {
+            if (this.checkAxeConfig(config.xAxisDim, "config.xAxisDim")) {
+                for (let i = 0; i < this.scatterPlotList.length; i++) {
+                    if (typeof config.xAxisDim === "string") {
+                        this.scatterPlotList[i].setXColumn(this.spData.columns[config.xAxisDim]);
+                    }
+                    if (Array.isArray(config.xAxisDim)) {
+                        this.scatterPlotList[i].setXColumn(this.spData.columns[config.xAxisDim[i]]);
+                    }
+                }
+            }
+
+            if (this.checkAxeConfig(config.yAxisDim, "config.yAxisDim")) {
+                for (let i = 0; i < this.scatterPlotList.length; i++) {
+                    if (typeof config.yAxisDim === "string") {
+                        this.scatterPlotList[i].setYColumn(this.spData.columns[config.yAxisDim]);
+                    }
+                    if (Array.isArray(config.yAxisDim)) {
+                        this.scatterPlotList[i].setYColumn(this.spData.columns[config.yAxisDim[i]]);
+                    }
+                }
+            }
+
+            if (this.checkAxeConfig(config.zAxisDim, "config.zAxisDim")) {
+                for (let i = 0; i < this.scatterPlotList.length; i++) {
+                    if (typeof config.zAxisDim === "string") {
+                        this.scatterPlotList[i].setZColumn(this.spData.columns[config.zAxisDim]);
+                    }
+                    if (Array.isArray(config.zAxisDim)) {
+                        this.scatterPlotList[i].setZColumn(this.spData.columns[config.zAxisDim[i]]);
+                    }
+                }
+            }
+        }
+    
+        private checkAxeConfig(configDim: string | null | undefined, configLabel: string) {
+            if (typeof configDim === "string" && 
+                typeof this.spData.columns[configDim] === "undefined") {
+                console.log(`Unknown '${configLabel}':${configDim}`);
+                return false;
+            }
+            if (Array.isArray(configDim)) {
+                if (configDim.length !== 9) {
+                    console.log(`'${configLabel}' is an array but its length is not 9`);
+                    return false;
+                }
+                for (let i = 0; i < 9; i++) {
+                    if (typeof configDim[i] === "string" && 
+                        typeof this.spData.columns[configDim[i]] === "undefined") {
+                        console.log(`Unknown '${configLabel}[${i}]':${configDim[i]}`);
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+    
+        private rowFilterChange() {
+            this.spData.initFromRowFilter(this.scatterPlotList);
+    
+            this.scatterPlotList.forEach(plot => {
+                const plotSelection = plot.plotSelection();
+                plot.drawRegressionPlots(ScatterPlot.DOMAIN, plotSelection);
+                plot.drawDistribPlots(ScatterPlot.DOMAIN, plotSelection);
+                plot.drawVerViolinPlots(ScatterPlot.DOMAIN, plotSelection);
+                plot.drawHorViolinPlots(ScatterPlot.DOMAIN, plotSelection);
+    
+                if (plotSelection.size() !== 0) {
+                    plot.drawCanvas(false, plotSelection);
+    
+                }
+            });
+        }
+        
+        private pushNewSP(i: number, j: number) {
+            const scatterPlot = new ScatterPlot(this.spData, { 
+                bindto: this.bindto,
+                index: i + MultipleScatterPlot.grid.nCol * j,
+                row: j, 
+                col: i, 
+                regressionType: this.regressionType,
+                mouseMode: this.mouseMode,
+                continuousCsId: this.continuousCsId,
+                categoricalCsId: this.categoricalCsId,
+                distribVisibility: this.distribVisibility,
+                distribType: this.distribType,
+                axisVisibility: { 
+                    xTitle: true,
+                    xValues: true,
+                    yTitle: true,
+                    yValues: true
+                }
+            });
+            this.scatterPlotList.push(scatterPlot);
+        }
+    
+        // eslint-disable-next-line max-lines-per-function
+        private buildMainDomElements(config: MspConfig) {
+            const controlWidgets = config.controlWidgets ? config.controlWidgets : false;
+    
+            d3.select(this.bindto + " .mspDiv").remove();
+            const mspDiv = d3.select(this.bindto).append("div")
+                .attr("class", "mspDiv")
+                .classed("withWidgets", controlWidgets)
+                .classed("withoutWidgets", !controlWidgets);
+    
+            const controlDiv = mspDiv.append("div").attr("class", "controlDiv");
+    
+            const optionalPlotsDiv = controlDiv.append("div")
+                .attr("class", "optionalPlotsDiv");
+            optionalPlotsDiv.append("div")
+                .attr("class", "distribRepDiv")
+                .html("Distribution Representation: <span class=\"distribRepSelect\"></span>");
+            optionalPlotsDiv.append("div")
+                .attr("class", "linearRegrDiv")
+                .html(`<input type="checkbox" id="${this.id()}_linearRegr" name="linearRegr"> <label for="${this.id()}_linearRegr">Linear Regression</label>`);
+            optionalPlotsDiv.append("div")
+                .attr("class", "loessDiv")
+                .html(`<input type="checkbox" id="${this.id()}_loess" name="loess"> <label for="${this.id()}_loess">Local Polynomial Regression</label>`);
+    
+            const visibilityDiv = controlDiv.append("div")
+                .attr("class", "visibilityDiv");
+            visibilityDiv.append("div")
+                .attr("class", "visibilityLabel")
+                .text("Toggle plots to display");
+            visibilityDiv.append("div")
+                .attr("class", "visibilityPad");
+    
+            const selectionDiv = controlDiv.append("div")
+                .attr("class", "selectionDiv");
+            selectionDiv.append("div")
+                .attr("class", "selectionLabel")
+                .text("Select plots to customize");
+            selectionDiv.append("div")
+                .attr("class", "selectionPad");
+    
+            const customDiv = controlDiv.append("div")
+                .attr("class", "customDiv");
+            customDiv.append("div")
+                .attr("class", "customLabel")
+                .text("Customize selected plots");
+            customDiv.append("div")
+                .attr("class", "xParamDiv")
+                .html("X Axis: <span class=\"ParamSelect XAxis\"></span>");
+            customDiv.append("div")
+                .attr("class", "yParamDiv")
+                .html("Y Axis: <span class=\"ParamSelect YAxis\"></span>");
+            customDiv.append("div")
+                .attr("class", "zParamDiv")
+                .html("Z Axis: <span class=\"ParamSelect ZAxis\"></span>");
+    
+            const csDiv = controlDiv.append("div")
+                .attr("class", "csDiv");
+            csDiv.append("div")
+                .attr("class", "legendVisibilityDiv")
+                .html(`<input type="checkbox" id="${this.id()}_legendVisibility" name="legendVisibility" checked> <label for="${this.id()}_legendVisibility">Display Legend</label>`);
+            csDiv.append("div")
+                .attr("class", "zAxisUsedDiv")
+                .html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label>`);
+    
+            csDiv.append("div")
+                .attr("class", "mouseModeDiv")
+                .html("Mouse mode: <span class=\"mouseModeSelect\"></span>");
+    
+            mspDiv.append("div").attr("class", "MultiPlot");
+        }
+    
+        private appendPlotSvg() {
+            const mspSvg = d3.select(this.bindto + " .MultiPlot")
+                .append("svg")
+                .attr("width", this.width + MultipleScatterPlot.margin.l + MultipleScatterPlot.margin.r)
+                .attr("height", this.height + MultipleScatterPlot.margin.b + MultipleScatterPlot.margin.t);
+            mspSvg.append("g")
+                .attr("transform", "translate(" + MultipleScatterPlot.margin.l + "," + MultipleScatterPlot.margin.t + ")")
+                .attr("class", "mspGroup");
+    
+            this.appendSvgDefs();
+        }
+    
+        private appendSvgDefs() {
+            const svg = d3.select(this.bindto + " svg");
+            const defs = svg.append("defs");
+    
+            defs.append("clipPath")
+                .attr("id", "tile-clip")
+                .append("rect");
+            defs.append("clipPath")
+                .attr("id", "x-clip")
+                .append("rect");
+            defs.append("clipPath")
+                .attr("id", "y-clip")
+                .append("rect");
+        }
+    
+        // eslint-disable-next-line max-lines-per-function
+        updatePlots(updateType: UpdateType) {
+            const thisMPlot = this;
+    
+            const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
+    
+            if (updateType & (ScatterPlot.INIT | ScatterPlot.RANGE)) {
+                const tileWidth = (this.width / this.visibilityPad.nCol) 
+                    - ScatterPlot.margin.l - ScatterPlot.margin.r 
+                    - (this.legendVisibility ? ScatterPlot.cslTotalWidth : 0);
+                const tileHeight = (this.height / thisMPlot.visibilityPad.nRow) 
+                    - ScatterPlot.margin.t - ScatterPlot.margin.b;
+    
+                this.scatterPlotList.forEach(plot => {
+                    plot.height = tileHeight;
+                    plot.width = tileWidth;
+                });
+    
+                d3.select(this.bindto + " #tile-clip > rect")
+                    .attr("x", tileWidth * this.distribRatio())
+                    .attr("y", ScatterPlot.padding.t)
+                    .attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r)
+                    .attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
+                d3.select(this.bindto + " #x-clip > rect")
+                    .attr("x", tileWidth * this.distribRatio())
+                    .attr("y", tileHeight * (1 - this.distribRatio()))
+                    .attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r)
+                    .attr("height", tileHeight * this.distribRatio());
+                d3.select(this.bindto + " #y-clip > rect")
+                    .attr("y", ScatterPlot.padding.t)
+                    .attr("width", tileWidth * this.distribRatio())
+                    .attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
+            }
+    
+            if (updateType & ScatterPlot.INIT) {
+                const scatterPlot = mspGroup.selectAll(".scatterPlot")
+                    .data(this.visibilityPad.visibleScatterPlots())
+                    .enter().append("g")
+                    .attr("class", "scatterPlot")
+                    .attr("transform", function (plot) {
+                        return `translate(${thisMPlot.xScatterPlot(plot)}, ${thisMPlot.yScatterPlot(plot)})`;
+                    });
+                scatterPlot.append("g")
+                    .attr("class", "axesGroup")
+                scatterPlot.append("g")
+                    .attr("class", "spArea")
+                    .attr("clip-path", "url(#tile-clip)");
+                scatterPlot.append("g")
+                    .attr("class", "distribGroup");
+            }
+    
+            mspGroup.selectAll<SVGGElement, ScatterPlot>(".scatterPlot").each(function(plot) {
+                plot.draw(updateType);
+            });
+    
+            mspGroup.selectAll(".cslGroup").style("display", this.legendVisibility ? "block" : "none");
+    
+            if (updateType & ScatterPlot.INIT) {
+                this.fixBrush();
+            }
+    }
+    
+        private xScatterPlot(plot: ScatterPlot) {
+            const vcell = this.visibilityPad.vcell(plot);
+            return vcell.vcol * this.width / this.visibilityPad.nCol + ScatterPlot.margin.l;
+        }
+    
+        private yScatterPlot(plot: ScatterPlot) {
+            const vcell = this.visibilityPad.vcell(plot);
+            return vcell.vrow * this.height / this.visibilityPad.nRow + ScatterPlot.margin.t;
+        }
+    
+        private distribRatio() {
+            return this.distribVisibility
+                ? ScatterPlot.DISTRIB_RATIO
+                : 0;
+        }
+    
+        //************************************
+        //********** Axes Selectors **********
+        //************************************
+    
+        appendAxesSelectors() {
+            const thisMPlot = this;
+    
+            d3.selectAll(this.bindto + " .ParamSelect").data(MultipleScatterPlot.axesClasses).
+                append("select")
+                .on("change", function () {
+                    const axisClass = d3.select(this).datum();
+                    switch (axisClass) {
+                        case MultipleScatterPlot.axesClasses[0]:
+                            thisMPlot.setXAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+                            break;
+                        case MultipleScatterPlot.axesClasses[1]:
+                            thisMPlot.setYAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+                            break;
+                        case MultipleScatterPlot.axesClasses[2]:
+                            thisMPlot.setZAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+                            break;
+                        default:
+                            break;
+                    }
+                })
+                .selectAll("option")
+                .data(this.spData.dimensions)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+        }
+    
+        //********************************************************************
+        //********** About "LegendVisibility/ZAxisUsed" check boxes **********
+        //********************************************************************
+    
+        private initLegendVisibilityCB() {
+            const thisMPlot = this;
+    
+            d3.select(`#${this.id()}_legendVisibility`).on("change", function() {
+                thisMPlot.legendVisibility = d3.select(this).property("checked");
+                // 'range' is to update when the visibility of color scale legend is changed
+                thisMPlot.updatePlots(ScatterPlot.RANGE);
+            });
+        }
+    
+        private initZAxisUsedCB() {
+            d3.select(`#${this.id()}_zAxisUsed`)
+            .on("change", MultipleScatterPlot.prototype.updateZAxisFromGui.bind(this));
+        }
+    
+        private updateZAxisFromGui() {
+            if (d3.select(`#${this.id()}_zAxisUsed`).property("checked")) {
+                const zAxisSelectNode = d3.select<HTMLSelectElement, unknown>(this.bindto + " .ParamSelect.ZAxis>select").node();
+                if (zAxisSelectNode) {
+                    this.setZAxis(this.spData.dimensions[zAxisSelectNode.selectedIndex]);
+                }
+            }
+            else {
+                this.setZAxis(null);
+            }
+        }
+    
+        changeLegendVisibility(visible: boolean) {
+            this.legendVisibility = visible;
+            // 'range' is to update when the visibility of color scale legend is changed
+            this.updatePlots(ScatterPlot.RANGE);
+        }
+    
+        //******************************************************
+        //********** "Tooltip/Filter/Zoom" select box **********
+        //******************************************************
+    
+        private appendMouseModeSelect() {
+            const thisMPlot = this;
+            d3.select(this.bindto + " .mouseModeSelect").append("select")
+                .on("change", MultipleScatterPlot.prototype.mouseModeChange.bind(thisMPlot))
+                .selectAll("option")
+                .data(SpConst.mouseModeList)
+                .enter().append("option")
+                .text(function (d) { return d.label; })
+                .attr("value", function (d) { return d.key; });
+    
+            this.mouseModeChange();
+        }
+    
+        mouseModeChange() {
+            const mouseModeSelect = d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select").node() ;
+            if (mouseModeSelect) {
+                this.changeMouseMode(mouseModeSelect.options[mouseModeSelect.selectedIndex].value);
+            }
+        }
+    
+        changeMouseMode(mouseMode: string) {
+            this.mouseMode = mouseMode;
+            this.scatterPlotList.forEach(plot => {
+                plot.changeMouseMode(mouseMode);
+            });
+    
+            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === mouseMode);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select")
+                .property("selectedIndex", modeIndex);
+    
+            this.fixBrush();
+        }
+    
+        fixBrush() {
+            this.scatterPlotList.forEach(plot => {
+                plot.fixBrush();
+            });
+        }
+    
+        //***************************************************************
+        //********** About "distribRep/Regression" check boxes **********
+        //***************************************************************
+    
+        appendDistribRepSelect() {
+            const thisMPlot = this;
+    
+            d3.select(this.bindto + " .distribRepSelect").append("select")
+                .on("change", function() {
+                    const rep = SpConst.distribRepList[this.selectedIndex];
+                    thisMPlot.distribType = rep.key === SpConst.histogramRep.key ? DistributionPlot.HISTO_REP : DistributionPlot.DENS_REP;
+                    thisMPlot.scatterPlotList.forEach(plot => {
+                        plot.distribRepChange(thisMPlot.distribType);
+                    });
+                })
+                .selectAll("option")
+                .data(SpConst.distribRepList)
+                .enter().append("option")
+                .text(function (d) { return d.label; })
+                .attr("value", function (d) { return d.key; });
+    
+            const histoRep = (this.distribType & DistributionPlot.HISTO_REP) ? SpConst.histogramRep.key : SpConst.densityRep;
+            const repIndex = SpConst.distribRepList.findIndex(distribRep => distribRep.key === histoRep);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .distribRepSelect > select")
+                .property("selectedIndex", repIndex);
+        }
+    
+        private initRegressionCB() {
+            const thisMPlot = this;
+    
+            d3.select(`#${this.id()}_linearRegr`).on("change", function() {
+                if (d3.select(this).property("checked")) {
+                    thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LINEAR_REP;
+                }
+                else {
+                    thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LINEAR_REP;
+                }
+                thisMPlot.scatterPlotList.forEach(plot => {
+                    plot.regressionRepChange(thisMPlot.regressionType);
+                });
+            });
+    
+            d3.select(`#${this.id()}_loess`).on("change", function() {
+                if (d3.select(this).property("checked")) {
+                    thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LOESS_REP;
+                }
+                else {
+                    thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LOESS_REP;
+                }
+                thisMPlot.scatterPlotList.forEach(plot => {
+                    plot.regressionRepChange(thisMPlot.regressionType);
+                });
+            });
+        }
+    
+        //**************************************************
+        //********** API (called by R htmlwidget) **********
+        //**************************************************
+    
+        setXAxis(dim: string) {
+            this.selectionPad.setXAxis(dim);
+        }
+        
+        setYAxis(dim: string) {
+            this.selectionPad.setYAxis(dim);
+        }
+        
+        setZAxis(dim: string | null) {
+            this.selectionPad.setZAxis(dim);
+        }
+        
+        setDistribType(distribType: number) {
+            if (distribType & (DistributionPlot.HISTO_REP | DistributionPlot.DENS_REP)) {
+                this.distribType = distribType;
+                this.scatterPlotList.forEach(plot => {
+                    plot.distribRepChange(distribType);
+                });
+            }
+            else {
+                console.log("Invalid distribution type code: " + distribType);
+            }
+        }
+    
+        setRegressionType(regressionType: number) {
+            if (regressionType === 0 || regressionType & (RegressionPlot.LINEAR_REP | RegressionPlot.LOESS_REP)) {
+                this.regressionType = regressionType;
+                this.scatterPlotList.forEach(plot => {
+                    plot.regressionRepChange(regressionType);
+                });
+            }
+            else {
+                console.log("Invalid regression type code: " + regressionType);
+            }
+        }
+    
+        setContinuousColorScale(continuousCsId: string) {
+            if (SpConst.CONTINUOUS_CS_IDS.includes(continuousCsId)) {
+                this.continuousCsId = continuousCsId;
+                this.scatterPlotList.forEach(plot => {
+                    plot.continuousCsId = continuousCsId;
+                });
+                this.updatePlots(ScatterPlot.PALETTE);
+            }
+            else {
+                console.log("Unknown continuous color scale: " + continuousCsId);
+            }
+        }
+    
+        setCategoricalColorScale(categoricalCsId: string) {
+            if (SpConst.CATEGORIAL_CS_IDS.includes(categoricalCsId)) {
+                this.categoricalCsId = categoricalCsId;
+                this.scatterPlotList.forEach(plot => {
+                    plot.categoricalCsId = categoricalCsId;
+                });
+                this.updatePlots(ScatterPlot.PALETTE);
+            }
+            else {
+                console.log("Unknown categorical color scale: " + categoricalCsId);
+            }
+        }
+    
+        getPlotConfig(): MspConfig {
+            // TODO: 'dim' for Axes X ,Y and Z are not managed
+            const allDimensions = d3.keys(this.spData.sampleData[0]);
+            return {
+                data: [] as unknown as d3.DSVRowArray<string>,
+                rowLabels: this.spData.rowLabels,
+                controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
+                categorical: allDimensions.map(dim => this.spData.columns[dim]
+                    ? this.spData.columns[dim].categories
+                    : null
+                ),
+                inputColumns: allDimensions.map(dim => this.spData.columns[dim] && this.spData.columns[dim].ioType === Column.INPUT),
+                keptColumns: allDimensions.map(dim => this.spData.dimensions.includes(dim)),
+                xAxisDim: null,
+                yAxisDim: null,
+                zAxisDim: null,
+                distribType: this.distribType,
+                regressionType: this.regressionType,
+                columnLabels: allDimensions.map(dim => this.spData.columns[dim]
+                    ? this.spData.columns[dim].label
+                    : dim
+                ),
+                continuousCS: this.continuousCsId,
+                categoricalCS: this.categoricalCsId,
+                visibilityPadId: "",
+                selectionPadId: ""
+            };
+        }
+    }
+}

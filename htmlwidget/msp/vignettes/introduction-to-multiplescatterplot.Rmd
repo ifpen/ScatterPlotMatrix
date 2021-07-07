@@ -1,0 +1,132 @@
+---
+title: "Introduction to 'multipleScatterPlot'"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to 'multipleScatterPlot'}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 7
+)
+```
+
+```{r setup}
+library(multipleScatterPlot)
+```
+
+## Basic usage (dataset uses `factor` type)
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9) # columns to associate to each X axis
+yAxisDim <- rep(colnames(iris), each = 2, len = 9) # columns to associate to each Y axis
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim)
+```
+
+'Species' column is of factor type and has box representation for its categories.
+
+## `zAxisDim` argument (referenced column is categorical)
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Species" # a unique column is used to apply same coloring for each scatter plot
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+```
+
+Each point has a color depending of its 'Species' value.
+
+## `categoricalCS` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Species"
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, categoricalCS = "Set1")
+```
+
+Colors used for categories are not the same as previously (supported values: Category10, Accent, Dark2, Paired, Set1).
+
+## `zAxisDim` argument (referenced column is continuous)
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Sepal.Length" # a unique column is used to apply same coloring for each scatter plot
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+```
+
+Each point has a color depending of its 'Sepal.Length' value.
+
+## `continuousCS` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Sepal.Length"
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, continuousCS = "YlOrRd")
+```
+
+Colors used for points are not the same as previously (supported values: Blues, RdBu, YlGnBu, YlOrRd, Reds).
+
+## Basic usage (dataset doesn't use `factor` type)
+
+```{r}
+xAxisDim <- rep(colnames(mtcars), len = 9) # columns to associate to each X axis
+yAxisDim <- rep(colnames(mtcars), each = 2, len = 9) # columns to associate to each Y axis
+zAxisDim <- "cyl"
+multipleScatterPlot(mtcars, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+```
+
+Several columns are of numerical type but should be of factor type (for example 'cyl').
+
+## `categorical` argument
+
+```{r}
+categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+xAxisDim <- rep(colnames(mtcars), len = 9) # columns to associate to each X axis
+yAxisDim <- rep(colnames(mtcars), each = 2, len = 9) # columns to associate to each Y axis
+zAxisDim <- "cyl"
+multipleScatterPlot(mtcars, categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+```
+
+'cyl' and four last columns have a box representation for its categories.
+
+## `distribType` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Species"
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, distribType = 1)
+```
+
+Distribution plots are of type 'density plot' (instead of histogram).
+
+## `regressionType` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Species"
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1)
+```
+
+Add linear regression plots.
+
+## `columnLabels` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Sepal.Length"
+columnLabels <- gsub("\\.", "<br>", colnames(iris))
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels)
+```
+
+Given names are displayed in place of column names found in dataset; <br> is used to insert line breaks.

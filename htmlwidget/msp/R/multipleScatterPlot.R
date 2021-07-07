@@ -1,0 +1,686 @@
+#' htmlwidget for d3.js multiple scatter plot
+#'
+#' @param data data.frame with data to use in the chart.
+#' @param controlWidgets tells if some widgets must be available to control plot; \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; default value is \code{FALSE}.
+#' @param categorical List of list (one for each data column) containing the name of available categories, or \code{NULL} if column corresponds to continuous data; \code{NULL} is allowed, meaning all columns are continuous.
+#' @param inputColumns List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; \code{NULL} is allowed, meaning all columns are inputs.
+#' @param keptColumns List of boolean (one for each data column), \code{FALSE} if column has to be ignored; \code{NULL} is allowed, meaning all columns are available.
+#' @param xAxisDim List of nine names, referencing the columns represented by each of the nine X axes; \code{NULL} is allowed, meaning a default one will be used; a single name is allowed to attribute the same column to each X axes.
+#' @param yAxisDim List of nine names, referencing the columns represented by each of the nine Y axes; \code{NULL} is allowed, meaning a default one will be used; a single name is allowed to attribute the same column to each Y axes.
+#' @param zAxisDim List of nine names, referencing the columns represented by each of the nine Z axes (used to determine the color to attribute to a point); \code{NULL} is allowed (meaning there is no coloring to apply); a single name is allowed to attribute the same column to each Z axes.
+#' @param distribType binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
+#' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
+#' @param columnLabels List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.
+#' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{Blues}).
+#' @param categoricalCS Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).
+#' @param eventInputId When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
+#' @param visibilityPadId Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget; default value is \code{NULL}, meaning the visibility widget is to add to the control widget (visible if the argument \code{controlWidgets} is \code{TRUE}).
+#' @param selectionPadId Unique \code{CSS} selector id for the \code{div} which is to use to add the selection widget; default value is \code{NULL}, meaning the selection widget is to add to the control widget (visible if the argument \code{controlWidgets} is \code{TRUE}).
+#' @param width Integer in pixels defining the width of the widget.
+#' @param height Integer in pixels defining the height of the widget.
+#' @param elementId Unique \code{CSS} selector id for the widget.
+#'
+#' @import htmlwidgets
+#'
+#' @export
+multipleScatterPlot <- function(
+  data, 
+  controlWidgets = FALSE, 
+  categorical = NULL, 
+  inputColumns = NULL, 
+  keptColumns = NULL, 
+  xAxisDim = NULL,
+  yAxisDim = NULL,
+  zAxisDim = NULL,
+  distribType = 2, 
+  regressionType = 0, 
+  columnLabels = NULL, 
+  continuousCS = 'Blues', 
+  categoricalCS = 'Category10', 
+  eventInputId = NULL, 
+  visibilityPadId = NULL,
+  selectionPadId = NULL,
+  width = NULL, 
+  height = NULL,
+  elementId = NULL
+) {
+
+  args <- checkMspArgs(
+    list(
+      data = data,
+      rowLabels = rownames(data),
+      controlWidgets = controlWidgets,
+      categorical = categorical,
+      inputColumns = inputColumns,
+      keptColumns = keptColumns,
+      xAxisDim = xAxisDim,
+      yAxisDim = yAxisDim,
+      zAxisDim = zAxisDim,
+      distribType = distribType,
+      regressionType = regressionType,
+      columnLabels = columnLabels,
+      continuousCS = continuousCS,
+      categoricalCS = categoricalCS,
+      eventInputId = eventInputId,
+      visibilityPadId = visibilityPadId,
+      selectionPadId = selectionPadId
+    )
+  )
+
+  # create widget
+  htmlwidgets::createWidget(
+    name = 'multipleScatterPlot',
+    args,
+    width = width,
+    height = height,
+    sizingPolicy = htmlwidgets::sizingPolicy(padding = 0, browser.defaultHeight = 800, browser.defaultWidth = 'auto'),
+    package = 'multipleScatterPlot',
+    elementId = elementId
+  )
+}
+
+#' Shiny bindings for multipleScatterPlot
+#'
+#' Output and render functions for using multipleScatterPlot within Shiny
+#' applications and interactive Rmd documents.
+#'
+#' @param outputId output variable to read from
+#' @param width,height Must be a valid CSS unit (like \code{'100\%'},
+#'   \code{'400px'}, \code{'auto'}) or a number, which will be coerced to a
+#'   string and have \code{'px'} appended.
+#' @param expr An expression that generates a multipleScatterPlot
+#' @param env The environment in which to evaluate \code{expr}.
+#' @param quoted Is \code{expr} a quoted expression (with \code{quote()})? This
+#'   is useful if you want to save an expression in a variable.
+#'
+#' @name multipleScatterPlot-shiny
+#'
+#' @export
+multipleScatterPlotOutput <- function(outputId, width = '100%', height = '400px'){
+  htmlwidgets::shinyWidgetOutput(outputId, 'multipleScatterPlot', width, height, package = 'multipleScatterPlot')
+}
+
+#' @rdname multipleScatterPlot-shiny
+#' @export
+renderMultipleScatterPlot <- function(expr, env = parent.frame(), quoted = FALSE) {
+  if (!quoted) { expr <- substitute(expr) } # force quoted
+  htmlwidgets::shinyRenderWidget(expr, multipleScatterPlotOutput, env, quoted = TRUE)
+}
+
+checkMspArgs <- function(args) {
+  return (
+    checkEventInputId(
+      checkCategoricalCS(
+        checkContinuousCS(
+          checkColumnLabels(
+            checkRegressionType(
+              checkDistribType(
+                checkXAxisDim(
+                  checkYAxisDim(
+                    checkZAxisDim(
+                      checkColumnLabels(
+                        checkInputColumns(
+                          checkKeptColumns(
+                            checkCategorical(
+                              checkData(args)
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+}
+
+checkData <- function(args) {
+  if (!is.data.frame(args$data) && !is.matrix(args$data)) {
+    stop("'data' must be a dataframe")
+  }
+  return(args)
+}
+
+checkCategorical <- function(args) {
+  colCount <- ncol(args$data)
+  if (!is.null(args$categorical) && !is.list(args$categorical)) {
+    message("'categorical' must be a list")
+    args["categorical"] <- list(NULL)
+  }
+  if (!is.null(args$categorical)) {
+    args$categorical <- as.list(args$categorical)
+    if (colCount != length(args$categorical)) {
+      message("Length of 'categorical' must be equal to the number of columns of 'data'")
+      args["categorical"] <- list(NULL)
+    }
+    else {
+      for (i in seq_len(length(args$categorical))) {
+        if (!is.null(args$categorical[[i]])) {
+          if (is.vector(args$categorical[[i]])) {
+            args$categorical[[i]] <- as.list(args$categorical[[i]])
+          }
+          else {
+            message(paste("categorical", i, "must be a vector"))
+            args[["categorical"]][i] <- list(NULL)
+          }
+        }
+      }
+    }
+  }
+  else {
+    # Try some automatic generations
+    categorical <- lapply(seq_len(ncol(args$data)), function(icol) {
+      if (is.factor(args$data[, icol])) {
+        categories <- as.list(levels(args$data[, icol]))
+        if (length(categories) < 8) {
+          return(categories)
+        }
+      }
+      return(NULL)
+    })
+    args["categorical"] <- list(categorical)
+  }
+  return(args)
+}
+
+checkKeptColumns <- function(args) {
+  colCount <- ncol(args$data)
+  if (!is.null(args$keptColumns) && !is.vector(args$keptColumns)) {
+    message("'keptColumns' must be a vector")
+    args["keptColumns"] <- list(NULL)
+  }
+  if (!is.null(args$keptColumns)) {
+    if (colCount != length(args$keptColumns)) {
+      message("Length of 'keptColumns' must be equal to the number of columns of 'data'")
+      args["keptColumns"] <- list(NULL)
+    }
+    else {
+      for (i in seq_len(length(args$keptColumns))) {
+        if (!is.logical(args$keptColumns[[i]])) {
+          message(paste("keptColumns", i, "must be of logical type"))
+          args[["keptColumns"]][i] <- TRUE
+        }
+      }
+    }
+  }
+  return(args)
+}
+
+checkInputColumns <- function(args) {
+  colCount <- ncol(args$data)
+  if (!is.null(args$inputColumns) && !is.vector(args$inputColumns)) {
+    message("'inputColumns' must be a vector")
+    args["inputColumns"] <- list(NULL)
+  }
+  if (!is.null(args$inputColumns)) {
+    if (colCount != length(args$inputColumns)) {
+      message("Length of 'inputColumns' must be equal to the number of columns of 'data'")
+      args["inputColumns"] <- list(NULL)
+    }
+    else {
+      for (i in seq_len(length(args$inputColumns))) {
+        if (!is.logical(args$inputColumns[[i]])) {
+          message(paste("inputColumns", i, "must be of logical type"))
+          args[["inputColumns"]][i] <- TRUE
+        }
+      }
+    }
+  }
+  return(args)
+}
+
+checkXAxisDim <- function(args) {
+  colNames <- colnames(args$data)
+  if (!is.null(args$xAxisDim) && is.na(match(args$xAxisDim, colNames))) {
+    message(paste("xAxisDim:", args$xAxisDim, "must be a valid column dimension, it must be one of:", toString(colNames)))
+    args["xAxisDim"] <- list(NULL)
+  }
+  return(args)
+}
+  
+checkYAxisDim <- function(args) {
+  colNames <- colnames(args$data)
+  if (!is.null(args$yAxisDim) && is.na(match(args$yAxisDim, colNames))) {
+    message(paste("yAxisDim:", args$yAxisDim, "must be a valid column dimension, it must be one of:", toString(colNames)))
+    args["yAxisDim"] <- list(NULL)
+  }
+  return(args)
+}
+  
+checkZAxisDim <- function(args) {
+  colNames <- colnames(args$data)
+  if (!is.null(args$zAxisDim) && is.na(match(args$zAxisDim, colNames))) {
+    message(paste("zAxisDim:", args$zAxisDim, "must be a valid column dimension, it must be one of:", toString(colNames)))
+    args["zAxisDim"] <- list(NULL)
+  }
+  return(args)
+}
+  
+checkDistribType <- function(args) {
+  if (!is.numeric(args$distribType)) {
+    message("'distribType' must be of numeric type")
+    args["distribType"] <- 2
+  }
+  else {
+    if (is.na(match(args$distribType, 0:3))) {
+      message(paste("distribType:", args$distribType, "must be one of:", toString(0:3)))
+      args["distribType"] <- 2
+    }
+  }
+  return(args)
+}
+
+checkRegressionType <- function(args) {
+  if (!is.numeric(args$regressionType)) {
+    message("'regressionType' must be of numeric type")
+    args["regressionType"] <- 0
+  }
+  else {
+    if (is.na(match(args$regressionType, 0:3))) {
+      message(paste("regressionType:", args$regressionType, "must be one of:", toString(0:3)))
+      args["regressionType"] <- 0
+    }
+  }
+  return(args)
+}
+
+checkRotateTitle <- function(args) {
+  if (!is.logical(args$rotateTitle)) {
+    message("'rotateTitle' must be of logical type")
+    args["rotateTitle"] <- FALSE
+  }
+  return(args)
+}
+
+checkColumnLabels <- function(args) {
+  colCount <- ncol(args$data)
+  if (!is.null(args$columnLabels) && !is.vector(args$columnLabels)) {
+    message("'columnLabels' must be a vector")
+    args["columnLabels"] <- list(NULL)
+  }
+  if (!is.null(args$columnLabels)) {
+    if (colCount != length(args$columnLabels)) {
+      message("Length of 'columnLabels' must be equal to the number of columns of 'data'")
+      args["columnLabels"] <- list(NULL)
+    }
+    else {
+      for (i in seq_len(length(args$columnLabels))) {
+        if (!is.character(args$columnLabels[[i]])) {
+          message(paste("columnLabels", i, "must be of character type"))
+          args[["columnLabels"]][i] <- list(NULL)
+        }
+      }
+    }
+  }
+  return(args)
+}
+  
+checkContinuousCS <- function(args) {
+  continuousCSList = c("Blues", "RdBu", "YlGnBu", "YlOrRd", "Reds")
+  if (is.na(match(args$continuousCS, continuousCSList))) {
+    message(paste("continuousCS:", args$continuousCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
+    args$continuousCS <- continuousCSList[1]
+  }
+  return(args)
+}
+
+checkCategoricalCS <- function(args) {
+  categoricalCSList = c("Category10", "Accent", "Dark2", "Paired", "Set1")
+  if (is.na(match(args$categoricalCS, categoricalCSList))) {
+    message(paste("categoricalCS:", args$categoricalCS, "must be a valid categorical color scale name, it must be one of:", toString(categoricalCSList)))
+    args["categoricalCS"] <- categoricalCSList[1]
+  }
+  return(args)
+}
+  
+checkEventInputId <- function(args) {
+  if (!is.null(args$eventInputId) && !is.character(args$eventInputId)) {
+    message("'eventInputId' must be of character type")
+    args["eventInputId"] <- list(NULL)
+  }
+  return(args)
+}
+
+#' Tells which type of representation to use for distribution plots.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param distribType binary code indicating the type of distribution plot (bit 1: histogram, bit 2: density plot)
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        selectInput("distribType", "Distribution Representation:", 
+#'                    choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2),
+#'        p("The selector controls type of representation to use for distribution plots"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        zAxisDim <- colnames(iris)[5] # "Species"
+#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'        xAxisDim <- rep(colnames(iris), len = 9)
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'        })
+#'        observeEvent(input$distribType, {
+#'            multipleScatterPlot::setDistribType("multipleSP", input$distribType)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setDistribType <- function(id, distribType) {
+  method <- "setDistribType"
+  callJS()
+}
+
+#' Tells which type of regression to use for regression plots.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess)
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
+#'        checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
+#'        p("The chech boxes control type of regression to use for regression plots"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        zAxisDim <- colnames(iris)[5] # "Species"
+#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'        xAxisDim <- rep(colnames(iris), len = 9)
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'        })
+#'        observe({
+#'            linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
+#'            loessFlag <- ifelse(input$loessCB, 2, 0)    
+#'            multipleScatterPlot::setRegressionType("multipleSP", linearFlag + loessFlag)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setRegressionType <- function(id, regressionType) {
+  method <- "setRegressionType"
+  callJS()
+}
+
+#' Tells which color scale to use for continuous columns.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param continuousCsId one of the available color scale ids (Blues, RdBu, YlGnBu, YlOrRd, Reds)
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        selectInput("continuousCsSelect", "Continuous Color Scale:", 
+#'            choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", 
+#'                            "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues"),
+#'        p("The selector controls the colors used when reference column is of type continuous"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        zAxisDim <- colnames(iris)[1] # "Sepal.Length"
+#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'        xAxisDim <- rep(colnames(iris), len = 9)
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'        })
+#'        observeEvent(input$continuousCsSelect, {
+#'            multipleScatterPlot::setContinuousColorScale("multipleSP", input$continuousCsSelect)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setContinuousColorScale <- function(id, continuousCsId) {
+  method <- "setContinuousColorScale"
+  callJS()
+}
+
+#' Tells which color scale to use for categorical columns.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param categoricalCsId one of the available color scale ids (Category10, Accent, Dark2, Paired, Set1)
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        selectInput("categoricalCsSelect", "Categorical Color Scale:", 
+#'            choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
+#'                            "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10"),
+#'        p("The selector controls the colors used when reference column is of type categorical"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        zAxisDim <- colnames(iris)[5] # "Species"
+#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'        xAxisDim <- rep(colnames(iris), len = 9)
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'        })
+#'        observeEvent(input$categoricalCsSelect, {
+#'            multipleScatterPlot::setCategoricalColorScale("multipleSP", input$categoricalCsSelect)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setCategoricalColorScale <- function(id, categoricalCsId) {
+  method <- "setCategoricalColorScale"
+  callJS()
+}
+
+#' This function allows to set the type of interactions; three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
+#' @param id output variable to read from (id which references the requested plot)
+#' @param interactionType type of mouse interactions.
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")),
+#'        p("The selector controls the type of mouse interactions with the multipleScatterPlot"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        zAxisDim <- colnames(iris)[5] # "Species"
+#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'        xAxisDim <- rep(colnames(iris), len = 9)
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'        })
+#'        observe({
+#'          multipleScatterPlot::changeMouseMode("multipleSP", input$mouseMode)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+changeMouseMode <- function(id, interactionType) {
+  method <- "changeMouseMode"
+  callJS()
+}
+
+#' This function allows to show or hide legend of the plot.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param visible boolean, true if legend must be visible, false if not.
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        checkboxInput("legendVisibilityCB", "Display Legend", TRUE),
+#'        p("The chech box controls if legends are displayed or not"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        zAxisDim <- colnames(iris)[5] # "Species"
+#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'        xAxisDim <- rep(colnames(iris), len = 9)
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'        })
+#'        observe({
+#'          multipleScatterPlot::changeLegendVisibility("multipleSP", input$legendVisibilityCB)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+changeLegendVisibility <- function(id, visible) {
+  method <- "changeLegendVisibility"
+  callJS()
+}
+
+#' Tells which dim is to display on X, Y or Z axis.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param dim is to display on X, Y or Z axis.
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        fluidRow(
+#'            column(
+#'                2,
+#'                tags$div(
+#'                    tags$label(class="control-label", "Select plots to customize:"),
+#'                    tags$div(id = "selectionPad")
+#'                )
+#'            ),
+#'            column(
+#'                2,
+#'                selectInput("xAxisSelect", "X Axis:", colnames(iris))
+#'            ),
+#'            column(
+#'                2,
+#'                selectInput("yAxisSelect", "Y Axis:", colnames(iris))
+#'            ),
+#'            column(
+#'                2,
+#'                selectInput("zAxisSelect", "Z Axis:", colnames(iris))
+#'            ),
+#'            column(
+#'                2,
+#'                checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
+#'            )
+#'        ),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, selectionPadId = "selectionPad")
+#'        })
+#'        
+#'        observeEvent(input$xAxisSelect, {
+#'            multipleScatterPlot::setXAxis("multipleSP", input$xAxisSelect)
+#'        })
+#'        
+#'        observeEvent(input$yAxisSelect, {
+#'            multipleScatterPlot::setYAxis("multipleSP", input$yAxisSelect)
+#'        })
+#'        
+#'        observe({
+#'            multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @name multipleScatterPlot-setAxis
+#'
+#' @export
+setXAxis <- function(id, dim) {
+  method <- "setXAxis"
+  callJS()
+}
+
+#' @rdname multipleScatterPlot-setAxis
+#' @export
+setYAxis <- function(id, dim) {
+  method <- "setYAxis"
+  callJS()
+}
+
+#' @rdname multipleScatterPlot-setAxis
+#' @export
+setZAxis <- function(id, dim) {
+  method <- "setZAxis"
+  callJS()
+}
+
+#' Asks to retrieve the plot configuration. 
+#' Result will be sent through a reactive input.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param configInputId reactive input to write to. 
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @export
+getPlotConfig <- function(id, configInputId) {
+  method <- "getPlotConfig"
+  callJS()
+}
+
+callJS <- function() {
+  message <- Filter(function(x) !is.symbol(x), as.list(parent.frame(1)))
+  session <- shiny::getDefaultReactiveDomain()
+  method <- paste0("multipleScatterPlot:", message$method)
+  session$sendCustomMessage(method, message)
+}
