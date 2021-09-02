@@ -50,6 +50,16 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
 
 ![`continuousCS`](./snapshots/scatterPlotMatrix/continuousCS.png)
 
+## `corrPlotType` argument
+
+``` R
+library(scatterPlotMatrix)
+scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text", continuousCS = "RdBu")
+# Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Circles, Text)
+```
+
+![`corrPlotType`](./snapshots/scatterPlotMatrix/corrPlotType-text.png)
+
 ## Basic usage (dataset doesn't use `factor` type)
 
 ``` R

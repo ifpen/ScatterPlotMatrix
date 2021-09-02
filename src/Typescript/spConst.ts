@@ -68,6 +68,7 @@ namespace spm {
         keptColumns: boolean[] | null | undefined;
         zAxisDim: string | null | undefined;
         distribType: number | null | undefined;
+        corrPlotType: string | null | undefined;
         regressionType: number | null | undefined;
         rotateTitle: boolean | null | undefined;
         columnLabels: string[] | null | undefined;
@@ -107,6 +108,7 @@ namespace spm {
         categoricalCsId: string;
         distribVisibility: boolean;
         distribType: number;
+        corrPlotType: string;
         axisVisibility: { 
             xTitle: boolean; 
             xValues: boolean; 

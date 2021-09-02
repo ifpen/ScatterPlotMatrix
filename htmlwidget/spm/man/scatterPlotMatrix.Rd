@@ -13,6 +13,7 @@ scatterPlotMatrix(
   zAxisDim = NULL,
   distribType = 2,
   regressionType = 0,
+  corrPlotType = "Circles",
   rotateTitle = FALSE,
   columnLabels = NULL,
   continuousCS = "Blues",
@@ -39,6 +40,8 @@ scatterPlotMatrix(
 \item{distribType}{binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).}
 
 \item{regressionType}{binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
+
+\item{corrPlotType}{String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 

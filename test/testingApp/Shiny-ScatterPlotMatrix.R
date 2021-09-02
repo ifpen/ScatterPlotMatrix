@@ -49,6 +49,10 @@ ui <- fluidPage(
       ),
       column(
         2,
+        selectInput("corrPlotTypeSelect", "Correlation Plot Type:", choices = list("Circles" = "Circles", "Text" = "Text"), selected = "Circles")
+      ),
+      column(
+        2,
         selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
       ),
       column(
@@ -87,6 +91,10 @@ ui <- fluidPage(
       column(
         2,
         checkboxInput("loessCB2", "Local Polynomial Regression", FALSE)
+      ),
+      column(
+        2,
+        selectInput("corrPlotTypeSelect2", "Correlation Plot Type:", choices = list("Circles" = "Circles", "Text" = "Text"), selected = "Circles")
       ),
       column(
         2,
@@ -209,6 +217,7 @@ server <- function(input, output, session) {
       keptColumns = keptColumns,
       distribType = as.numeric(isolate(input$distribType)),
       regressionType = linearFlag + loessFlag,
+      corrPlotType = as.character(isolate(input$corrPlotTypeSelect)),
       rotateTitle = isolate(input$rotateTitleCB),
       columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(isolate(input$continuousCsSelect)),
@@ -249,6 +258,11 @@ server <- function(input, output, session) {
     linearFlag <- ifelse(input$linearRegressionCB2, 1, 0)    
     loessFlag <- ifelse(input$loessCB2, 2, 0)    
     scatterPlotMatrix::setRegressionType("scatterPlotMatrix", linearFlag + loessFlag)
+  })
+
+  # If 'corrPlotTypeSelect2' has been changed ...
+  observeEvent(input$corrPlotTypeSelect2, {
+    scatterPlotMatrix::setCorrPlotType("scatterPlotMatrix", input$corrPlotTypeSelect2)
   })
 
   # If 'continuousCsSelect2' has been changed ...
@@ -299,6 +313,7 @@ server <- function(input, output, session) {
       zAxisDim = input$ConfigForDownload$zAxisDim,
       distribType = as.numeric(input$ConfigForDownload$distribType),
       regressionType = as.numeric(input$ConfigForDownload$regressionType),
+      corrPlotType = input$ConfigForDownload$corrPlotType,
       rotateTitle = input$ConfigForDownload$rotateTitle,
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,

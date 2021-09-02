@@ -9,7 +9,7 @@ const mocha = require("gulp-mocha");
 const exec = require("child_process").exec;
 
 // TO CUSTOMIZE (Path to 'RScript.exe')
-const rScriptFullName = "Rscript"; // '"C:/Program Files/R/R-3.6.1/bin/x64/Rscript.exe"';
+const rScriptFullName = '"C:/Program Files/R/R-4.0.3/bin/x64/Rscript.exe"';
 
 /** 
  * Clean generated files.

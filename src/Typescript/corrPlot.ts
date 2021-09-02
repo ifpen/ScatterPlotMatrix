@@ -1,6 +1,10 @@
 // eslint-disable-next-line no-unused-vars
 namespace spm {
     export class CorrPlot {
+        static readonly CIRCLES_REP: string = "Circles";
+
+        static readonly TEXT_REP: string = "Text";
+
         static readonly padding = { r: 10, t: 10 };
         // static readonly padding = { l: 30, r: 10, b: 30, t: 10 };
 
@@ -32,6 +36,8 @@ namespace spm {
 
         catColorScale: d3.ScaleOrdinal<number, string>;
 
+        repType = CorrPlot.CIRCLES_REP;
+
         constructor(spData: SpData, config: PlotConfig) {
             this.spData = spData;
 
@@ -45,6 +51,7 @@ namespace spm {
             this.continuousCsId = config.continuousCsId;
             this.categoricalCsId = config.categoricalCsId;
             this.axisVisibility = config.axisVisibility;
+            this.repType = config.corrPlotType;
 
             this.catColorScale = SpConst.CATEGORIAL_CS[this.categoricalCsId];
         }
@@ -102,7 +109,14 @@ namespace spm {
                 })
 
             if (this.xColumn.categories === null && this.yColumn.categories === null) {
-                this.drawCCTreemap(updateType, areaSelection);
+                if (this.repType === CorrPlot.CIRCLES_REP) {
+                    this.drawCCTreemap(updateType, areaSelection);
+
+                }
+                else {
+                    this.drawCorrValues(updateType, areaSelection);
+                    cpBorder.classed("cpNaBorder", true);
+                }
             }
             else {
                 this.drawNA(updateType, areaSelection);
@@ -211,6 +225,42 @@ namespace spm {
                     const catIndex = + d.data.name;
                     return thisPlot.catColorScale(catIndex);
                 });
+        }
+
+        private drawCorrValues(
+            _updateType: UpdateType,
+            areaSelection: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>
+        ) {
+            const corrValues = this.corrValues().children.filter(cv => cv.clazz !== "Remaining");
+            const isCategorial = (this.zColumn !== null && this.zColumn.categories);
+            const fontSize = isCategorial
+                ? (this.height / Math.max(8, corrValues.length)) + "px"
+                : (this.height / 5) + "px";
+            const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.continuousCsId])
+                .domain([0, 1]);
+
+            const text = areaSelection.selectAll<SVGTextElement, CorrValues>("text").data(corrValues).enter()
+                .append("text")
+                .attr("class", "corrNumber")
+                .attr("font-size", fontSize)
+                .attr("dominant-baseline", "middle")
+                .style("fill", cv => contColorScale(cv.value) ?? SpConst.CONTINUOUS_CS[this.continuousCsId](0));
+                
+            if (isCategorial) {
+                const bandScale = d3.scaleBand<number>()
+                    .domain(d3.range(corrValues.length))
+                    .range([CorrPlot.padding.t, this.height])
+                    .paddingOuter(0.5);
+                text.attr("x", CorrPlot.padding.r)
+                    .attr("y", (_cv: CorrValues, i: number) => bandScale(i) ?? 0)
+                    .text(cv => `${cv.name}: ${ExpFormat.format(cv.value)}`);
+            }
+            else {
+                text.attr("x", (this.width - CorrPlot.padding.r) / 2)
+                    .attr("y", (this.height - CorrPlot.padding.t) / 2)
+                    .attr("text-anchor", "middle")
+                    .text(cv => `${ExpFormat.format(cv.value)}`);
+            }
         }
 
         private drawNA(

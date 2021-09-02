@@ -35,6 +35,10 @@ namespace spm {
             // RegressionPlot.LOESS_REP |
             // RegressionPlot.LINEAR_REP;
     
+        corrPlotType = 
+            // CorrPlot.TEXT;
+            CorrPlot.CIRCLES_REP;
+    
         continuousCsId: string = SpConst.CONTINUOUS_CS_IDS[0];
     
         categoricalCsId: string = SpConst.CATEGORIAL_CS_IDS[0];
@@ -159,6 +163,7 @@ namespace spm {
             this.dispatch.on(type, callback);
         }
     
+        // eslint-disable-next-line max-lines-per-function
         initData(config: SpmConfig) {
             if (!config.continuousCS) {
                 this.continuousCsId = SpConst.CONTINUOUS_CS_IDS[0];
@@ -200,6 +205,16 @@ namespace spm {
                 console.log("Unknown regressionType: " + config.regressionType);
             }
 
+            if (!config.corrPlotType) {
+                this.corrPlotType = CorrPlot.CIRCLES_REP;
+            }
+            else if ([CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP].includes(config.corrPlotType)) {
+                this.corrPlotType = config.corrPlotType;
+            }
+            else {
+                console.log("Unknown correlation plot type: " + config.corrPlotType);
+            }
+    
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
     
             this.spData = new SpData(config);
@@ -270,6 +285,7 @@ namespace spm {
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: false,
                 distribType: this.distribType,
+                corrPlotType: this.corrPlotType,
                 axisVisibility: { 
                     xTitle: false,
                     xValues: j === this.visibleDimensions.length - 1,
@@ -295,6 +311,7 @@ namespace spm {
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: false,
                 distribType: this.distribType,
+                corrPlotType: this.corrPlotType,
                 axisVisibility: { 
                     xTitle: false,
                     xValues: j === this.visibleDimensions.length - 1,
@@ -319,6 +336,7 @@ namespace spm {
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: false,
                 distribType: this.distribType,
+                corrPlotType: this.corrPlotType,
                 axisVisibility: { 
                     xTitle: true,
                     xValues: true,
@@ -901,6 +919,9 @@ namespace spm {
                 this.diagPlotList.forEach(plot => {
                     plot.continuousCsId = continuousCsId;
                 });
+                this.corrPlotList.forEach(plot => {
+                    plot.continuousCsId = continuousCsId;
+                });
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
@@ -927,6 +948,19 @@ namespace spm {
             }
         }
 
+        setCorrPlotType(corrPlotType: string) {
+            if ([CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP].includes(corrPlotType)) {
+                this.corrPlotType = corrPlotType;
+                this.corrPlotList.forEach(plot => {
+                    plot.repType = corrPlotType;
+                    plot.draw(ScatterPlot.SHAPE);
+                });
+            }
+            else {
+                console.log("Unknown correlation plot type: " + corrPlotType);
+            }
+        }
+    
         setKeptColumns(keptColumns: boolean[] | Record<string, boolean>) {
             const thisPlot = this;
             if (Array.isArray(keptColumns)) {
@@ -981,6 +1015,7 @@ namespace spm {
                 zAxisDim: zAxisDim,
                 distribType: this.distribType,
                 regressionType: this.regressionType,
+                corrPlotType: this.corrPlotType,
                 rotateTitle: this.rotateTitle,
                 columnLabels: columnLabels,
                 continuousCS: this.continuousCsId,

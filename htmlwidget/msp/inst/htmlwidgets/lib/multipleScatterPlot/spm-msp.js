@@ -258,6 +258,7 @@ var spm;
             this.width = 0;
             this.height = 0;
             this.axisVisibility = { xTitle: true, xValues: true, yTitle: true, yValues: true };
+            this.repType = CorrPlot.CIRCLES_REP;
             this.spData = spData;
             this.bindto = config.bindto;
             this.index = config.index;
@@ -269,6 +270,7 @@ var spm;
             this.continuousCsId = config.continuousCsId;
             this.categoricalCsId = config.categoricalCsId;
             this.axisVisibility = config.axisVisibility;
+            this.repType = config.corrPlotType;
             this.catColorScale = spm.SpConst.CATEGORIAL_CS[this.categoricalCsId];
         }
         setXColumn(column) {
@@ -312,7 +314,13 @@ var spm;
                 }
             });
             if (this.xColumn.categories === null && this.yColumn.categories === null) {
-                this.drawCCTreemap(updateType, areaSelection);
+                if (this.repType === CorrPlot.CIRCLES_REP) {
+                    this.drawCCTreemap(updateType, areaSelection);
+                }
+                else {
+                    this.drawCorrValues(updateType, areaSelection);
+                    cpBorder.classed("cpNaBorder", true);
+                }
             }
             else {
                 this.drawNA(updateType, areaSelection);
@@ -408,6 +416,36 @@ var spm;
                 const catIndex = +d.data.name;
                 return thisPlot.catColorScale(catIndex);
             });
+        }
+        drawCorrValues(_updateType, areaSelection) {
+            const corrValues = this.corrValues().children.filter(cv => cv.clazz !== "Remaining");
+            const isCategorial = (this.zColumn !== null && this.zColumn.categories);
+            const fontSize = isCategorial
+                ? (this.height / Math.max(8, corrValues.length)) + "px"
+                : (this.height / 5) + "px";
+            const contColorScale = d3.scaleSequential(spm.SpConst.CONTINUOUS_CS[this.continuousCsId])
+                .domain([0, 1]);
+            const text = areaSelection.selectAll("text").data(corrValues).enter()
+                .append("text")
+                .attr("class", "corrNumber")
+                .attr("font-size", fontSize)
+                .attr("dominant-baseline", "middle")
+                .style("fill", cv => { var _a; return (_a = contColorScale(cv.value)) !== null && _a !== void 0 ? _a : spm.SpConst.CONTINUOUS_CS[this.continuousCsId](0); });
+            if (isCategorial) {
+                const bandScale = d3.scaleBand()
+                    .domain(d3.range(corrValues.length))
+                    .range([CorrPlot.padding.t, this.height])
+                    .paddingOuter(0.5);
+                text.attr("x", CorrPlot.padding.r)
+                    .attr("y", (_cv, i) => { var _a; return (_a = bandScale(i)) !== null && _a !== void 0 ? _a : 0; })
+                    .text(cv => `${cv.name}: ${spm.ExpFormat.format(cv.value)}`);
+            }
+            else {
+                text.attr("x", (this.width - CorrPlot.padding.r) / 2)
+                    .attr("y", (this.height - CorrPlot.padding.t) / 2)
+                    .attr("text-anchor", "middle")
+                    .text(cv => `${spm.ExpFormat.format(cv.value)}`);
+            }
         }
         drawNA(_updateType, areaSelection) {
             const corrText = "NA";
@@ -648,6 +686,8 @@ var spm;
             return answer;
         }
     }
+    CorrPlot.CIRCLES_REP = "Circles";
+    CorrPlot.TEXT_REP = "Text";
     CorrPlot.padding = { r: 10, t: 10 };
     spm.CorrPlot = CorrPlot;
 })(spm || (spm = {}));
@@ -1877,6 +1917,7 @@ var spm;
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: this.distribVisibility,
                 distribType: this.distribType,
+                corrPlotType: "unused",
                 axisVisibility: {
                     xTitle: true,
                     xValues: true,
@@ -3891,6 +3932,9 @@ var spm;
             // RegressionPlot.LOESS_REP;
             // RegressionPlot.LOESS_REP |
             // RegressionPlot.LINEAR_REP;
+            this.corrPlotType = 
+            // CorrPlot.TEXT;
+            spm.CorrPlot.CIRCLES_REP;
             this.continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
             this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
             this.dispatch = d3.dispatch(ScatterPlotMatrix.PLOT_EVENT);
@@ -3983,6 +4027,7 @@ var spm;
             // @ts-ignore
             this.dispatch.on(type, callback);
         }
+        // eslint-disable-next-line max-lines-per-function
         initData(config) {
             if (!config.continuousCS) {
                 this.continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
@@ -4019,6 +4064,15 @@ var spm;
             }
             else {
                 console.log("Unknown regressionType: " + config.regressionType);
+            }
+            if (!config.corrPlotType) {
+                this.corrPlotType = spm.CorrPlot.CIRCLES_REP;
+            }
+            else if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP].includes(config.corrPlotType)) {
+                this.corrPlotType = config.corrPlotType;
+            }
+            else {
+                console.log("Unknown correlation plot type: " + config.corrPlotType);
             }
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
             this.spData = new spm.SpData(config);
@@ -4082,6 +4136,7 @@ var spm;
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: false,
                 distribType: this.distribType,
+                corrPlotType: this.corrPlotType,
                 axisVisibility: {
                     xTitle: false,
                     xValues: j === this.visibleDimensions.length - 1,
@@ -4106,6 +4161,7 @@ var spm;
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: false,
                 distribType: this.distribType,
+                corrPlotType: this.corrPlotType,
                 axisVisibility: {
                     xTitle: false,
                     xValues: j === this.visibleDimensions.length - 1,
@@ -4129,6 +4185,7 @@ var spm;
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: false,
                 distribType: this.distribType,
+                corrPlotType: this.corrPlotType,
                 axisVisibility: {
                     xTitle: true,
                     xValues: true,
@@ -4621,6 +4678,9 @@ var spm;
                 this.diagPlotList.forEach(plot => {
                     plot.continuousCsId = continuousCsId;
                 });
+                this.corrPlotList.forEach(plot => {
+                    plot.continuousCsId = continuousCsId;
+                });
                 this.updatePlots(spm.ScatterPlot.PALETTE);
             }
             else {
@@ -4643,6 +4703,18 @@ var spm;
             }
             else {
                 console.log("Unknown categorical color scale: " + categoricalCsId);
+            }
+        }
+        setCorrPlotType(corrPlotType) {
+            if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP].includes(corrPlotType)) {
+                this.corrPlotType = corrPlotType;
+                this.corrPlotList.forEach(plot => {
+                    plot.repType = corrPlotType;
+                    plot.draw(spm.ScatterPlot.SHAPE);
+                });
+            }
+            else {
+                console.log("Unknown correlation plot type: " + corrPlotType);
             }
         }
         setKeptColumns(keptColumns) {
@@ -4687,6 +4759,7 @@ var spm;
                 zAxisDim: zAxisDim,
                 distribType: this.distribType,
                 regressionType: this.regressionType,
+                corrPlotType: this.corrPlotType,
                 rotateTitle: this.rotateTitle,
                 columnLabels: columnLabels,
                 continuousCS: this.continuousCsId,

@@ -8,6 +8,7 @@
 #' @param zAxisDim Name of the column represented by z axis (used to determine the color to attribute to a point); \code{NULL} is allowed, meaning there is no coloring to apply.
 #' @param distribType binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
+#' @param corrPlotType String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).
 #' @param rotateTitle \code{TRUE} if column title must be rotated.
 #' @param columnLabels List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.
 #' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{Blues}).
@@ -52,6 +53,7 @@ scatterPlotMatrix <- function(
   zAxisDim = NULL, 
   distribType = 2, 
   regressionType = 0, 
+  corrPlotType = 'Circles', 
   rotateTitle = FALSE, 
   columnLabels = NULL, 
   continuousCS = 'Blues', 
@@ -73,6 +75,7 @@ scatterPlotMatrix <- function(
       zAxisDim = zAxisDim,
       distribType = distribType,
       regressionType = regressionType,
+      corrPlotType = corrPlotType,
       rotateTitle = rotateTitle,
       columnLabels = columnLabels,
       continuousCS = continuousCS,
@@ -130,12 +133,14 @@ checkSpmArgs <- function(args) {
             checkColumnLabels(
               checkRotateTitle(
                 checkRegressionType(
-                  checkDistribType(
-                    checkZAxisDim(
-                      checkInputColumns(
-                        checkKeptColumns(
-                          checkCategorical(
-                            checkData(args)
+                  checkCorrPlotType(
+                    checkDistribType(
+                      checkZAxisDim(
+                        checkInputColumns(
+                          checkKeptColumns(
+                            checkCategorical(
+                              checkData(args)
+                            )
                           )
                         )
                       )
@@ -283,6 +288,15 @@ checkRegressionType <- function(args) {
   return(args)
 }
 
+checkCorrPlotType <- function(args) {
+  corrPlotTypes = c("Circles", "Text")
+  if (is.na(match(args$corrPlotType, corrPlotTypes))) {
+    message(paste("corrPlotType:", args$corrPlotType, "must be a valid correlation plot type, it must be one of:", toString(corrPlotTypes)))
+    args$corrPlotType <- corrPlotTypes[1]
+  }
+  return(args)
+}
+
 checkRotateTitle <- function(args) {
   if (!is.logical(args$rotateTitle)) {
     message("'rotateTitle' must be of logical type")
@@ -411,6 +425,42 @@ setDistribType <- function(id, distribType) {
 #' @export
 setRegressionType <- function(id, regressionType) {
   method <- "setRegressionType"
+  callJS()
+}
+
+#' Tells which type of correlation plot to use.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param corrPlotType one of the available correlation plot types (Circles, Text)
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(scatterPlotMatrix)
+#'
+#'    ui <- fluidPage(
+#'        selectInput("corrPlotTypeSelect", "Correlation Plot Type:", 
+#'            choices = list("Circles" = "Circles", "Text" = "Text"), selected = "Circles"),
+#'        p("The selector controls the type of correlation to use"),
+#'        scatterPlotMatrixOutput("spMatrix")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$spMatrix <- renderScatterPlotMatrix({
+#'            scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "RdBu")
+#'        })
+#'        observeEvent(input$corrPlotTypeSelect, {
+#'            scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setCorrPlotType <- function(id, corrPlotType) {
+  method <- "setCorrPlotType"
   callJS()
 }
 

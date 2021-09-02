@@ -295,6 +295,31 @@ describe("options", {
         })
     })
 
+    # ***********************
+    # 'corrPlotType' argument
+    # ***********************
+    describe("corrPlotType", {
+        corrPlotTypes = c("Circles", "Text")
+        for (type in corrPlotTypes) {
+            it(paste("should keep unchanged a valid value", type), {
+                expect_equal(
+                    scatterPlotMatrix(mtcars, corrPlotType = type)$x$corrPlotType, 
+                    type
+                )
+            })
+        }
+        it("should fix invalid value and print a message", {
+            expect_message(
+                out <- scatterPlotMatrix(mtcars, corrPlotType = 1), 
+                paste("must be a valid correlation plot type, it must be one of:", toString(corrPlotTypes))
+            )
+            expect_equal(
+                out$x$corrPlotType, 
+                corrPlotTypes[1]
+            )
+        })
+    })
+
     # **********************
     # 'rotateTitle' argument
     # **********************
@@ -445,33 +470,4 @@ describe("options", {
             )
         })
     })
-
-    # *******************
-    # multipleScatterPlot
-    # *******************
-    describe("multipleScatterPlot", {
-        it("should accept a dataframe", {
-            data <- data.frame()
-            expect_equal(
-                multipleScatterPlot(data)$x$data, 
-                data
-            )
-        })
-
-        it("should accept a matrix", {
-            data <- matrix()
-            expect_equal(
-                multipleScatterPlot(data)$x$data, 
-                data
-            )
-        })
-
-        it("should refuse invalid value and throw an error", {
-            expect_error(
-                multipleScatterPlot(data = list()), 
-                "'data' must be a dataframe"
-            )
-        })
-    })
-
 })

@@ -257,6 +257,7 @@ namespace spm {
                 categoricalCsId: this.categoricalCsId,
                 distribVisibility: this.distribVisibility,
                 distribType: this.distribType,
+                corrPlotType: "unused",
                 axisVisibility: { 
                     xTitle: true,
                     xValues: true,

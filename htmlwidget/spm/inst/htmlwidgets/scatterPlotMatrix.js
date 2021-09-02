@@ -22,7 +22,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setKeptColumns", "changeMouseMode", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setContinuousColorScale", "setCategoricalColorScale", "setKeptColumns", "changeMouseMode", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
                             var el = document.getElementById(message.id);
                             if (el) {
@@ -60,6 +60,7 @@ HTMLWidgets.widget({
                     zAxisDim: config.zAxisDim,
                     distribType: config.distribType,
                     regressionType: config.regressionType,
+                    corrPlotType: config.corrPlotType,
                     rotateTitle : config.rotateTitle,
                     columnLabels: config.columnLabels,
                     continuousCS: config.continuousCS,
@@ -73,6 +74,10 @@ HTMLWidgets.widget({
 
             setRegressionType: function(params) {
                 scatterPlotMatrix.setRegressionType(params.regressionType);
+            },
+
+            setCorrPlotType: function(params) {
+                scatterPlotMatrix.setCorrPlotType(params.corrPlotType);
             },
 
             setContinuousColorScale: function(params) {
