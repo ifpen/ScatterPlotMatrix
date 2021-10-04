@@ -258,6 +258,7 @@ namespace spm {
                 distribVisibility: this.distribVisibility,
                 distribType: this.distribType,
                 corrPlotType: "unused",
+                corrPlotCsId: "unused",
                 axisVisibility: { 
                     xTitle: true,
                     xValues: true,

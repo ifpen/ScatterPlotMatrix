@@ -28,7 +28,7 @@ namespace spm {
 
         col: number;
 
-        continuousCsId: string;
+        corrCsId: string;
 
         categoricalCsId: string;
 
@@ -48,7 +48,7 @@ namespace spm {
             this.zColumn = null;
             this.row = config.row;
             this.col = config.col;
-            this.continuousCsId = config.continuousCsId;
+            this.corrCsId = config.corrPlotCsId;
             this.categoricalCsId = config.categoricalCsId;
             this.axisVisibility = config.axisVisibility;
             this.repType = config.corrPlotType;
@@ -236,7 +236,7 @@ namespace spm {
             const fontSize = isCategorial
                 ? (this.height / Math.max(8, corrValues.length)) + "px"
                 : (this.height / 5) + "px";
-            const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.continuousCsId])
+            const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.corrCsId])
                 .domain([-1, 1]);
 
             const text = areaSelection.selectAll<SVGTextElement, CorrValues>("text").data(corrValues).enter()
@@ -244,7 +244,7 @@ namespace spm {
                 .attr("class", "corrNumber")
                 .attr("font-size", fontSize)
                 .attr("dominant-baseline", "middle")
-                .style("fill", cv => contColorScale(cv.value) ?? SpConst.CONTINUOUS_CS[this.continuousCsId](0));
+                .style("fill", cv => contColorScale(cv.value) ?? SpConst.CONTINUOUS_CS[this.corrCsId](0));
                 
             if (isCategorial) {
                 const bandScale = d3.scaleBand<number>()

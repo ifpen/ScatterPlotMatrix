@@ -54,7 +54,7 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
 
 ``` R
 library(scatterPlotMatrix)
-scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text", continuousCS = "RdBu")
+scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text", corrPlotCS = "YlGnBu")
 # Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Circles, Text)
 ```
 

@@ -9,6 +9,7 @@
 #' @param distribType binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param corrPlotType String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).
+#' @param corrPlotCS Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{RdBu}).
 #' @param rotateTitle \code{TRUE} if column title must be rotated.
 #' @param columnLabels List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.
 #' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{Blues}).
@@ -54,6 +55,7 @@ scatterPlotMatrix <- function(
   distribType = 2, 
   regressionType = 0, 
   corrPlotType = 'Circles', 
+  corrPlotCS = 'RdBu', 
   rotateTitle = FALSE, 
   columnLabels = NULL, 
   continuousCS = 'Blues', 
@@ -76,6 +78,7 @@ scatterPlotMatrix <- function(
       distribType = distribType,
       regressionType = regressionType,
       corrPlotType = corrPlotType,
+      corrPlotCS = corrPlotCS,
       rotateTitle = rotateTitle,
       columnLabels = columnLabels,
       continuousCS = continuousCS,
@@ -113,7 +116,7 @@ scatterPlotMatrix <- function(
 #' @name scatterPlotMatrix-shiny
 #'
 #' @export
-scatterPlotMatrixOutput <- function(outputId, width = '100%', height = '400px'){
+scatterPlotMatrixOutput <- function(outputId, width = '100%', height = '600px'){
   htmlwidgets::shinyWidgetOutput(outputId, 'scatterPlotMatrix', width, height, package = 'scatterPlotMatrix')
 }
 
@@ -133,13 +136,15 @@ checkSpmArgs <- function(args) {
             checkColumnLabels(
               checkRotateTitle(
                 checkRegressionType(
-                  checkCorrPlotType(
-                    checkDistribType(
-                      checkZAxisDim(
-                        checkInputColumns(
-                          checkKeptColumns(
-                            checkCategorical(
-                              checkData(args)
+                  checkCorrPlotCS(
+                    checkCorrPlotType(
+                      checkDistribType(
+                        checkZAxisDim(
+                          checkInputColumns(
+                            checkKeptColumns(
+                              checkCategorical(
+                                checkData(args)
+                              )
                             )
                           )
                         )
@@ -293,6 +298,15 @@ checkCorrPlotType <- function(args) {
   if (is.na(match(args$corrPlotType, corrPlotTypes))) {
     message(paste("corrPlotType:", args$corrPlotType, "must be a valid correlation plot type, it must be one of:", toString(corrPlotTypes)))
     args$corrPlotType <- corrPlotTypes[1]
+  }
+  return(args)
+}
+
+checkCorrPlotCS <- function(args) {
+  continuousCSList = c("Blues", "RdBu", "YlGnBu", "YlOrRd", "Reds")
+  if (is.na(match(args$corrPlotCS, continuousCSList))) {
+    message(paste("corrPlotCS:", args$corrPlotCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
+    args$corrPlotCS <- continuousCSList[2]
   }
   return(args)
 }
@@ -461,6 +475,43 @@ setRegressionType <- function(id, regressionType) {
 #' @export
 setCorrPlotType <- function(id, corrPlotType) {
   method <- "setCorrPlotType"
+  callJS()
+}
+
+#' Tells which color scale to use for correlation plots.
+#' @param id output variable to read from (id which references the requested plot)
+#' @param corrPlotCsId one of the available color scale ids (Blues, RdBu, YlGnBu, YlOrRd, Reds)
+#'
+#' @return No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(scatterPlotMatrix)
+#'
+#'    ui <- fluidPage(
+#'        selectInput("corrPlotCsSelect", "Correlation Plot Color Scale:", 
+#'            choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", 
+#'                            "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "RdBu"),
+#'        p("The selector controls the color scale to use for correlation plot when plot type is 'Text'"),
+#'        scatterPlotMatrixOutput("spMatrix")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$spMatrix <- renderScatterPlotMatrix({
+#'            scatterPlotMatrix(iris, corrPlotType = "Text")
+#'        })
+#'        observeEvent(input$corrPlotCsSelect, {
+#'            scatterPlotMatrix::setCorrPlotCS("spMatrix", input$corrPlotCsSelect)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setCorrPlotCS <- function(id, corrPlotCsId) {
+  method <- "setCorrPlotCS"
   callJS()
 }
 

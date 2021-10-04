@@ -69,6 +69,7 @@ namespace spm {
         zAxisDim: string | null | undefined;
         distribType: number | null | undefined;
         corrPlotType: string | null | undefined;
+        corrPlotCS: string | null | undefined;
         regressionType: number | null | undefined;
         rotateTitle: boolean | null | undefined;
         columnLabels: string[] | null | undefined;
@@ -109,6 +110,7 @@ namespace spm {
         distribVisibility: boolean;
         distribType: number;
         corrPlotType: string;
+        corrPlotCsId: string;
         axisVisibility: { 
             xTitle: boolean; 
             xValues: boolean; 

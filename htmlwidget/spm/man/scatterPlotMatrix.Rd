@@ -14,6 +14,7 @@ scatterPlotMatrix(
   distribType = 2,
   regressionType = 0,
   corrPlotType = "Circles",
+  corrPlotCS = "RdBu",
   rotateTitle = FALSE,
   columnLabels = NULL,
   continuousCS = "Blues",
@@ -42,6 +43,8 @@ scatterPlotMatrix(
 \item{regressionType}{binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 
 \item{corrPlotType}{String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).}
+
+\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{RdBu}).}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 

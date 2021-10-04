@@ -6,7 +6,7 @@
 \alias{renderScatterPlotMatrix}
 \title{Shiny bindings for scatterPlotMatrix}
 \usage{
-scatterPlotMatrixOutput(outputId, width = "100\%", height = "400px")
+scatterPlotMatrixOutput(outputId, width = "100\%", height = "600px")
 
 renderScatterPlotMatrix(expr, env = parent.frame(), quoted = FALSE)
 }

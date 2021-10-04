@@ -43,6 +43,8 @@ namespace spm {
     
         categoricalCsId: string = SpConst.CATEGORIAL_CS_IDS[0];
     
+        corrPlotCsId: string = SpConst.CONTINUOUS_CS_IDS[1];
+    
         dispatch = d3.dispatch<EventTarget>(ScatterPlotMatrix.PLOT_EVENT);
     
         scatterPlotList: ScatterPlot[] = [];
@@ -215,6 +217,16 @@ namespace spm {
                 console.log("Unknown correlation plot type: " + config.corrPlotType);
             }
     
+            if (!config.corrPlotCS) {
+                this.corrPlotCsId = SpConst.CONTINUOUS_CS_IDS[0];
+            }
+            else if (SpConst.CONTINUOUS_CS_IDS.includes(config.corrPlotCS)) {
+                this.corrPlotCsId = config.corrPlotCS;
+            }
+            else {
+                console.log("Unknown correlation color scale: " + config.corrPlotCS);
+            }
+    
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
     
             this.spData = new SpData(config);
@@ -286,6 +298,7 @@ namespace spm {
                 distribVisibility: false,
                 distribType: this.distribType,
                 corrPlotType: this.corrPlotType,
+                corrPlotCsId: this.corrPlotCsId,
                 axisVisibility: { 
                     xTitle: false,
                     xValues: j === this.visibleDimensions.length - 1,
@@ -312,6 +325,7 @@ namespace spm {
                 distribVisibility: false,
                 distribType: this.distribType,
                 corrPlotType: this.corrPlotType,
+                corrPlotCsId: this.corrPlotCsId,
                 axisVisibility: { 
                     xTitle: false,
                     xValues: j === this.visibleDimensions.length - 1,
@@ -337,6 +351,7 @@ namespace spm {
                 distribVisibility: false,
                 distribType: this.distribType,
                 corrPlotType: this.corrPlotType,
+                corrPlotCsId: this.corrPlotCsId,
                 axisVisibility: { 
                     xTitle: true,
                     xValues: true,
@@ -919,9 +934,6 @@ namespace spm {
                 this.diagPlotList.forEach(plot => {
                     plot.continuousCsId = continuousCsId;
                 });
-                this.corrPlotList.forEach(plot => {
-                    plot.continuousCsId = continuousCsId;
-                });
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
@@ -958,6 +970,19 @@ namespace spm {
             }
             else {
                 console.log("Unknown correlation plot type: " + corrPlotType);
+            }
+        }
+    
+        setCorrPlotCS(corrPlotCsId: string) {
+            if (SpConst.CONTINUOUS_CS_IDS.includes(corrPlotCsId)) {
+                this.corrPlotCsId = corrPlotCsId;
+                this.corrPlotList.forEach(plot => {
+                    plot.corrCsId = corrPlotCsId;
+                });
+                this.updatePlots(ScatterPlot.PALETTE);
+            }
+            else {
+                console.log("Unknown correlation color scale: " + corrPlotCsId);
             }
         }
     
@@ -1016,6 +1041,7 @@ namespace spm {
                 distribType: this.distribType,
                 regressionType: this.regressionType,
                 corrPlotType: this.corrPlotType,
+                corrPlotCS: this.corrPlotCsId,
                 rotateTitle: this.rotateTitle,
                 columnLabels: columnLabels,
                 continuousCS: this.continuousCsId,

@@ -31,14 +31,14 @@ ui <- fluidPage(
       ),
       column(
         2,
-        checkboxInput("columnLabelsCB", "Give labels to use in place of column names", FALSE)
-      )
-    ),
-    fluidRow(
+        checkboxInput("columnLabelsCB", "Provide labels to use in place of column names", FALSE)
+      ),
       column(
         2,
         selectInput("distribType", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
-      ),
+      )
+    ),
+    fluidRow(
       column(
         2,
         checkboxInput("linearRegressionCB", "Linear Regression", FALSE)
@@ -53,17 +53,21 @@ ui <- fluidPage(
       ),
       column(
         2,
-        selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
-      ),
-      column(
-        2,
-        selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+        selectInput("corrPlotCsSelect", "Correlation Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
       )
     ),
     fluidRow(
       column(
         2,
         selectInput("colSelect", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+      ),
+      column(
+        2,
+        selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
+      ),
+      column(
+        2,
+        selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
       ),
       column(
         2,
@@ -98,17 +102,21 @@ ui <- fluidPage(
       ),
       column(
         2,
-        selectInput("continuousCsSelect2", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
-      ),
-      column(
-        2,
-        selectInput("categoricalCsSelect2", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+        selectInput("corrPlotCsSelect2", "correlation Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
       )
     ),
     fluidRow(
       column(
         2,
         selectInput("colSelect2", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3, "Add First Four" = 4), selected = "All")
+      ),
+      column(
+        2,
+        selectInput("continuousCsSelect2", "Continuous Color Scale:", choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues")
+      ),
+      column(
+        2,
+        selectInput("categoricalCsSelect2", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
       ),
       column(
         2,
@@ -218,6 +226,7 @@ server <- function(input, output, session) {
       distribType = as.numeric(isolate(input$distribType)),
       regressionType = linearFlag + loessFlag,
       corrPlotType = as.character(isolate(input$corrPlotTypeSelect)),
+      corrPlotCS = as.character(isolate(input$corrPlotCsSelect)),
       rotateTitle = isolate(input$rotateTitleCB),
       columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(isolate(input$continuousCsSelect)),
@@ -263,6 +272,11 @@ server <- function(input, output, session) {
   # If 'corrPlotTypeSelect2' has been changed ...
   observeEvent(input$corrPlotTypeSelect2, {
     scatterPlotMatrix::setCorrPlotType("scatterPlotMatrix", input$corrPlotTypeSelect2)
+  })
+
+  # If 'corrPlotCsSelect2' has been changed ...
+  observeEvent(input$corrPlotCsSelect2, {
+    scatterPlotMatrix::setCorrPlotCS("scatterPlotMatrix", input$corrPlotCsSelect2)
   })
 
   # If 'continuousCsSelect2' has been changed ...
