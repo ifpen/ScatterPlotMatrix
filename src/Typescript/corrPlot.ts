@@ -237,7 +237,7 @@ namespace spm {
                 ? (this.height / Math.max(8, corrValues.length)) + "px"
                 : (this.height / 5) + "px";
             const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.continuousCsId])
-                .domain([0, 1]);
+                .domain([-1, 1]);
 
             const text = areaSelection.selectAll<SVGTextElement, CorrValues>("text").data(corrValues).enter()
                 .append("text")
