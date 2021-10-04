@@ -45,7 +45,7 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length")
 ``` R
 library(scatterPlotMatrix)
 scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
-# Colors used for points are not the same as previously (supported values: Blues, RdBu, YlGnBu, YlOrRd, Reds)
+# Colors used for points are not the same as previously (supported values: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
 ```
 
 ![`continuousCS`](./snapshots/scatterPlotMatrix/continuousCS.png)

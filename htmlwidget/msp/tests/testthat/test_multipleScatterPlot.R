@@ -347,7 +347,7 @@ describe("options", {
     # 'continuousCS' argument
     # ***********************
     describe("continuousCS", {
-        continuousCSList = c("Blues", "RdBu", "YlGnBu", "YlOrRd", "Reds")
+        continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
         for (cs in continuousCSList) {
             it(paste("should keep unchanged a valid value", cs), {
                 expect_equal(

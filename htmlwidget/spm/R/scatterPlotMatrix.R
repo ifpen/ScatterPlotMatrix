@@ -9,10 +9,10 @@
 #' @param distribType binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param corrPlotType String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).
-#' @param corrPlotCS Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{RdBu}).
+#' @param corrPlotCS Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Plasma}).
 #' @param rotateTitle \code{TRUE} if column title must be rotated.
 #' @param columnLabels List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.
-#' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{Blues}).
+#' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Viridis}).
 #' @param categoricalCS Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).
 #' @param eventInputId When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
 #' @param width Integer in pixels defining the width of the widget.
@@ -55,7 +55,7 @@ scatterPlotMatrix <- function(
   distribType = 2, 
   regressionType = 0, 
   corrPlotType = 'Circles', 
-  corrPlotCS = 'RdBu', 
+  corrPlotCS = 'Plasma', 
   rotateTitle = FALSE, 
   columnLabels = NULL, 
   continuousCS = 'Blues', 
@@ -303,10 +303,10 @@ checkCorrPlotType <- function(args) {
 }
 
 checkCorrPlotCS <- function(args) {
-  continuousCSList = c("Blues", "RdBu", "YlGnBu", "YlOrRd", "Reds")
+  continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
   if (is.na(match(args$corrPlotCS, continuousCSList))) {
     message(paste("corrPlotCS:", args$corrPlotCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
-    args$corrPlotCS <- continuousCSList[2]
+    args$corrPlotCS <- continuousCSList[4]
   }
   return(args)
 }
@@ -343,7 +343,7 @@ checkColumnLabels <- function(args) {
 }
   
 checkContinuousCS <- function(args) {
-  continuousCSList = c("Blues", "RdBu", "YlGnBu", "YlOrRd", "Reds")
+  continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
   if (is.na(match(args$continuousCS, continuousCSList))) {
     message(paste("continuousCS:", args$continuousCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
     args$continuousCS <- continuousCSList[1]
@@ -462,7 +462,7 @@ setRegressionType <- function(id, regressionType) {
 #'
 #'    server <- function(input, output, session) {
 #'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "RdBu")
+#'            scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "Plasma")
 #'        })
 #'        observeEvent(input$corrPlotTypeSelect, {
 #'            scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)
@@ -480,7 +480,7 @@ setCorrPlotType <- function(id, corrPlotType) {
 
 #' Tells which color scale to use for correlation plots.
 #' @param id output variable to read from (id which references the requested plot)
-#' @param corrPlotCsId one of the available color scale ids (Blues, RdBu, YlGnBu, YlOrRd, Reds)
+#' @param corrPlotCsId one of the available color scale ids ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -491,8 +491,14 @@ setCorrPlotType <- function(id, corrPlotType) {
 #'
 #'    ui <- fluidPage(
 #'        selectInput("corrPlotCsSelect", "Correlation Plot Color Scale:", 
-#'            choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", 
-#'                            "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "RdBu"),
+#'            choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+#'                           "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+#'                           "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+#'                           "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+#'                           "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+#'                           "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+#'                           "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+#'                           "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Plasma"),
 #'        p("The selector controls the color scale to use for correlation plot when plot type is 'Text'"),
 #'        scatterPlotMatrixOutput("spMatrix")
 #'    )
@@ -517,7 +523,7 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 
 #' Tells which color scale to use for continuous columns.
 #' @param id output variable to read from (id which references the requested plot)
-#' @param continuousCsId one of the available color scale ids (Blues, RdBu, YlGnBu, YlOrRd, Reds)
+#' @param continuousCsId one of the available color scale ids ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -528,8 +534,14 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 #'
 #'    ui <- fluidPage(
 #'        selectInput("continuousCsSelect", "Continuous Color Scale:", 
-#'            choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", 
-#'                            "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues"),
+#'            choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+#'                           "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+#'                           "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+#'                           "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+#'                           "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+#'                           "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+#'                           "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+#'                           "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis"),
 #'        p("The selector controls the colors used when reference column is of type continuous"),
 #'        scatterPlotMatrixOutput("spMatrix")
 #'    )

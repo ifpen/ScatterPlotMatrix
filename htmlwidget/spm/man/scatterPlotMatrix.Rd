@@ -14,7 +14,7 @@ scatterPlotMatrix(
   distribType = 2,
   regressionType = 0,
   corrPlotType = "Circles",
-  corrPlotCS = "RdBu",
+  corrPlotCS = "Plasma",
   rotateTitle = FALSE,
   columnLabels = NULL,
   continuousCS = "Blues",
@@ -44,13 +44,13 @@ scatterPlotMatrix(
 
 \item{corrPlotType}{String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).}
 
-\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{RdBu}).}
+\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Plasma}).}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 
 \item{columnLabels}{List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.}
 
-\item{continuousCS}{Name of the color Scale to use for continuous data (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{Blues}).}
+\item{continuousCS}{Name of the color Scale to use for continuous data (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Viridis}).}
 
 \item{categoricalCS}{Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).}
 

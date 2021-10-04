@@ -2,11 +2,35 @@
 namespace spm {
     export class SpConst {
         static readonly CONTINUOUS_CS: Record<string, (t: number) => string> = {
+            // From d3-scale.
+            Viridis: d3.interpolateViridis,
+            Inferno: d3.interpolateInferno,
+            Magma: d3.interpolateMagma,
+            Plasma: d3.interpolatePlasma,
+            Warm: d3.interpolateWarm,
+            Cool: d3.interpolateCool,
+            Rainbow: d3.interpolateRainbow,
+            CubehelixDefault: d3.interpolateCubehelixDefault,
+            // From d3-scale-chromatic
             Blues: d3.interpolateBlues,
+            Greens: d3.interpolateGreens,
+            Greys: d3.interpolateGreys,
+            Oranges: d3.interpolateOranges,
+            Purples: d3.interpolatePurples,
+            Reds: d3.interpolateReds,
+            BuGn: d3.interpolateBuGn,
+            BuPu: d3.interpolateBuPu,
+            GnBu: d3.interpolateGnBu,
+            OrRd: d3.interpolateOrRd,
+            PuBuGn: d3.interpolatePuBuGn,
+            PuBu: d3.interpolatePuBu,
+            PuRd: d3.interpolatePuRd,
             RdBu: d3.interpolateRdBu,
+            RdPu: d3.interpolateRdPu,
             YlGnBu: d3.interpolateYlGnBu,
-            YlOrRd: d3.interpolateYlOrRd,
-            Reds: d3.interpolateReds
+            YlGn: d3.interpolateYlGn,
+            YlOrBr: d3.interpolateYlOrBr,
+            YlOrRd: d3.interpolateYlOrRd
         };
 
         static readonly CONTINUOUS_CS_IDS: string[] = Object.keys(SpConst.CONTINUOUS_CS);

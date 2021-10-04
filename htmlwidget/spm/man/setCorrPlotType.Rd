@@ -31,7 +31,7 @@ Tells which type of correlation plot to use.
 
    server <- function(input, output, session) {
        output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "RdBu")
+           scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "Plasma")
        })
        observeEvent(input$corrPlotTypeSelect, {
            scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)

@@ -11,7 +11,7 @@
 #' @param distribType binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param columnLabels List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.
-#' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{Blues, RdBu, YlGnBu, YlOrRd, Reds}; default value is \code{Blues}).
+#' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Viridis}).
 #' @param categoricalCS Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).
 #' @param eventInputId When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
 #' @param visibilityPadId Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget; default value is \code{NULL}, meaning the visibility widget is to add to the control widget (visible if the argument \code{controlWidgets} is \code{TRUE}).
@@ -321,7 +321,7 @@ checkColumnLabels <- function(args) {
 }
   
 checkContinuousCS <- function(args) {
-  continuousCSList = c("Blues", "RdBu", "YlGnBu", "YlOrRd", "Reds")
+  continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
   if (is.na(match(args$continuousCS, continuousCSList))) {
     message(paste("continuousCS:", args$continuousCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
     args$continuousCS <- continuousCSList[1]
@@ -428,7 +428,7 @@ setRegressionType <- function(id, regressionType) {
 
 #' Tells which color scale to use for continuous columns.
 #' @param id output variable to read from (id which references the requested plot)
-#' @param continuousCsId one of the available color scale ids (Blues, RdBu, YlGnBu, YlOrRd, Reds)
+#' @param continuousCsId one of the available color scale ids ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -439,8 +439,14 @@ setRegressionType <- function(id, regressionType) {
 #'
 #'    ui <- fluidPage(
 #'        selectInput("continuousCsSelect", "Continuous Color Scale:", 
-#'            choices = list("Blues" = "Blues", "RdBu" = "RdBu", "YlGnBu" = "YlGnBu", 
-#'                            "YlOrRd" = "YlOrRd", "Reds" = "Reds"), selected = "Blues"),
+#'            choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+#'                           "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+#'                           "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+#'                           "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+#'                           "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+#'                           "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+#'                           "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+#'                           "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Blues"),
 #'        p("The selector controls the colors used when reference column is of type continuous"),
 #'        multipleScatterPlotOutput("multipleSP")
 #'    )
