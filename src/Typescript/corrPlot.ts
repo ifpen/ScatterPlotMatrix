@@ -215,7 +215,7 @@ namespace spm {
                     thisPlot.mouseoverCircle(this, node);
                 })
                 .on("mouseout", function() {
-                    thisPlot.mouseout(d3.select(this));
+                    thisPlot.mouseout();
                 })
                 .filter(d => d.data.clazz !== "Root" && d.data.clazz !== "Remaining" )
                 .attr("fill", function (d) {
@@ -231,6 +231,8 @@ namespace spm {
             _updateType: UpdateType,
             areaSelection: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>
         ) {
+            const thisPlot = this;
+
             const corrValues = this.corrValues().children.filter(cv => cv.clazz !== "Remaining");
             const isCategorial = (this.zColumn !== null && this.zColumn.categories);
             const fontSize = isCategorial
@@ -244,7 +246,13 @@ namespace spm {
                 .attr("class", "corrNumber")
                 .attr("font-size", fontSize)
                 .attr("dominant-baseline", "middle")
-                .style("fill", cv => contColorScale(cv.value) ?? SpConst.CONTINUOUS_CS[this.corrCsId](0));
+                .style("fill", cv => contColorScale(cv.value) ?? SpConst.CONTINUOUS_CS[this.corrCsId](0))
+                .on("mouseover", function(cv: CorrValues) {
+                    thisPlot.mouseoverText(this, cv);
+                })
+                .on("mouseout", function() {
+                    thisPlot.mouseout();
+                })
                 
             if (isCategorial) {
                 const bandScale = d3.scaleBand<number>()
@@ -261,6 +269,43 @@ namespace spm {
                     .attr("text-anchor", "middle")
                     .text(cv => `${ExpFormat.format(cv.value)}`);
             }
+        }
+
+        private mouseoverText(
+            svgTextElement: SVGTextElement, 
+            corrValues: CorrValues
+        ) {
+            this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
+            const textBounds = svgTextElement.getBoundingClientRect();
+            const xText = (textBounds === null) ? 0 : textBounds.x;
+            const yText = (textBounds === null) ? 0 : textBounds.y;
+
+            d3.select(this.bindto + " .mspTooltip").remove();
+            const mspDiv = d3.select(this.bindto + " .mspDiv")
+            const tooltip = mspDiv.append("div")
+                .attr("class", "mspTooltip")
+                .style("display", "block")
+                .style("left", xText + "px")
+                .style("top", yText + "px");
+
+            tooltip.append("div")
+                .attr("class", "title")
+                .html("Correlation Values");
+
+            switch (corrValues.clazz) {
+                case "All": 
+                    this.updateTooltipWithAllCorrelation(corrValues);
+                    break;
+            
+                case "Cat": 
+                    this.updateTooltipWithCatCorrelation(corrValues);
+                    break;
+            
+                default:
+                    break;
+            }
+
+            this.updateXYTooltip();
         }
 
         private drawNA(
@@ -387,32 +432,41 @@ namespace spm {
                 .html("Correlation Circular Treemap");
 
             if (typeof node.data === "undefined") {
-                this.mouseoverCircleRoot(circleSelection, node);
+                const corrValuesArray = CorrPlot.rootNode(node).descendants().map(childNode => childNode.data);
+                this.updateTooltipWithRootCorrelations(corrValuesArray);
                 return;
             }
 
             switch (node.data.clazz) {
                 case "All": 
-                    this.mouseoverCircleAll(circleSelection, node);
+                    this.updateTooltipWithAllCorrelation(node.data);
                     break;
             
                 case "Cat": 
-                    this.mouseoverCircleCat(circleSelection, node);
+                    this.updateTooltipWithCatCorrelation(node.data);
                     break;
             
-                case "Remaining": 
-                    // this.mouseoverCircleRemaining(circleSelection, node);
-                    this.mouseoverCircleRoot(circleSelection, node);
-                break;
-            
-                case "Root": 
-                    this.mouseoverCircleRoot(circleSelection, node);
+                case "Remaining": {
+                    // this.updateTooltipWithRemainingCorrelation(node);
+                    const corrValuesArray = CorrPlot.rootNode(node).descendants().map(childNode => childNode.data);
+                    this.updateTooltipWithRootCorrelations(corrValuesArray);
                     break;
+                }
+            
+                case "Root": {
+                    const corrValuesArray = CorrPlot.rootNode(node).descendants().map(childNode => childNode.data);
+                    this.updateTooltipWithRootCorrelations(corrValuesArray);
+                    break;
+                }
             
                 default:
                     break;
             }
 
+            this.updateXYTooltip();
+        }
+
+        private updateXYTooltip() {
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
 
@@ -422,17 +476,14 @@ namespace spm {
                 .html(`y: ${this.yColumn.label.replace(/<br>/gi, " ")}`);
         }
 
-        private mouseoverCircleAll(
-            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
-            node: d3.HierarchyNode<CorrValues>
-        ) {
+        private updateTooltipWithAllCorrelation(corrValues: CorrValues) {
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
 
             const color = "grey";
 
             subTipDiv.append("div")
-                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(node.data.value)}</span>`);
+                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
 
             const zColumn = this.zColumn;
             if (zColumn !== null && zColumn.categories) {
@@ -441,13 +492,10 @@ namespace spm {
             }
 
             subTipDiv.append("div")
-                .html(`Number of points: ${node.data.keptCount} (cut points: ${node.data.pointsCount - node.data.keptCount})`);
-    }
+                .html(`Number of points: ${corrValues.keptCount} (cut points: ${corrValues.pointsCount - corrValues.keptCount})`);
+        }
 
-        private mouseoverCircleCat(
-            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
-            node: d3.HierarchyNode<CorrValues>
-        ) {
+        private updateTooltipWithCatCorrelation(corrValues: CorrValues) {
             const zColumn = this.zColumn;
             if (!zColumn || !zColumn.categories) {
                 console.log("'mouseoverCircleCat' called, but Z column is not categorial");
@@ -458,53 +506,48 @@ namespace spm {
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
 
-            const category = zColumn.categories[+node.data.name];
-            const catIndex = + node.data.name;
+            const category = zColumn.categories[+corrValues.name];
+            const catIndex = + corrValues.name;
             const color = thisPlot.catColorScale(catIndex);
 
             subTipDiv.append("div")
-                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(node.data.value)}</span>`);
+                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
                 
             subTipDiv.append("div")
                 .html(`Correlation when ${zColumn.label.replace(/<br>/gi, " ")} = ${category}`);
                 
             subTipDiv.append("div")
-                .html(`Number of points: ${node.data.keptCount} (cut points: ${node.data.pointsCount - node.data.keptCount})`);
+                .html(`Number of points: ${corrValues.keptCount} (cut points: ${corrValues.pointsCount - corrValues.keptCount})`);
         }
 
-        // private mouseoverCircleRemaining(
-        //     _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
-        //     node: d3.HierarchyNode<CorrValues>
-        // ) {
+        // private updateTooltipWithRemainingCorrelation(corrValues: CorrValues) {
         //     const tooltip = d3.select(this.bindto + " .mspTooltip");
 
         //     if (this.zColumn.categories) {
         //         tooltip.append("div")
-        //             .html(`Σ(1 - |correlation|): ${ExpFormat.format(node.data.value)}`);
+        //             .html(`Σ(1 - |correlation|): ${ExpFormat.format(corrValues.value)}`);
         //     }
         //     else {
         //         tooltip.append("div")
-        //             .html(`1 - |correlation|: ${ExpFormat.format(node.data.value)}`);
+        //             .html(`1 - |correlation|: ${ExpFormat.format(corrValues.value)}`);
         //     }
         // }
 
-        private mouseoverCircleRoot(
-            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>,
-            node: d3.HierarchyNode<CorrValues>
+        private updateTooltipWithRootCorrelations(
+            corrValuesArray: CorrValues[]
         ) {
-            const rootNode = CorrPlot.rootNode(node);
-            rootNode.descendants().forEach(childNode => {
-                switch (childNode.data.clazz) {
+            corrValuesArray.forEach(corrValues => {
+                switch (corrValues.clazz) {
                     case "All": {
-                        this.mouseoverCircleAll(_circleSelection, childNode);
+                        this.updateTooltipWithAllCorrelation(corrValues);
                         break;
                     }
                     case "Cat": {
-                        this.mouseoverCircleCat(_circleSelection, childNode);
+                        this.updateTooltipWithCatCorrelation(corrValues);
                         break;
                     }
                     // case "Remaining": {
-                    //     this.mouseoverCircleRemaining(_circleSelection, childNode);
+                    //     this.updateTooltipWithRemainingCorrelation(corrValues);
                     //     break;
                     // }
                     default:
@@ -513,9 +556,7 @@ namespace spm {
             });
         }
 
-        private mouseout(
-            _circleSelection: d3.Selection<SVGCircleElement, any, d3.BaseType, unknown>
-        ) {
+        private mouseout() {
             d3.select(this.bindto + " .mspTooltip").style("display", "none");
         }
 
