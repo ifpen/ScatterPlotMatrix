@@ -2,80 +2,81 @@
 namespace spm {
     export class BrushSlider {
 
+        xOriented: boolean = false;
+
         scatterPlotMatrix: ScatterPlotMatrix;
 
-        xScaleVisibleDimension: d3.ScalePoint<string> = d3.scalePoint();
+        dimIndexScale: d3.ScalePoint<number> = d3.scalePoint();
 
-        xScaleDimension: d3.ScalePoint<string> = d3.scalePoint();
+        dimIndexScaleInvertFn: d3.ScaleQuantize<number> = d3.scaleQuantize<number>();
 
-        xScaleDimensionInvertFn: d3.ScaleQuantize<string> = d3.scaleQuantize<string>();
+        sliderClass: string;
 
-        constructor(scatterPlotMatrix: ScatterPlotMatrix) {
+        constructor(scatterPlotMatrix: ScatterPlotMatrix, xOriented: boolean) {
             this.scatterPlotMatrix = scatterPlotMatrix;
+            this.xOriented = xOriented;
+
+            this.sliderClass = this.xOriented ? "xSlider" : "ySlider";
 
             d3.select(scatterPlotMatrix.bindto + " .MultiPlot svg").append("g")
-                .attr("class", "slider")
-                .attr("transform", `translate(${ScatterPlotMatrix.margin.l}, ${ScatterPlotMatrix.margin.t / 4.0})`);
+                .attr("class", this.sliderClass);
         }
 
         update() {
-            this.buildXScale();
+            this.updateDimIndexScale();
 
-            d3.select(this.scatterPlotMatrix.bindto + " .slider .axisGroup").remove();
-            d3.select(this.scatterPlotMatrix.bindto + " .slider .brushDim").remove();
+            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .axisGroup`).remove();
+            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).remove();
 
             // Create the slider axis
-            const axis = d3.select(this.scatterPlotMatrix.bindto + " .slider").append("g")
+            const axisGenerator = this.xOriented ? d3.axisBottom(this.dimIndexScale) : d3.axisRight(this.dimIndexScale);
+            const axis = d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
                 .attr("pointer-events", "none")
                 .attr("class", "axisGroup")
                 // Tick Values set to none to have no overlayed names
-                .call(d3.axisBottom(this.xScaleDimension).tickSize(0).tickFormat(() => ""));
+                .call(axisGenerator.tickSize(0).tickFormat(() => ""));
+
+            const dx = this.xOriented ? ScatterPlotMatrix.margin.l : ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.width - 16;
+            const dy = this.xOriented ? ScatterPlotMatrix.margin.t / 4.0 : ScatterPlotMatrix.margin.t;
+            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`)
+                .attr("transform", `translate(${dx}, ${dy})`);
 
             this.createBrush();
 
             axis.append("line")
                 .attr("class", "locatorLine")
-                .attr("x1", 50)
-                .attr("y1", -8)
-                .attr("x2", 50)
-                .attr("y2", 8)
                 .style("display", "none")
                 .attr("pointer-events", "none");
 
             // Adapt slider to dimensions
-            d3.select<SVGGElement, BrushExtent>(this.scatterPlotMatrix.bindto + " .brushDim").call(
-                d3.brushX<BrushExtent>().move, 
-                [0, this.xScaleDimension(this.scatterPlotMatrix.visibleDimensions[this.scatterPlotMatrix.visibleDimensions.length - 1])]
+            d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
+                this.buildBrushBehavior().move, 
+                [this.dimIndexScale(this.visibleDimIndex0()), this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1)]
             );
         }
 
-        private buildXScale() {
+        private updateDimIndexScale() {
             const spData = this.scatterPlotMatrix.spData;
-            this.xScaleVisibleDimension
-                .domain(this.scatterPlotMatrix.visibleDimensions)
-                .range([0, this.scatterPlotMatrix.width])
-                .padding(1);
 
-            this.xScaleDimension
-                .domain(spData.dimensions)
-                .range([0, this.scatterPlotMatrix.width]);
+            const size = this.xOriented ? this.scatterPlotMatrix.width : this.scatterPlotMatrix.height
+            this.dimIndexScale
+                .domain(d3.range(spData.dimensions.length))
+                .range([0, size]);
 
-            this.xScaleDimensionInvertFn
-                .domain([0, this.scatterPlotMatrix.width])
-                .range(spData.dimensions);
+            this.dimIndexScaleInvertFn
+                .domain([0, size])
+                .range(d3.range(spData.dimensions.length));
         }
 
         private centerBrush(
-            dimensionCenter: string,
+            indexCenter: number,
             moveBrush: boolean
         ) {
             const spData = this.scatterPlotMatrix.spData;
-            const sizeDimVisible = this.scatterPlotMatrix.visibleDimensions.length;
+            const sizeDimVisible = this.scatterPlotMatrix.visibleDimsCount;
 
             let sizeLeft = Math.round((sizeDimVisible - 1) / 2.0);
             let sizeRight = sizeDimVisible - 1 - sizeLeft;
-
-            const indexCenter = spData.dimensions.indexOf(dimensionCenter);
 
             if (indexCenter - sizeLeft < 0) {
                 sizeRight = sizeRight + (sizeLeft - indexCenter);
@@ -87,50 +88,53 @@ namespace spm {
                 sizeRight = spData.dimensions.length - 1 - indexCenter;
             }
 
-            const dim1 = spData.dimensions[indexCenter - sizeLeft];
-            const dim2 = spData.dimensions[indexCenter + sizeRight];
+            const begin = indexCenter - sizeLeft;
+            const end = indexCenter + sizeRight;
 
             if (
-                dim1 !== this.scatterPlotMatrix.visibleDimensions[0] || 
-                dim2 !== this.scatterPlotMatrix.visibleDimensions[this.scatterPlotMatrix.visibleDimensions.length - 1]
+                begin !== this.visibleDimIndex0() || 
+                end !== this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1
             ) {
-                this.updateVisibleDimensions(dim1, dim2);
-                this.buildXScale();
-                this.scatterPlotMatrix.dimChanged();
+                this.updateVisibleDimensions(begin, end);
+                this.updateDimIndexScale();
+                this.scatterPlotMatrix.tilesNumberChanged();
         
                 d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
             }
 
             if (moveBrush) {
-                d3.select<SVGGElement, BrushExtent>(this.scatterPlotMatrix.bindto + " .brushDim").call(
-                    d3.brushX<BrushExtent>().move, 
-                    [this.xScaleDimension(dim1), this.xScaleDimension(dim2)]
+                d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
+                    this.buildBrushBehavior().move, 
+                    [this.dimIndexScale(begin), this.dimIndexScale(end)]
                 );
             }
         }
 
         private mouseDown(mouse: [number, number]) {
-            const dim = this.xScaleDimensionInvertFn(mouse[0]);
-            if (dim) {
-                this.centerBrush(dim, true);
+            const dimIndex = this.dimIndexScaleInvertFn(mouse[this.xOriented ? 0 : 1]);
+            if (dimIndex) {
+                this.centerBrush(dimIndex, true);
                 d3.event.stopPropagation();
             }
         }
 
         private mouseMove(mouse: [number, number]) {
-            const dim = this.xScaleDimensionInvertFn(mouse[0]);
-            if (dim) {
-                d3.select(this.scatterPlotMatrix.bindto + " .locatorLine")
+            const dimIndex = this.dimIndexScaleInvertFn(mouse[this.xOriented ? 0 : 1]);
+            if (dimIndex !== undefined) {
+                const line = this.xOriented ? [[mouse[0], -8], [mouse[0], 8]] : [[-8, mouse[1]], [8, mouse[1]]];
+                d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .locatorLine`)
                     .style("display", null)
-                    .attr("x1", mouse[0])
-                    .attr("x2", mouse[0]);
-        
+                    .attr("x1", line[0][0])
+                    .attr("y1", line[0][1])
+                    .attr("x2", line[1][0])
+                    .attr("y2", line[1][1])
+            
                 const mspDivNode = d3.select<HTMLElement, unknown>(this.scatterPlotMatrix.bindto + " .mspDiv").node();
                 const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
                 const xParent = (parentBounds === null) ? 0 : parentBounds.x;
                 const yParent = (parentBounds === null) ? 0 : parentBounds.y;
 
-                const overlayNode = d3.select<HTMLElement, unknown>(this.scatterPlotMatrix.bindto + " .slider .overlay").node();
+                const overlayNode = d3.select<HTMLElement, unknown>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .overlay`).node();
                 const overlayBound = (overlayNode === null) ? null : overlayNode.getBoundingClientRect();
                 const xOverlay = (overlayBound === null) ? 0 : overlayBound.x;
                 const yOverlay = (overlayBound === null) ? 0 : overlayBound.y;
@@ -138,67 +142,90 @@ namespace spm {
                 d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").remove();
 
                 const mspDiv = d3.select(this.scatterPlotMatrix.bindto + " .mspDiv")
+                const dx = this.xOriented ? - xParent + mouse[0] + 15 : - xParent - 15;
+                const dy = this.xOriented ? - yParent - 15 : - yParent + mouse[1] + 15;
                 const tooltip = mspDiv.append("div")
                     .attr("class", "mspTooltip")
                     .style("display", "block")
-                    .style("left", (xOverlay - xParent + mouse[0] + 15) + "px")
-                    .style("top", (yOverlay - yParent - 15) + "px");
+                    .style("left", (xOverlay + dx) + "px")
+                    .style("top", (yOverlay + dy) + "px");
                 tooltip.append("div")
-                    .html(this.scatterPlotMatrix.spData.columns[dim].label);
+                    .html(this.scatterPlotMatrix.spData.columns[this.scatterPlotMatrix.spData.dimensions[dimIndex]].label);
             }
         }
 
         private mouseExit() {
-            d3.select(this.scatterPlotMatrix.bindto + " .locatorLine").style("display", "none");
+            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .locatorLine`).style("display", "none");
             d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
         }
         
+        // eslint-disable-next-line max-lines-per-function
         private createBrush() {
-            const thisBrushSlider = this;
+            const thisBS = this;
             let inSelectionDrag: boolean;
 
-            d3.select(this.scatterPlotMatrix.bindto + " .slider").append("g")
+            d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
                 .attr("class", "brushDim")
                 .call(
-                    d3.brushX()
+                    this.buildBrushBehavior()
                         .handleSize(4)
-                        .extent([
-                            [0, -10],
-                            [thisBrushSlider.scatterPlotMatrix.width, 10]
-                        ])
+                        .extent(this.xOriented
+                            ? [
+                                [0, -10],
+                                [thisBS.scatterPlotMatrix.width, 10]
+                            ]
+                            : [
+                                [-10, 0],
+                                [10, thisBS.scatterPlotMatrix.height]
+                            ]
+                        )
                         .on("brush", function() {
-                            const selection = d3.event.selection;
-                            const select = selection.map(
-                                thisBrushSlider.xScaleDimensionInvertFn
-                            );
+                            const selection = d3.event.selection as [number, number];
                             if (inSelectionDrag) {
                                 const brushCenter = (selection[0] + selection[1]) / 2.0;
-                                const dim = thisBrushSlider.xScaleDimensionInvertFn(brushCenter);
-                                if (dim) {
-                                    thisBrushSlider.centerBrush(dim, false);
+                                const centerIndex = thisBS.dimIndexScaleInvertFn(brushCenter);
+                                if (centerIndex) {
+                                    thisBS.centerBrush(centerIndex, false);
                                 }
                             } else {
+                                const begin = thisBS.dimIndexScaleInvertFn(selection[0]);
+                                const end = thisBS.dimIndexScaleInvertFn(selection[1]);
                                 if (
-                                    select[0] !== thisBrushSlider.scatterPlotMatrix.visibleDimensions[0] || 
-                                    select[1] !== thisBrushSlider.scatterPlotMatrix.visibleDimensions[thisBrushSlider.scatterPlotMatrix.visibleDimensions.length - 1]
+                                    begin !== thisBS.visibleDimIndex0() || 
+                                    end !== thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimsCount - 1
                                 ) {
-                                    thisBrushSlider.updateVisibleDimensions(select[0], select[1]);
-                                    thisBrushSlider.buildXScale();
-                                    thisBrushSlider.scatterPlotMatrix.tilesNumberChanged();
+                                    thisBS.updateVisibleDimensions(begin, end);
+                                    thisBS.updateDimIndexScale();
+                                    thisBS.scatterPlotMatrix.tilesNumberChanged();
                                 }
                             }
                         })
                         .on("end", function() {
                             inSelectionDrag = false;
+
+                            // Adjust brush selection (to make it corresponds to the limits of the bands associated to each column)
+                            d3.select<SVGGElement, BrushExtent>(`${thisBS.scatterPlotMatrix.bindto} .${thisBS.sliderClass} .brushDim`).call(
+                                thisBS.buildBrushBehavior().move, 
+                                [thisBS.dimIndexScale(thisBS.visibleDimIndex0()), thisBS.dimIndexScale(thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimsCount - 1)]
+                            );
+
+                            // Adjust selection of the other brush
+                            const otherVisibleDimIndex = thisBS.xOriented ? thisBS.scatterPlotMatrix.yVisibleDimIndex0 : thisBS.scatterPlotMatrix.xVisibleDimIndex0;
+                            const otherBrushBehavior = thisBS.xOriented ? d3.brushY<BrushExtent>() : d3.brushX<BrushExtent>();
+                            const otherSlideClass = thisBS.xOriented ? "ySlider" : "xSlider";
+                            d3.select<SVGGElement, BrushExtent>(`${thisBS.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(
+                                otherBrushBehavior.move, 
+                                [thisBS.dimIndexScale(otherVisibleDimIndex), thisBS.dimIndexScale(otherVisibleDimIndex + thisBS.scatterPlotMatrix.visibleDimsCount - 1)]
+                            );
                         })
                 )
                 .call(g => g.select(".overlay")
                         // @ts-ignore
-                        .on("mousedown touchstart", function() { thisBrushSlider.mouseDown(d3.mouse(this)); })
+                        .on("mousedown touchstart", function() { thisBS.mouseDown(d3.mouse(this)); })
                         // @ts-ignore
-                        .on("mousemove", function() { thisBrushSlider.mouseMove(d3.mouse(this)); })
+                        .on("mousemove", function() { thisBS.mouseMove(d3.mouse(this)); })
                         // @ts-ignore
-                        .on("mouseout", function() { thisBrushSlider.mouseExit(d3.mouse(this)); })
+                        .on("mouseout", function() { thisBS.mouseExit(d3.mouse(this)); })
                 )
                 .call(g => g.select(".selection")
                         .on("mousedown", function() { inSelectionDrag = true; })
@@ -210,49 +237,24 @@ namespace spm {
         //     return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
         // }
 
-        private updateVisibleDimensions(dim1: string, dim2: string) {
-            const spData = this.scatterPlotMatrix.spData;
-
-            // Dimension with extent are Always Visible
-            const toKeep: string[] = []/*scatterPlotMatrix.spData.dimensions
-                .filter(dim => scatterPlotMatrix.spData.columns[dim].rowFilter.hasFilters())*/;
-
-            const begin = spData.dimensions.indexOf(dim1);
-            const end = spData.dimensions.indexOf(dim2);
-
-            if (begin >= 0 && end >= 0) {
-                // Care about slice method which dont take the end item
-                const requested = spData.dimensions.slice(begin, end + 1);
-                const toKeepBefore = toKeep.filter(
-                    dim => spData.dimensions.indexOf(dim) < begin
-                );
-                const toKeepAfter = toKeep.filter(
-                    dim => spData.dimensions.indexOf(dim) > end
-                );
-                const requestedAndToKeep = toKeepBefore
-                    .concat(requested)
-                    .concat(toKeepAfter);
-
-                // Remove elements in order to have the good lenght but not element that are selected
-                const removableRequested = requested.filter(
-                    dim => !toKeep.includes(dim)
-                );
-
-                const removableRequestedBefore = removableRequested.splice(
-                    0,
-                    toKeepBefore.length
-                );
-                const removableRequestedAfter = removableRequested.splice(
-                    -toKeepAfter.length,
-                    toKeepAfter.length
-                );
-
-                this.scatterPlotMatrix.visibleDimensions = requestedAndToKeep.filter(
-                    dim =>
-                        !removableRequestedBefore.includes(dim) &&
-                        !removableRequestedAfter.includes(dim)
-                );
+        private updateVisibleDimensions(begin: number | undefined, end: number | undefined) {
+            if (begin !== undefined && end !== undefined && begin >= 0 && end >= 0) {
+                if (this.xOriented) {
+                    this.scatterPlotMatrix.xVisibleDimIndex0 = begin;
+                }
+                else {
+                    this.scatterPlotMatrix.yVisibleDimIndex0 = begin;
+                }
+                this.scatterPlotMatrix.visibleDimsCount = end - begin + 1;
             }
+        }
+
+        private visibleDimIndex0() {
+            return this.xOriented ? this.scatterPlotMatrix.xVisibleDimIndex0 : this.scatterPlotMatrix.yVisibleDimIndex0;
+        }
+
+        private buildBrushBehavior() {
+            return this.xOriented ? d3.brushX<BrushExtent>() : d3.brushY<BrushExtent>();
         }
     }
 
