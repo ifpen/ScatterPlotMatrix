@@ -292,3 +292,19 @@
   position: absolute;
   pointer-events: none;
 }
+
+.mspDiv .chainGroup path {
+  fill: none;
+  stroke: #333;
+  stroke-width: 2px;
+}
+
+.mspDiv .chainGroup rect {
+  fill: #444;
+  stroke: #333;
+  stroke-width: 2px;
+}
+  
+.mspDiv .chainGroup:hover rect {
+  fill: grey;
+}

@@ -17,6 +17,9 @@ var spm;
             this.updateDimIndexScale();
             d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .axisGroup`).remove();
             d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).remove();
+            if (this.xOriented) {
+                this.buildChainGroup();
+            }
             // Create the slider axis
             const axisGenerator = this.xOriented ? d3.axisBottom(this.dimIndexScale) : d3.axisRight(this.dimIndexScale);
             const axis = d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
@@ -34,7 +37,38 @@ var spm;
                 .style("display", "none")
                 .attr("pointer-events", "none");
             // Adapt slider to dimensions
-            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [this.dimIndexScale(this.visibleDimIndex0()), this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1)]);
+            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [
+                this.dimIndexScale(this.visibleDimIndex0()),
+                this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1)
+            ]);
+        }
+        buildChainGroup() {
+            const thisBS = this;
+            d3.select(`${this.scatterPlotMatrix.bindto} .chainGroup`).remove();
+            const chainGroup = d3.select(this.scatterPlotMatrix.bindto + " .MultiPlot svg").append("g")
+                .attr("class", "chainGroup")
+                .attr("transform", `translate(${spm.ScatterPlotMatrix.margin.l + spm.ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.width - 16}, ${spm.ScatterPlotMatrix.margin.t / 4.0})`)
+                .on("mousedown", function () {
+                chainGroup.classed("mousedown", true);
+                d3.select(window).on("mouseup", function () { chainGroup.classed("mousedown", false); });
+            })
+                .on("click", function () {
+                thisBS.scatterPlotMatrix.brushSlidersLinked = !thisBS.scatterPlotMatrix.brushSlidersLinked;
+                chainGroup.select("path")
+                    .attr("transform", `translate(0, ${thisBS.scatterPlotMatrix.brushSlidersLinked ? 0 : -2})`);
+                const begin = thisBS.scatterPlotMatrix.xVisibleDimIndex0;
+                const end = thisBS.scatterPlotMatrix.xVisibleDimIndex0 + thisBS.scatterPlotMatrix.visibleDimsCount - 1;
+                thisBS.scatterPlotMatrix.updateVisibleDimensions(begin, end, thisBS.xOriented);
+                thisBS.adjustOtherBrushSelection();
+            });
+            chainGroup.append("path")
+                .attr("d", "M-3,0L-3,-6A3,3 0 0,1 3,-6L3,-3")
+                .attr("transform", `translate(0, ${thisBS.scatterPlotMatrix.brushSlidersLinked ? 0 : -2})`);
+            chainGroup.append("rect")
+                .attr("x", -5)
+                .attr("y", -2)
+                .attr("width", 10)
+                .attr("height", 9);
         }
         updateDimIndexScale() {
             const spData = this.scatterPlotMatrix.spData;
@@ -63,13 +97,14 @@ var spm;
             const end = indexCenter + sizeRight;
             if (begin !== this.visibleDimIndex0() ||
                 end !== this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1) {
-                this.updateVisibleDimensions(begin, end);
-                this.updateDimIndexScale();
-                this.scatterPlotMatrix.tilesNumberChanged();
+                this.scatterPlotMatrix.updateVisibleDimensions(begin, end, this.xOriented);
                 d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
             }
             if (moveBrush) {
-                d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [this.dimIndexScale(begin), this.dimIndexScale(end)]);
+                d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [
+                    this.dimIndexScale(begin),
+                    this.dimIndexScale(end)
+                ]);
             }
         }
         mouseDown(mouse) {
@@ -145,21 +180,15 @@ var spm;
                     const end = thisBS.dimIndexScaleInvertFn(selection[1]);
                     if (begin !== thisBS.visibleDimIndex0() ||
                         end !== thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimsCount - 1) {
-                        thisBS.updateVisibleDimensions(begin, end);
-                        thisBS.updateDimIndexScale();
-                        thisBS.scatterPlotMatrix.tilesNumberChanged();
+                        thisBS.scatterPlotMatrix.updateVisibleDimensions(begin, end, thisBS.xOriented);
                     }
                 }
+                thisBS.adjustOtherBrushSelection();
             })
                 .on("end", function () {
                 inSelectionDrag = false;
-                // Adjust brush selection (to make it corresponds to the limits of the bands associated to each column)
-                d3.select(`${thisBS.scatterPlotMatrix.bindto} .${thisBS.sliderClass} .brushDim`).call(thisBS.buildBrushBehavior().move, [thisBS.dimIndexScale(thisBS.visibleDimIndex0()), thisBS.dimIndexScale(thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimsCount - 1)]);
-                // Adjust selection of the other brush
-                const otherVisibleDimIndex = thisBS.xOriented ? thisBS.scatterPlotMatrix.yVisibleDimIndex0 : thisBS.scatterPlotMatrix.xVisibleDimIndex0;
-                const otherBrushBehavior = thisBS.xOriented ? d3.brushY() : d3.brushX();
-                const otherSlideClass = thisBS.xOriented ? "ySlider" : "xSlider";
-                d3.select(`${thisBS.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(otherBrushBehavior.move, [thisBS.dimIndexScale(otherVisibleDimIndex), thisBS.dimIndexScale(otherVisibleDimIndex + thisBS.scatterPlotMatrix.visibleDimsCount - 1)]);
+                thisBS.adjustBrushSelection();
+                thisBS.adjustOtherBrushSelection();
             }))
                 .call(g => g.select(".overlay")
                 // @ts-ignore
@@ -172,20 +201,26 @@ var spm;
                 .on("mousedown", function () { inSelectionDrag = true; })
                 .on("mouseup", function () { inSelectionDrag = false; }));
         }
+        adjustBrushSelection() {
+            // Adjust brush selection (to make it corresponds to the limits of the bands associated to each column)
+            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [
+                this.dimIndexScale(this.visibleDimIndex0()),
+                this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1)
+            ]);
+        }
+        adjustOtherBrushSelection() {
+            // Adjust selection of the other brush
+            const otherVisibleDimIndex = this.xOriented ? this.scatterPlotMatrix.yVisibleDimIndex0 : this.scatterPlotMatrix.xVisibleDimIndex0;
+            const otherBrushBehavior = this.xOriented ? d3.brushY() : d3.brushX();
+            const otherSlideClass = this.xOriented ? "ySlider" : "xSlider";
+            d3.select(`${this.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(otherBrushBehavior.move, [
+                this.dimIndexScale(this.scatterPlotMatrix.brushSlidersLinked ? this.visibleDimIndex0() : otherVisibleDimIndex),
+                this.dimIndexScale(otherVisibleDimIndex + this.scatterPlotMatrix.visibleDimsCount - 1)
+            ]);
+        }
         // private equals(array1: Array<any>, array2: Array<any>) {
         //     return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
         // }
-        updateVisibleDimensions(begin, end) {
-            if (begin !== undefined && end !== undefined && begin >= 0 && end >= 0) {
-                if (this.xOriented) {
-                    this.scatterPlotMatrix.xVisibleDimIndex0 = begin;
-                }
-                else {
-                    this.scatterPlotMatrix.yVisibleDimIndex0 = begin;
-                }
-                this.scatterPlotMatrix.visibleDimsCount = end - begin + 1;
-            }
-        }
         visibleDimIndex0() {
             return this.xOriented ? this.scatterPlotMatrix.xVisibleDimIndex0 : this.scatterPlotMatrix.yVisibleDimIndex0;
         }
@@ -3992,6 +4027,7 @@ var spm;
             this.scatterPlotList = [];
             this.diagPlotList = [];
             this.corrPlotList = [];
+            this.brushSlidersLinked = true;
             this.visibleDimsCount = 0;
             this.xVisibleDimIndex0 = 0;
             this.yVisibleDimIndex0 = 0;
@@ -4333,6 +4369,18 @@ var spm;
         appendBrushSliders() {
             this.xBrushSlider = new spm.BrushSlider(this, true);
             this.yBrushSlider = new spm.BrushSlider(this, false);
+        }
+        updateVisibleDimensions(begin, end, xOriented) {
+            if (begin !== undefined && end !== undefined && begin >= 0 && end >= 0) {
+                if (xOriented || this.brushSlidersLinked) {
+                    this.xVisibleDimIndex0 = begin;
+                }
+                if (!xOriented || this.brushSlidersLinked) {
+                    this.yVisibleDimIndex0 = begin;
+                }
+                this.visibleDimsCount = end - begin + 1;
+                this.tilesNumberChanged();
+            }
         }
         tilesNumberChanged() {
             this.removePlots();

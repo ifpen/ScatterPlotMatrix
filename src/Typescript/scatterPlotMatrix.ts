@@ -59,12 +59,14 @@ namespace spm {
         // @ts-ignore
         yBrushSlider : BrushSlider;
     
+        brushSlidersLinked = true;
+    
         visibleDimsCount: number = 0;
     
         xVisibleDimIndex0: number = 0;
     
         yVisibleDimIndex0: number = 0;
-    
+
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
             this.setSize(width, height);
@@ -455,6 +457,19 @@ namespace spm {
             this.yBrushSlider = new BrushSlider(this, false);
         }
     
+        updateVisibleDimensions(begin: number | undefined, end: number | undefined, xOriented: boolean) {
+            if (begin !== undefined && end !== undefined && begin >= 0 && end >= 0) {
+                if (xOriented || this.brushSlidersLinked) {
+                    this.xVisibleDimIndex0 = begin;
+                }
+                if (!xOriented || this.brushSlidersLinked) {
+                    this.yVisibleDimIndex0 = begin;
+                }
+                this.visibleDimsCount = end - begin + 1;
+                this.tilesNumberChanged();
+            }
+        }
+
         tilesNumberChanged() {
             this.removePlots();
             this.initTilePlots();
