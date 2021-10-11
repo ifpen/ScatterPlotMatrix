@@ -4071,6 +4071,10 @@ var spm;
             this.buildMainDomElements(config);
             this.appendPlotSvg();
             this.appendDistribRepSelect();
+            this.appendContCsSelect();
+            this.appendCatCsSelect();
+            this.appendCorrTypeSelect();
+            this.appendCorrCsSelect();
             this.appendZAxisSelector();
             this.initZAxisUsedCB();
             this.appendMouseModeSelect();
@@ -4344,6 +4348,19 @@ var spm;
                 .attr("class", "zAxisUsedDiv")
                 .html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label> <span class="ParamSelect ZAxis"></span>`);
             csDiv.append("div")
+                .attr("class", "contCsDiv")
+                .html("Continuous Color Scale: <span class=\"contCsSelect\"></span>");
+            csDiv.append("div")
+                .html("Categorical Color Scale: <span class=\"catCsSelect\"></span>");
+            const corrDiv = controlDiv.append("div")
+                .attr("class", "corrDiv");
+            corrDiv.append("div")
+                .attr("class", "corrTypeDiv")
+                .html("Correlation Plot Type: <span class=\"corrTypeSelect\"></span>");
+            corrDiv.append("div")
+                .attr("class", "corrCsDiv")
+                .html("Correlation Color Scale: <span class=\"corrCsSelect\"></span>");
+            corrDiv.append("div")
                 .attr("class", "mouseModeDiv")
                 .html("Mouse mode: <span class=\"mouseModeSelect\"></span>");
             mspDiv.append("div").attr("class", "MultiPlot");
@@ -4685,13 +4702,7 @@ var spm;
             d3.select(this.bindto + " .distribRepSelect").append("select")
                 .on("change", function () {
                 const rep = spm.SpConst.distribRepList[this.selectedIndex];
-                thisMPlot.distribType = rep.key === spm.SpConst.histogramRep.key ? spm.DistributionPlot.HISTO_REP : spm.DistributionPlot.DENS_REP;
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.distribRepChange(thisMPlot.distribType);
-                });
-                thisMPlot.diagPlotList.forEach(plot => {
-                    plot.distribRepChange(thisMPlot.distribType);
-                });
+                thisMPlot.setDistribType(rep.key === spm.SpConst.histogramRep.key ? spm.DistributionPlot.HISTO_REP : spm.DistributionPlot.DENS_REP);
             })
                 .selectAll("option")
                 .data(spm.SpConst.distribRepList)
@@ -4709,28 +4720,87 @@ var spm;
                 .property("checked", (this.regressionType & spm.RegressionPlot.LINEAR_REP) !== 0)
                 .on("change", function () {
                 if (d3.select(this).property("checked")) {
-                    thisMPlot.regressionType = thisMPlot.regressionType | spm.RegressionPlot.LINEAR_REP;
+                    thisMPlot.setRegressionType(thisMPlot.regressionType | spm.RegressionPlot.LINEAR_REP);
                 }
                 else {
-                    thisMPlot.regressionType = thisMPlot.regressionType ^ spm.RegressionPlot.LINEAR_REP;
+                    thisMPlot.setRegressionType(thisMPlot.regressionType ^ spm.RegressionPlot.LINEAR_REP);
                 }
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.regressionRepChange(thisMPlot.regressionType);
-                });
             });
             d3.select(`#${this.id()}_loess`)
                 .property("checked", (this.regressionType & spm.RegressionPlot.LOESS_REP) !== 0)
                 .on("change", function () {
                 if (d3.select(this).property("checked")) {
-                    thisMPlot.regressionType = thisMPlot.regressionType | spm.RegressionPlot.LOESS_REP;
+                    thisMPlot.setRegressionType(thisMPlot.regressionType | spm.RegressionPlot.LOESS_REP);
                 }
                 else {
-                    thisMPlot.regressionType = thisMPlot.regressionType ^ spm.RegressionPlot.LOESS_REP;
+                    thisMPlot.setRegressionType(thisMPlot.regressionType ^ spm.RegressionPlot.LOESS_REP);
                 }
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.regressionRepChange(thisMPlot.regressionType);
-                });
             });
+        }
+        appendContCsSelect() {
+            const thisMPlot = this;
+            d3.select(this.bindto + " .contCsSelect").append("select")
+                .on("change", function () {
+                const contCsKey = spm.SpConst.CONTINUOUS_CS_IDS[this.selectedIndex];
+                thisMPlot.setContinuousColorScale(contCsKey);
+            })
+                .selectAll("option")
+                .data(spm.SpConst.CONTINUOUS_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+            const contCsIndex = spm.SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+            d3.select(this.bindto + " .contCsSelect > select")
+                .property("selectedIndex", contCsIndex);
+        }
+        appendCatCsSelect() {
+            const thisMPlot = this;
+            d3.select(this.bindto + " .catCsSelect").append("select")
+                .on("change", function () {
+                const catCsKey = spm.SpConst.CATEGORIAL_CS_IDS[this.selectedIndex];
+                thisMPlot.setCategoricalColorScale(catCsKey);
+            })
+                .selectAll("option")
+                .data(spm.SpConst.CATEGORIAL_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+            const catCsIndex = spm.SpConst.CATEGORIAL_CS_IDS.indexOf(this.categoricalCsId);
+            d3.select(this.bindto + " .catCsSelect > select")
+                .property("selectedIndex", catCsIndex);
+        }
+        appendCorrTypeSelect() {
+            const thisMPlot = this;
+            const corrPlotTypes = [spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP];
+            d3.select(this.bindto + " .corrTypeSelect").append("select")
+                .on("change", function () {
+                const corrPlotType = corrPlotTypes[this.selectedIndex];
+                thisMPlot.setCorrPlotType(corrPlotType);
+            })
+                .selectAll("option")
+                .data(corrPlotTypes)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+            const corrTypeIndex = corrPlotTypes.indexOf(this.corrPlotType);
+            d3.select(this.bindto + " .corrTypeSelect > select")
+                .property("selectedIndex", corrTypeIndex);
+        }
+        appendCorrCsSelect() {
+            const thisMPlot = this;
+            d3.select(this.bindto + " .corrCsSelect").append("select")
+                .on("change", function () {
+                const contCsKey = spm.SpConst.CONTINUOUS_CS_IDS[this.selectedIndex];
+                thisMPlot.setCorrPlotCS(contCsKey);
+            })
+                .selectAll("option")
+                .data(spm.SpConst.CONTINUOUS_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+            const corrCsIndex = spm.SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+            d3.select(this.bindto + " .corrCsSelect > select")
+                .property("selectedIndex", corrCsIndex);
         }
         //**************************************************
         //********** API (called by R htmlwidget) **********

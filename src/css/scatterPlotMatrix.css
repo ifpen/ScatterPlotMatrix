@@ -92,6 +92,7 @@
   align-items: stretch;
   align-content: center;
   margin: 0.5em;
+  column-gap: 1em;
 }
 
 .mspDiv .visibilityDiv,
@@ -164,11 +165,6 @@
   align-self: center;
   justify-self: center;
   margin: 0.1em;
-}
-
-.mspDiv .csDiv,
-.mspDiv .mouseModeDiv {
-  margin: 0.5em;
 }
 
 .mspDiv.withoutWidgets .controlDiv {
