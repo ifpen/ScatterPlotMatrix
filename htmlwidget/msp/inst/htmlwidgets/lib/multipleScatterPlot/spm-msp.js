@@ -4614,9 +4614,15 @@ var spm;
                 .enter().append("option")
                 .text(function (d) { return d; })
                 .attr("value", function (d) { return d; });
+            if (this.zColumn !== null) {
+                const paramIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
+                d3.select(this.bindto + " .ParamSelect > select")
+                    .property("selectedIndex", paramIndex);
+            }
         }
         initZAxisUsedCB() {
             d3.select(`#${this.id()}_zAxisUsed`)
+                .property("checked", this.zColumn !== null)
                 .on("change", ScatterPlotMatrix.prototype.updateZAxisFromGui.bind(this));
         }
         updateZAxisFromGui() {
@@ -4692,14 +4698,16 @@ var spm;
                 .enter().append("option")
                 .text(function (d) { return d.label; })
                 .attr("value", function (d) { return d.key; });
-            const histoRep = (this.distribType & spm.DistributionPlot.HISTO_REP) ? spm.SpConst.histogramRep.key : spm.SpConst.densityRep;
+            const histoRep = (this.distribType & spm.DistributionPlot.HISTO_REP) ? spm.SpConst.histogramRep.key : spm.SpConst.densityRep.key;
             const repIndex = spm.SpConst.distribRepList.findIndex(distribRep => distribRep.key === histoRep);
             d3.select(this.bindto + " .distribRepSelect > select")
                 .property("selectedIndex", repIndex);
         }
         initRegressionCB() {
             const thisMPlot = this;
-            d3.select(`#${this.id()}_linearRegr`).on("change", function () {
+            d3.select(`#${this.id()}_linearRegr`)
+                .property("checked", (this.regressionType & spm.RegressionPlot.LINEAR_REP) !== 0)
+                .on("change", function () {
                 if (d3.select(this).property("checked")) {
                     thisMPlot.regressionType = thisMPlot.regressionType | spm.RegressionPlot.LINEAR_REP;
                 }
@@ -4710,7 +4718,9 @@ var spm;
                     plot.regressionRepChange(thisMPlot.regressionType);
                 });
             });
-            d3.select(`#${this.id()}_loess`).on("change", function () {
+            d3.select(`#${this.id()}_loess`)
+                .property("checked", (this.regressionType & spm.RegressionPlot.LOESS_REP) !== 0)
+                .on("change", function () {
                 if (d3.select(this).property("checked")) {
                     thisMPlot.regressionType = thisMPlot.regressionType | spm.RegressionPlot.LOESS_REP;
                 }

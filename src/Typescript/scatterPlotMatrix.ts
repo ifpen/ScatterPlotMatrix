@@ -752,10 +752,17 @@ namespace spm {
                 .enter().append("option")
                 .text(function (d) { return d; })
                 .attr("value", function (d) { return d; });
+
+            if (this.zColumn !== null) {
+                const paramIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
+                d3.select<HTMLSelectElement, string>(this.bindto + " .ParamSelect > select")
+                    .property("selectedIndex", paramIndex);
+            }
         }
     
         private initZAxisUsedCB() {
             d3.select(`#${this.id()}_zAxisUsed`)
+                .property("checked", this.zColumn !== null)
                 .on("change", ScatterPlotMatrix.prototype.updateZAxisFromGui.bind(this));
         }
     
@@ -845,7 +852,7 @@ namespace spm {
                 .text(function (d) { return d.label; })
                 .attr("value", function (d) { return d.key; });
     
-            const histoRep = (this.distribType & DistributionPlot.HISTO_REP) ? SpConst.histogramRep.key : SpConst.densityRep;
+            const histoRep = (this.distribType & DistributionPlot.HISTO_REP) ? SpConst.histogramRep.key : SpConst.densityRep.key;
             const repIndex = SpConst.distribRepList.findIndex(distribRep => distribRep.key === histoRep);
             d3.select<HTMLSelectElement, string>(this.bindto + " .distribRepSelect > select")
                 .property("selectedIndex", repIndex);
@@ -854,29 +861,33 @@ namespace spm {
         private initRegressionCB() {
             const thisMPlot = this;
     
-            d3.select(`#${this.id()}_linearRegr`).on("change", function() {
-                if (d3.select(this).property("checked")) {
-                    thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LINEAR_REP;
-                }
-                else {
-                    thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LINEAR_REP;
-                }
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.regressionRepChange(thisMPlot.regressionType);
+            d3.select(`#${this.id()}_linearRegr`)
+                .property("checked", (this.regressionType & RegressionPlot.LINEAR_REP) !== 0)
+                .on("change", function() {
+                    if (d3.select(this).property("checked")) {
+                        thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LINEAR_REP;
+                    }
+                    else {
+                        thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LINEAR_REP;
+                    }
+                    thisMPlot.scatterPlotList.forEach(plot => {
+                        plot.regressionRepChange(thisMPlot.regressionType);
+                    });
                 });
-            });
     
-            d3.select(`#${this.id()}_loess`).on("change", function() {
-                if (d3.select(this).property("checked")) {
-                    thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LOESS_REP;
-                }
-                else {
-                    thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LOESS_REP;
-                }
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.regressionRepChange(thisMPlot.regressionType);
+            d3.select(`#${this.id()}_loess`)
+                .property("checked", (this.regressionType & RegressionPlot.LOESS_REP) !== 0)
+                .on("change", function() {
+                    if (d3.select(this).property("checked")) {
+                        thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LOESS_REP;
+                    }
+                    else {
+                        thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LOESS_REP;
+                    }
+                    thisMPlot.scatterPlotList.forEach(plot => {
+                        plot.regressionRepChange(thisMPlot.regressionType);
+                    });
                 });
-            });
         }
     
         //**************************************************
