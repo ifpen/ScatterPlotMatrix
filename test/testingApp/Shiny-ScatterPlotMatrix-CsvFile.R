@@ -1,13 +1,18 @@
 library(shiny)
+library(shinyjs)
 # unload 'scatterPlotMatrix' (only useful for development)
 # detach("package:scatterPlotMatrix", unload=TRUE)
 library(scatterPlotMatrix)
+
+# load 'htmlwidgets' (useful for 'Save As Html" action)
+library(htmlwidgets)
 
 ###############################
 #  Define client user interface
 ###############################
 
 ui <- fluidPage(
+  useShinyjs(),  # Set up shinyjs
   # Populate with some widgets
   titlePanel("Fake NextStep"),
   wellPanel(
@@ -23,6 +28,14 @@ ui <- fluidPage(
       column(
         3,
         selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
+      ),
+      column(
+        3,
+        actionButton("downloadButton", "Download Widget")
+      ),
+      column(
+        3,
+        downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
       )
     )
   ),
@@ -35,19 +48,58 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
   
-  fakeData <- eventReactive(input$csvFile, {
+  csvData <- eventReactive(input$csvFile, {
       read.csv2(input$csvFile$datapath, header = TRUE, sep=";")
   })
 
   # If 'csvFile' has been chosen ...
   output$scatterPlotMatrix <- renderScatterPlotMatrix({
-    scatterPlotMatrix(fakeData(), controlWidgets = TRUE)
+    dataForDownload <<- csvData()
+    scatterPlotMatrix(dataForDownload, controlWidgets = TRUE)
   })
 
   observe({
     scatterPlotMatrix::changeMouseMode("scatterPlotMatrix", input$mouseMode)
   })
   
+  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
+  observeEvent(input$downloadButton, {
+    print("observeEvent input$downloadButton")
+      scatterPlotMatrix::getPlotConfig("scatterPlotMatrix", "ConfigForDownload")
+  })
+
+  # When the 'ConfigForDownload' reactive input is changed, create a scatterPlotMatrix and save it by emulating a click on 'associatedDownloadButton'
+  observeEvent(input$ConfigForDownload, {
+    print("observeEvent input$ConfigForDownload")
+    spmForDownload <<- scatterPlotMatrix(
+      data = dataForDownload,
+      controlWidgets = NULL,
+      categorical = input$ConfigForDownload$categorical,
+      inputColumns = input$ConfigForDownload$inputColumns,
+      keptColumns = input$ConfigForDownload$keptColumns,
+      zAxisDim = input$ConfigForDownload$zAxisDim,
+      distribType = as.numeric(input$ConfigForDownload$distribType),
+      regressionType = as.numeric(input$ConfigForDownload$regressionType),
+      corrPlotType = input$ConfigForDownload$corrPlotType,
+      rotateTitle = input$ConfigForDownload$rotateTitle,
+      columnLabels = input$ConfigForDownload$columnLabels,
+      continuousCS = input$ConfigForDownload$continuousCS,
+      categoricalCS = input$ConfigForDownload$categoricalCS
+    )
+    shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+  })
+
+  # if a click on 'associatedDownloadButton' occured, save 'spmForDownload' widget (previously created)
+  output$associatedDownloadButton <- downloadHandler(
+    filename = function() {
+      paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")
+    },
+    content = function(tmpContentFile) {
+      print("downloadHandler-saveWidget")
+      saveWidget(spmForDownload, tmpContentFile)
+    }
+  )
+
 }
 
 ##########################
