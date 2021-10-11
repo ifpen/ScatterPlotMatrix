@@ -81,6 +81,7 @@ server <- function(input, output, session) {
       distribType = as.numeric(input$ConfigForDownload$distribType),
       regressionType = as.numeric(input$ConfigForDownload$regressionType),
       corrPlotType = input$ConfigForDownload$corrPlotType,
+      corrPlotCS = input$ConfigForDownload$corrPlotCS,
       rotateTitle = input$ConfigForDownload$rotateTitle,
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
