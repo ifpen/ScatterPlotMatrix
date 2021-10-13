@@ -276,17 +276,21 @@ namespace spm {
             corrValues: CorrValues
         ) {
             this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
+
+            const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
+
             const textBounds = svgTextElement.getBoundingClientRect();
-            const xText = (textBounds === null) ? 0 : textBounds.x;
-            const yText = (textBounds === null) ? 0 : textBounds.y;
 
             d3.select(this.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.bindto + " .mspDiv")
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", xText + "px")
-                .style("top", yText + "px");
+                .style("left", (textBounds.x - xParent) + "px")
+                .style("top", (textBounds.y - yParent) + "px");
 
             tooltip.append("div")
                 .attr("class", "title")
