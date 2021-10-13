@@ -60,6 +60,14 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
 
 Colors used for points are not the same as previously (supported values: Blues, RdBu, YlGnBu, YlOrRd, Reds).
 
+## `corrPlotType` argument
+
+```{r}
+scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text", corrPlotCS = "YlGnBu")
+```
+
+Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Circles, Text)
+
 ## Basic usage (dataset doesn't use `factor` type)
 
 ```{r}
