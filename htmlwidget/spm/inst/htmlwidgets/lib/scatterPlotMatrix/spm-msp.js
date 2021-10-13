@@ -37,10 +37,7 @@ var spm;
                 .style("display", "none")
                 .attr("pointer-events", "none");
             // Adapt slider to dimensions
-            d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [
-                this.dimIndexScale(this.visibleDimIndex0()),
-                this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1)
-            ]);
+            this.adjustBrushSelection();
         }
         buildChainGroup() {
             const thisBS = this;
@@ -101,10 +98,8 @@ var spm;
                 d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
             }
             if (moveBrush) {
-                d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [
-                    this.dimIndexScale(begin),
-                    this.dimIndexScale(end)
-                ]);
+                this.adjustBrushSelection();
+                this.adjustOtherBrushSelection();
             }
         }
         mouseDown(mouse) {

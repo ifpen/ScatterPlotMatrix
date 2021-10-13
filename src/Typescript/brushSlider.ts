@@ -53,13 +53,7 @@ namespace spm {
                 .attr("pointer-events", "none");
 
             // Adapt slider to dimensions
-            d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
-                this.buildBrushBehavior().move, 
-                [
-                    this.dimIndexScale(this.visibleDimIndex0()), 
-                    this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimsCount - 1)
-                ]
-            );
+            this.adjustBrushSelection();
         }
 
         private buildChainGroup() {
@@ -142,13 +136,8 @@ namespace spm {
             }
 
             if (moveBrush) {
-                d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
-                    this.buildBrushBehavior().move, 
-                    [
-                        this.dimIndexScale(begin), 
-                        this.dimIndexScale(end)
-                    ]
-                );
+                this.adjustBrushSelection();
+                this.adjustOtherBrushSelection();
             }
         }
 
