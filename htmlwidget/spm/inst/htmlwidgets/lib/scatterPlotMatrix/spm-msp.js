@@ -528,7 +528,7 @@ var spm;
             const corrText = "NA";
             const fontSize = (this.height / 5) + "px";
             areaSelection.append("text")
-                .attr("class", "corrNumber")
+                .attr("class", "naCorrNumber")
                 .attr("x", (this.width - CorrPlot.padding.r) / 2)
                 .attr("y", (this.height - CorrPlot.padding.t) / 2)
                 .attr("font-size", fontSize)
@@ -4019,7 +4019,7 @@ var spm;
             spm.CorrPlot.CIRCLES_REP;
             this.continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
             this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
-            this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[1];
+            this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[3];
             this.dispatch = d3.dispatch(ScatterPlotMatrix.PLOT_EVENT);
             this.scatterPlotList = [];
             this.diagPlotList = [];
@@ -4175,7 +4175,7 @@ var spm;
                 console.log("Unknown correlation plot type: " + config.corrPlotType);
             }
             if (!config.corrPlotCS) {
-                this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
+                this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[3];
             }
             else if (spm.SpConst.CONTINUOUS_CS_IDS.includes(config.corrPlotCS)) {
                 this.corrPlotCsId = config.corrPlotCS;

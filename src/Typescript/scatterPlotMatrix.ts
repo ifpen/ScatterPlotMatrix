@@ -43,7 +43,7 @@ namespace spm {
     
         categoricalCsId: string = SpConst.CATEGORIAL_CS_IDS[0];
     
-        corrPlotCsId: string = SpConst.CONTINUOUS_CS_IDS[1];
+        corrPlotCsId: string = SpConst.CONTINUOUS_CS_IDS[3];
     
         dispatch = d3.dispatch<EventTarget>(ScatterPlotMatrix.PLOT_EVENT);
     
@@ -240,7 +240,7 @@ namespace spm {
             }
     
             if (!config.corrPlotCS) {
-                this.corrPlotCsId = SpConst.CONTINUOUS_CS_IDS[0];
+                this.corrPlotCsId = SpConst.CONTINUOUS_CS_IDS[3];
             }
             else if (SpConst.CONTINUOUS_CS_IDS.includes(config.corrPlotCS)) {
                 this.corrPlotCsId = config.corrPlotCS;

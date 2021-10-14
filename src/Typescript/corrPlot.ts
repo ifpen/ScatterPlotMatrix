@@ -320,7 +320,7 @@ namespace spm {
             const fontSize = (this.height / 5) + "px";
 
             areaSelection.append("text")
-                .attr("class", "corrNumber")
+                .attr("class", "naCorrNumber")
                 .attr("x", (this.width - CorrPlot.padding.r) / 2)
                 .attr("y", (this.height - CorrPlot.padding.t) / 2)
                 .attr("font-size", fontSize)

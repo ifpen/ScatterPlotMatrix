@@ -61,6 +61,20 @@ describe("arguments", function () {
         // describe("#wrongArrayLength", args_keptColumns_wrongArrayLength);
     });
 
+    // 'zAxisDim' argument
+    // 'distribType' argument
+    // 'regressionType' argument
+
+    describe("corrPlotType", function () {
+        describe("#acceptValidValue", args_corrPlotType_validValue);
+        describe("#fixInvalidValue", args_corrPlotType_fixInvalidValue);
+    });
+
+    describe("corrPlotCS", function () {
+        describe("#acceptValidValue", args_corrPlotCS_validValue);
+        describe("#fixInvalidValue", args_corrPlotCS_fixInvalidValue);
+    });
+
     describe("rotateTitle", function () {
         describe("#acceptTrueValue", args_rotateTitle_validTrue);
         describe("#acceptFalseValue", args_rotateTitle_validFalse);
@@ -87,6 +101,16 @@ describe("arguments", function () {
 describe("API", function () {
     this.timeout(0);
     
+    describe("setCorrPlotType", function () {
+        describe("#acceptValidValue", api_corrPlotType_validValue);
+        describe("#fixInvalidValue", api_corrPlotType_fixInvalidValue);
+    });
+
+    describe("setCorrPlotCS", function () {
+        describe("#acceptValidValue", api_corrPlotCS_validValue);
+        describe("#fixInvalidValue", api_corrPlotCS_fixInvalidValue);
+    });
+
     describe("setContinuousColorScale", function () {
         describe("#acceptValidValue", api_continuousCS_validValue);
         describe("#fixInvalidValue", api_continuousCS_fixInvalidValue);
@@ -101,14 +125,6 @@ describe("API", function () {
         // describe("#acceptValidArray", api_keptColumns_validArray);
         // describe("#invalidArrayType", api_keptColumns_invalidArrayType);
         // describe("#wrongArrayLength", api_keptColumns_wrongArrayLength);
-    // });
-
-    // describe("getValue", function () {
-    //     describe("#acceptValidArray", validHistoArray);
-    // });
-
-    // describe("changeRow", function () {
-    //     describe("#acceptValidArray", validHistoArray);
     // });
 
 });
@@ -317,7 +333,7 @@ function args_inputColumns_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleColumnsLimit,
+            window.scatterPlotMatrix.visibleDimsCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -327,7 +343,7 @@ function args_inputColumns_validArray() {
             }),
             inputColumns.slice(
                 1, // 'model' column is removed
-                window.scatterPlotMatrix.visibleColumnsLimit + 1
+                window.scatterPlotMatrix.visibleDimsCount + 1
             ),
             "Some 'dimension' groups doesn't have an 'input' class as expected"
         );
@@ -338,7 +354,7 @@ function args_inputColumns_validArray() {
             }),
             inputColumns.slice(
                 1, // 'model' column is removed
-                window.scatterPlotMatrix.visibleColumnsLimit + 1
+                window.scatterPlotMatrix.visibleDimsCount + 1
             ),
             "Some 'dimension' groups doesn't have an 'output' class as expected"
         );
@@ -370,7 +386,7 @@ function args_keptColumns_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleColumnsLimit,
+            window.scatterPlotMatrix.visibleDimsCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -378,8 +394,152 @@ function args_keptColumns_validArray() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            keptDimensions.slice(0, window.scatterPlotMatrix.visibleColumnsLimit),
+            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
             "Some 'dimension' groups are not labeled as expected"
+        );
+    });
+}
+
+// ***********************
+// 'corrPlotType' argument
+// ***********************
+
+function args_corrPlotType_validValue() {
+    it("should accept a valid 'corrPlotType'", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+        `);
+
+        const config = {
+            data: window.iris,
+            corrPlotType: "Text"
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        checkCorrelationTextCount(window);
+        checkCorrelationTextFill(window);
+    });
+}
+
+function args_corrPlotType_fixInvalidValue() {
+    it("should fix invalid 'corrPlotType' and print a message", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+        `);
+
+        const corrPlotType = "invalid";
+        const defaultCorrPlotType = "Circles";
+
+        const config = {
+            data: window.iris,
+            corrPlotType: corrPlotType
+        }
+        generate(window.scatterPlotMatrix, config, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
+
+        assert.equal(
+            defaultCorrPlotType,
+            window.scatterPlotMatrix.corrPlotType,
+            `The default 'corrPlotType' (${window.scatterPlotMatrix.corrPlotType}) is not as expected`
+        );
+
+        checkCircleAllCount(window);
+    });
+}
+
+function checkCircleAllCount(window) {
+    const circleAllCount = window.d3.selectAll(".mspDiv circle.all").size();
+    const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
+    assert.equal(
+        circleAllCount + naCount,
+        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        `The number of correlation circles (${circleAllCount + naCount}) is not as expected`
+    );
+}
+
+// *********************
+// 'corrPlotCS' argument
+// *********************
+
+function args_corrPlotCS_validValue() {
+    it("should accept a valid 'corrPlotCS'", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
+            corrPlotCs = spm.SpConst.CONTINUOUS_CS[corrPlotCsId];
+        `);
+
+        const config = {
+            data: window.iris,
+            corrPlotType: "Text",
+            corrPlotCS: window.corrPlotCsId
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        checkCorrelationTextCount(window);
+        checkCorrelationTextFill(window);
+    });
+}
+
+function args_corrPlotCS_fixInvalidValue() {
+    it("should fix invalid 'corrPlotCS' and print a message", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+        `);
+
+        const corrPlotCsId = "invalid";
+
+        const config = {
+            data: window.iris,
+            corrPlotType: "Text",
+            corrPlotCS: corrPlotCsId
+        }
+        generate(window.scatterPlotMatrix, config, [ `Unknown correlation color scale: ${corrPlotCsId}\n` ]);
+
+        assert.equal(
+            window.defaultCorrPlotCSId,
+            window.scatterPlotMatrix.corrPlotCsId,
+            `The default 'corrPlotCS' (${window.scatterPlotMatrix.corrPlotCsId}) is not as expected`
+        );
+
+        checkCorrelationTextCount(window);
+        checkCorrelationTextFill(window);
+    });
+}
+
+function checkCorrelationTextCount(window) {
+    const availableCount = window.d3.selectAll(".mspDiv .corrNumber").size();
+    const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
+    assert.equal(
+        availableCount + naCount,
+        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        `The number of correlation texts (${availableCount + naCount}) is not as expected`
+    );
+}
+
+function checkCorrelationTextFill(window) {
+    const availableCorrText = window.d3.selectAll(".mspDiv .corrNumber");
+    const contColorScale = window.d3.scaleSequential(window.corrPlotCs)
+        .domain([-1, 1]);
+
+    availableCorrText.each(function(cv) {
+        const fill = window.d3.select(this).style("fill");
+        colorAssertion(
+            window,
+            fill,
+            contColorScale(cv.value),
+            `The color for text ${cv.value} is not as expected`
         );
     });
 }
@@ -408,7 +568,7 @@ function args_rotateTitle_validTrue() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleColumnsLimit,
+            window.scatterPlotMatrix.visibleDimsCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -441,7 +601,7 @@ function args_rotateTitle_validFalse() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleColumnsLimit,
+            window.scatterPlotMatrix.visibleDimsCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -480,7 +640,7 @@ function args_columnLabels_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleColumnsLimit,
+            window.scatterPlotMatrix.visibleDimsCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -488,7 +648,7 @@ function args_columnLabels_validArray() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            columnLabels.slice(0, window.scatterPlotMatrix.visibleColumnsLimit),
+            columnLabels.slice(0, window.scatterPlotMatrix.visibleDimsCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -515,7 +675,7 @@ function args_columnLabels_invalidArrayType() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleColumnsLimit,
+            window.scatterPlotMatrix.visibleDimsCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -523,7 +683,7 @@ function args_columnLabels_invalidArrayType() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            window.iris.columns.slice(0, window.scatterPlotMatrix.visibleColumnsLimit),
+            window.iris.columns.slice(0, window.scatterPlotMatrix.visibleDimsCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -539,7 +699,7 @@ function args_continuousCS_validValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "YlOrRd"
+            continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
         const refColumnDim = window.iris.columns[0]; // "sepal.length"
@@ -550,6 +710,12 @@ function args_continuousCS_validValue() {
             continuousCS: window.continuousCsId
         }
         generate(window.scatterPlotMatrix, config, []);
+
+        assert.equal(
+            window.continuousCsId,
+            window.scatterPlotMatrix.continuousCsId,
+            `The 'continuousCS' (${window.scatterPlotMatrix.continuousCsId}) is not the provided one`
+        );
     });
 }
 
@@ -559,7 +725,7 @@ function args_continuousCS_fixInvalidValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Blues"
+            defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
         const refColumnDim = window.iris.columns[0]; // "sepal.length"
@@ -571,6 +737,12 @@ function args_continuousCS_fixInvalidValue() {
             continuousCS: continuousCsId
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
+
+        assert.equal(
+            window.defaultContinuousCsId,
+            window.scatterPlotMatrix.continuousCsId,
+            `The default 'continuousCS' (${window.scatterPlotMatrix.continuousCsId}) is not as expected`
+        );
     });
 }
 
@@ -597,6 +769,12 @@ function args_categoricalCS_validValue() {
             categoricalCS: window.categoricalCsId
         }
         generate(window.scatterPlotMatrix, config, []);
+
+        assert.equal(
+            window.categoricalCsId,
+            window.scatterPlotMatrix.categoricalCsId,
+            `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
+        );
     });
 }
 
@@ -620,12 +798,142 @@ function args_categoricalCS_fixInvalidValue() {
             categoricalCS: categoricalCsId
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
+
+        assert.equal(
+            window.defaultCategoricalCsId,
+            window.scatterPlotMatrix.categoricalCsId,
+            `The default 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not as expected`
+        );
     });
 }
 
 // ***********
 // API section
 // ***********
+
+// ***************
+// setCorrPlotType
+// ***************
+
+function api_corrPlotType_validValue() {
+    it("should accept a valid string for 'corrPlotType'", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+        `);
+
+        const config = {
+            data: window.iris
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        const inspect = stdout.inspect();
+        window.scatterPlotMatrix.setCorrPlotType("Text");
+        inspect.restore();
+        assert.deepEqual(inspect.output, []);
+
+        checkCorrelationTextCount(window);
+        checkCorrelationTextFill(window);
+    });
+}
+
+function api_corrPlotType_fixInvalidValue() {
+    it("should fix invalid 'corrPlotType' and print a message", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+        `);
+
+        const corrPlotType = "invalid";
+        const defaultCorrPlotType = "Circles";
+
+        const config = {
+            data: window.iris
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        const inspect = stdout.inspect();
+        window.scatterPlotMatrix.setCorrPlotType(corrPlotType);
+        inspect.restore();
+        assert.deepEqual(inspect.output, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
+
+        assert.equal(
+            defaultCorrPlotType,
+            window.scatterPlotMatrix.corrPlotType,
+            `The default 'corrPlotType' (${window.scatterPlotMatrix.corrPlotType}) is not as expected`
+        );
+
+        checkCircleAllCount(window);
+    });
+}
+
+// *************
+// setCorrPlotCS
+// *************
+
+function api_corrPlotCS_validValue() {
+    it("should accept a valid string for 'corrPlotCS'", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
+            corrPlotCs = spm.SpConst.CONTINUOUS_CS[corrPlotCsId];
+        `);
+
+        const config = {
+            data: window.iris,
+            corrPlotType: "Text"
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        const inspect = stdout.inspect();
+        window.scatterPlotMatrix.setCorrPlotCS(window.corrPlotCsId);
+        inspect.restore();
+        assert.deepEqual(inspect.output, []);
+
+        checkCorrelationTextCount(window);
+        checkCorrelationTextFill(window);
+    });
+}
+
+function api_corrPlotCS_fixInvalidValue() {
+    it("should ignore invalid 'corrPlotCS' and print a message", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+        `);
+
+        const corrPlotCsId = "invalid";
+
+        const config = {
+            data: window.iris,
+            corrPlotType: "Text"
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        const inspect = stdout.inspect();
+        window.scatterPlotMatrix.setCorrPlotCS(corrPlotCsId);
+        inspect.restore();
+        assert.deepEqual(inspect.output, [ `Unknown correlation color scale: ${corrPlotCsId}\n` ]);
+
+        assert.equal(
+            window.defaultCorrPlotCSId,
+            window.scatterPlotMatrix.corrPlotCsId,
+            `The default 'corrPlotCS' (${window.scatterPlotMatrix.corrPlotCsId}) is not as expected`
+        );
+
+        checkCorrelationTextCount(window);
+        checkCorrelationTextFill(window);
+    });
+}
 
 // ***********************
 // setContinuousColorScale
@@ -637,7 +945,7 @@ function api_continuousCS_validValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "YlOrRd"
+            continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
         const refColumnDim = window.iris.columns[0]; // "sepal.length"
@@ -661,7 +969,7 @@ function api_continuousCS_fixInvalidValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Blues"
+            defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
         const refColumnDim = window.iris.columns[0]; // "sepal.length"
@@ -677,6 +985,12 @@ function api_continuousCS_fixInvalidValue() {
         window.scatterPlotMatrix.setContinuousColorScale(continuousCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
+
+        assert.equal(
+            window.defaultContinuousCsId,
+            window.scatterPlotMatrix.continuousCsId,
+            `The default 'continuousCS' (${window.scatterPlotMatrix.continuousCsId}) is not as expected`
+        );
     });
 }
 
@@ -707,6 +1021,12 @@ function api_categoricalCS_validValue() {
         window.scatterPlotMatrix.setCategoricalColorScale(window.categoricalCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, []);
+
+        assert.equal(
+            window.categoricalCsId,
+            window.scatterPlotMatrix.categoricalCsId,
+            `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
+        );
     });
 }
 
@@ -734,6 +1054,12 @@ function api_categoricalCS_fixInvalidValue() {
         window.scatterPlotMatrix.setCategoricalColorScale(categoricalCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
+
+        assert.equal(
+            window.defaultCategoricalCsId,
+            window.scatterPlotMatrix.categoricalCsId,
+            `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
+        );
     });
 }
 
@@ -746,4 +1072,12 @@ function generate(scatterPlotMatrix, config, expectedOutput) {
     scatterPlotMatrix.generate(config);
     inspect.restore();
     assert.deepEqual(inspect.output, expectedOutput);
+}
+
+function colorAssertion(window, actual, expected, message) {
+    assert.equal(
+        window.d3.color(actual).formatHex(),
+        window.d3.color(expected).formatHex(),
+        message
+    );
 }
