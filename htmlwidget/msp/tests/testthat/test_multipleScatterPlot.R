@@ -347,7 +347,7 @@ describe("options", {
     # 'continuousCS' argument
     # ***********************
     describe("continuousCS", {
-        continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+        continuousCSList <- c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
         for (cs in continuousCSList) {
             it(paste("should keep unchanged a valid value", cs), {
                 expect_equal(
@@ -372,7 +372,7 @@ describe("options", {
     # 'categoricalCS' argument
     # ************************
     describe("categoricalCS", {
-        categoricalCSList = c("Category10", "Accent", "Dark2", "Paired", "Set1")
+        categoricalCSList <- c("Category10", "Accent", "Dark2", "Paired", "Set1")
         for (cs in categoricalCSList) {
             it(paste("should keep unchanged a valid value", cs), {
                 expect_equal(

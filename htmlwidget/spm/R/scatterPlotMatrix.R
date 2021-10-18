@@ -294,7 +294,7 @@ checkRegressionType <- function(args) {
 }
 
 checkCorrPlotType <- function(args) {
-  corrPlotTypes = c("Circles", "Text")
+  corrPlotTypes <- c("Circles", "Text")
   if (is.na(match(args$corrPlotType, corrPlotTypes))) {
     message(paste("corrPlotType:", args$corrPlotType, "must be a valid correlation plot type, it must be one of:", toString(corrPlotTypes)))
     args$corrPlotType <- corrPlotTypes[1]
@@ -303,7 +303,7 @@ checkCorrPlotType <- function(args) {
 }
 
 checkCorrPlotCS <- function(args) {
-  continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+  continuousCSList <- c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
   if (is.na(match(args$corrPlotCS, continuousCSList))) {
     message(paste("corrPlotCS:", args$corrPlotCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
     args$corrPlotCS <- continuousCSList[4]
@@ -343,7 +343,7 @@ checkColumnLabels <- function(args) {
 }
   
 checkContinuousCS <- function(args) {
-  continuousCSList = c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+  continuousCSList <- c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
   if (is.na(match(args$continuousCS, continuousCSList))) {
     message(paste("continuousCS:", args$continuousCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
     args$continuousCS <- continuousCSList[1]
@@ -352,7 +352,7 @@ checkContinuousCS <- function(args) {
 }
 
 checkCategoricalCS <- function(args) {
-  categoricalCSList = c("Category10", "Accent", "Dark2", "Paired", "Set1")
+  categoricalCSList <- c("Category10", "Accent", "Dark2", "Paired", "Set1")
   if (is.na(match(args$categoricalCS, categoricalCSList))) {
     message(paste("categoricalCS:", args$categoricalCS, "must be a valid categorical color scale name, it must be one of:", toString(categoricalCSList)))
     args["categoricalCS"] <- categoricalCSList[1]
