@@ -23,23 +23,29 @@ Tells which color scale to use for categorical columns.
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       selectInput("categoricalCsSelect", "Categorical Color Scale:", 
-           choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
-                           "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10"),
-       p("The selector controls the colors used when reference column is of type categorical"),
-       multipleScatterPlotOutput("multipleSP")
+     selectInput(
+       "categoricalCsSelect", 
+       "Categorical Color Scale:", 
+       choices = list(
+         "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
+         "Paired" = "Paired", "Set1" = "Set1"
+       ), 
+       selected = "Category10"
+     ),
+     p("The selector controls the colors used when reference column is of type categorical"),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       zAxisDim <- colnames(iris)[5] # "Species"
-       yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-       xAxisDim <- rep(colnames(iris), len = 9)
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-       })
-       observeEvent(input$categoricalCsSelect, {
-           multipleScatterPlot::setCategoricalColorScale("multipleSP", input$categoricalCsSelect)
-       })
+     zAxisDim <- colnames(iris)[5] # "Species"
+     yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+     xAxisDim <- rep(colnames(iris), len = 9)
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+     })
+     observeEvent(input$categoricalCsSelect, {
+       multipleScatterPlot::setCategoricalColorScale("multipleSP", input$categoricalCsSelect)
+     })
    }
 
    shinyApp(ui, server)

@@ -23,21 +23,25 @@ This function allows to set the type of interactions; three types of mouse inter
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")),
-       p("The selector controls the type of mouse interactions with the multipleScatterPlot"),
-       multipleScatterPlotOutput("multipleSP")
+     selectInput(
+       "mouseMode", 
+       "Mouse Interactions:", 
+       c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+     ),
+     p("The selector controls the type of mouse interactions with the multipleScatterPlot"),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       zAxisDim <- colnames(iris)[5] # "Species"
-       yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-       xAxisDim <- rep(colnames(iris), len = 9)
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-       })
-       observe({
-         multipleScatterPlot::changeMouseMode("multipleSP", input$mouseMode)
-       })
+     zAxisDim <- colnames(iris)[5] # "Species"
+     yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+     xAxisDim <- rep(colnames(iris), len = 9)
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+     })
+     observe({
+       multipleScatterPlot::changeMouseMode("multipleSP", input$mouseMode)
+     })
    }
 
    shinyApp(ui, server)

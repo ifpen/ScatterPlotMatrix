@@ -23,24 +23,24 @@ Tells which type of regression to use for regression plots.
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
-       checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
-       p("The chech boxes control type of regression to use for regression plots"),
-       multipleScatterPlotOutput("multipleSP")
+     checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
+     checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
+     p("The chech boxes control type of regression to use for regression plots"),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       zAxisDim <- colnames(iris)[5] # "Species"
-       yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-       xAxisDim <- rep(colnames(iris), len = 9)
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-       })
-       observe({
-           linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
-           loessFlag <- ifelse(input$loessCB, 2, 0)    
-           multipleScatterPlot::setRegressionType("multipleSP", linearFlag + loessFlag)
-       })
+     zAxisDim <- colnames(iris)[5] # "Species"
+     yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+     xAxisDim <- rep(colnames(iris), len = 9)
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+     })
+     observe({
+       linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
+       loessFlag <- ifelse(input$loessCB, 2, 0)    
+       multipleScatterPlot::setRegressionType("multipleSP", linearFlag + loessFlag)
+     })
    }
 
    shinyApp(ui, server)

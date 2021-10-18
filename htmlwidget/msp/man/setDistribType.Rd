@@ -23,22 +23,26 @@ Tells which type of representation to use for distribution plots.
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       selectInput("distribType", "Distribution Representation:", 
-                   choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2),
-       p("The selector controls type of representation to use for distribution plots"),
-       multipleScatterPlotOutput("multipleSP")
+     selectInput(
+       "distribType", 
+       "Distribution Representation:", 
+       choices = list("Histogram" = 2, "Density Plot" = 1), 
+       selected = 2
+     ),
+     p("The selector controls type of representation to use for distribution plots"),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       zAxisDim <- colnames(iris)[5] # "Species"
-       yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-       xAxisDim <- rep(colnames(iris), len = 9)
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-       })
-       observeEvent(input$distribType, {
-           multipleScatterPlot::setDistribType("multipleSP", input$distribType)
-       })
+     zAxisDim <- colnames(iris)[5] # "Species"
+     yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+     xAxisDim <- rep(colnames(iris), len = 9)
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+     })
+     observeEvent(input$distribType, {
+       multipleScatterPlot::setDistribType("multipleSP", input$distribType)
+     })
    }
 
    shinyApp(ui, server)

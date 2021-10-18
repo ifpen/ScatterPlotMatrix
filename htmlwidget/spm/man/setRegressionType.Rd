@@ -23,21 +23,21 @@ Tells which type of regression to use for regression plots.
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
-       checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
-       p("The chech boxes controls type of regression to use for regression plots"),
-       scatterPlotMatrixOutput("spMatrix")
+     checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
+     checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
+     p("The chech boxes controls type of regression to use for regression plots"),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris)
-       })
-       observe({
-           linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
-           loessFlag <- ifelse(input$loessCB, 2, 0)    
-           scatterPlotMatrix::setRegressionType("spMatrix", linearFlag + loessFlag)
-       })
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris)
+     })
+     observe({
+       linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
+       loessFlag <- ifelse(input$loessCB, 2, 0)    
+       scatterPlotMatrix::setRegressionType("spMatrix", linearFlag + loessFlag)
+     })
    }
 
    shinyApp(ui, server)

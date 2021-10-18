@@ -380,19 +380,23 @@ checkEventInputId <- function(args) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("distribType", "Distribution Representation:", 
-#'                    choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2),
-#'        p("The selector controls type of representation to use for distribution plots"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      selectInput(
+#'        "distribType", 
+#'        "Distribution Representation:", 
+#'        choices = list("Histogram" = 2, "Density Plot" = 1), 
+#'        selected = 2
+#'      ),
+#'      p("The selector controls type of representation to use for distribution plots"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
-#'        })
-#'        observeEvent(input$distribType, {
-#'            scatterPlotMatrix::setDistribType("spMatrix", input$distribType)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
+#'      observeEvent(input$distribType, {
+#'        scatterPlotMatrix::setDistribType("spMatrix", input$distribType)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -416,21 +420,21 @@ setDistribType <- function(id, distribType) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
-#'        checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
-#'        p("The chech boxes controls type of regression to use for regression plots"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
+#'      checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
+#'      p("The chech boxes controls type of regression to use for regression plots"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
-#'        })
-#'        observe({
-#'            linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
-#'            loessFlag <- ifelse(input$loessCB, 2, 0)    
-#'            scatterPlotMatrix::setRegressionType("spMatrix", linearFlag + loessFlag)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
+#'      observe({
+#'        linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
+#'        loessFlag <- ifelse(input$loessCB, 2, 0)    
+#'        scatterPlotMatrix::setRegressionType("spMatrix", linearFlag + loessFlag)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -454,19 +458,23 @@ setRegressionType <- function(id, regressionType) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("corrPlotTypeSelect", "Correlation Plot Type:", 
-#'            choices = list("Circles" = "Circles", "Text" = "Text"), selected = "Circles"),
-#'        p("The selector controls the type of correlation to use"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      selectInput(
+#'        "corrPlotTypeSelect", 
+#'        "Correlation Plot Type:", 
+#'        choices = list("Circles" = "Circles", "Text" = "Text"), 
+#'        selected = "Circles"
+#'      ),
+#'      p("The selector controls the type of correlation to use"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "Plasma")
-#'        })
-#'        observeEvent(input$corrPlotTypeSelect, {
-#'            scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "Plasma")
+#'      })
+#'      observeEvent(input$corrPlotTypeSelect, {
+#'        scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -490,26 +498,33 @@ setCorrPlotType <- function(id, corrPlotType) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("corrPlotCsSelect", "Correlation Plot Color Scale:", 
-#'            choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
-#'                           "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
-#'                           "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
-#'                           "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
-#'                           "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
-#'                           "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
-#'                           "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
-#'                           "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Plasma"),
-#'        p("The selector controls the color scale to use for correlation plot when plot type is 'Text'"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      selectInput(
+#'        "corrPlotCsSelect", 
+#'        "Correlation Plot Color Scale:", 
+#'        choices = list(
+#'          "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+#'          "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+#'          "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+#'          "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+#'          "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+#'          "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+#'          "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+#'          "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+#'        ), 
+#'        selected = "Plasma"
+#'      ),
+#'      p("The selector controls the color scale to use for correlation plot 
+#'         when plot type is 'Text'"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris, corrPlotType = "Text")
-#'        })
-#'        observeEvent(input$corrPlotCsSelect, {
-#'            scatterPlotMatrix::setCorrPlotCS("spMatrix", input$corrPlotCsSelect)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris, corrPlotType = "Text")
+#'      })
+#'      observeEvent(input$corrPlotCsSelect, {
+#'        scatterPlotMatrix::setCorrPlotCS("spMatrix", input$corrPlotCsSelect)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -533,26 +548,32 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("continuousCsSelect", "Continuous Color Scale:", 
-#'            choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
-#'                           "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
-#'                           "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
-#'                           "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
-#'                           "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
-#'                           "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
-#'                           "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
-#'                           "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis"),
-#'        p("The selector controls the colors used when reference column is of type continuous"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      selectInput(
+#'        "continuousCsSelect", 
+#'        "Continuous Color Scale:", 
+#'        choices = list(
+#'          "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+#'          "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+#'          "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+#'          "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+#'          "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+#'          "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+#'          "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+#'          "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+#'        ), 
+#'        selected = "Viridis"
+#'      ),
+#'      p("The selector controls the colors used when reference column is of type continuous"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris, zAxisDim = "Sepal.Length")
-#'        })
-#'        observeEvent(input$continuousCsSelect, {
-#'            scatterPlotMatrix::setContinuousColorScale("spMatrix", input$continuousCsSelect)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris, zAxisDim = "Sepal.Length")
+#'      })
+#'      observeEvent(input$continuousCsSelect, {
+#'        scatterPlotMatrix::setContinuousColorScale("spMatrix", input$continuousCsSelect)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -576,20 +597,26 @@ setContinuousColorScale <- function(id, continuousCsId) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("categoricalCsSelect", "Categorical Color Scale:", 
-#'            choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
-#'                            "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10"),
-#'        p("The selector controls the colors used when reference column is of type categorical"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      selectInput(
+#'        "categoricalCsSelect", 
+#'        "Categorical Color Scale:", 
+#'        choices = list(
+#'          "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
+#'          "Paired" = "Paired", "Set1" = "Set1"
+#'        ), 
+#'        selected = "Category10"
+#'      ),
+#'      p("The selector controls the colors used when reference column is of type categorical"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris, zAxisDim = "Species")
-#'        })
-#'        observeEvent(input$categoricalCsSelect, {
-#'            scatterPlotMatrix::setCategoricalColorScale("spMatrix", input$categoricalCsSelect)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris, zAxisDim = "Species")
+#'      })
+#'      observeEvent(input$categoricalCsSelect, {
+#'        scatterPlotMatrix::setCategoricalColorScale("spMatrix", input$categoricalCsSelect)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -616,21 +643,21 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        checkboxInput("hideColumnsCB", "Hide last columns", FALSE),
-#'        p("The check box controls the visibility of the two last columns"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      checkboxInput("hideColumnsCB", "Hide last columns", FALSE),
+#'      p("The check box controls the visibility of the two last columns"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
+#'      observeEvent(input$hideColumnsCB, {
+#'        keptColumns <- sapply(1:ncol(iris), function(i) {
+#'          return(ifelse(input$hideColumnsCB, ncol(iris) - i >= 2, TRUE))
 #'        })
-#'        observeEvent(input$hideColumnsCB, {
-#'            keptColumns <- sapply(1:ncol(iris), function(i) {
-#'                return(ifelse(input$hideColumnsCB, ncol(iris) - i >= 2, TRUE))
-#'            })
-#'            scatterPlotMatrix::setKeptColumns("spMatrix", keptColumns)
-#'        })
+#'        scatterPlotMatrix::setKeptColumns("spMatrix", keptColumns)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -654,18 +681,22 @@ setKeptColumns <- function(id, keptColumns) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")),
-#'        p("The selector controls the type of mouse interactions with the scatterPlotMatrix"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      selectInput(
+#'        "mouseMode", 
+#'        "Mouse Interactions:", 
+#'        c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+#'      ),
+#'      p("The selector controls the type of mouse interactions with the scatterPlotMatrix"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
-#'        })
-#'        observe({
-#'          scatterPlotMatrix::changeMouseMode("spMatrix", input$mouseMode)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
+#'      observe({
+#'        scatterPlotMatrix::changeMouseMode("spMatrix", input$mouseMode)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -689,27 +720,27 @@ changeMouseMode <- function(id, interactionType) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        fluidRow(
-#'            column(
-#'                2,
-#'                selectInput("zAxisSelect", "Z Axis:", colnames(iris))
-#'            ),
-#'            column(
-#'                2,
-#'                checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
-#'            )
+#'      fluidRow(
+#'        column(
+#'          2,
+#'          selectInput("zAxisSelect", "Z Axis:", colnames(iris))
 #'        ),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'        column(
+#'          2,
+#'          checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
+#'        )
+#'      ),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
 #'        
-#'        observe({
-#'            scatterPlotMatrix::setZAxis("spMatrix", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
-#'        })
+#'      observe({
+#'        scatterPlotMatrix::setZAxis("spMatrix", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)

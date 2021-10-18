@@ -23,19 +23,23 @@ Tells which type of correlation plot to use.
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       selectInput("corrPlotTypeSelect", "Correlation Plot Type:", 
-           choices = list("Circles" = "Circles", "Text" = "Text"), selected = "Circles"),
-       p("The selector controls the type of correlation to use"),
-       scatterPlotMatrixOutput("spMatrix")
+     selectInput(
+       "corrPlotTypeSelect", 
+       "Correlation Plot Type:", 
+       choices = list("Circles" = "Circles", "Text" = "Text"), 
+       selected = "Circles"
+     ),
+     p("The selector controls the type of correlation to use"),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "Plasma")
-       })
-       observeEvent(input$corrPlotTypeSelect, {
-           scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)
-       })
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "Plasma")
+     })
+     observeEvent(input$corrPlotTypeSelect, {
+       scatterPlotMatrix::setCorrPlotType("spMatrix", input$corrPlotTypeSelect)
+     })
    }
 
    shinyApp(ui, server)

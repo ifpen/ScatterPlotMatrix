@@ -358,22 +358,26 @@ checkEventInputId <- function(args) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("distribType", "Distribution Representation:", 
-#'                    choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2),
-#'        p("The selector controls type of representation to use for distribution plots"),
-#'        multipleScatterPlotOutput("multipleSP")
+#'      selectInput(
+#'        "distribType", 
+#'        "Distribution Representation:", 
+#'        choices = list("Histogram" = 2, "Density Plot" = 1), 
+#'        selected = 2
+#'      ),
+#'      p("The selector controls type of representation to use for distribution plots"),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        zAxisDim <- colnames(iris)[5] # "Species"
-#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'        xAxisDim <- rep(colnames(iris), len = 9)
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-#'        })
-#'        observeEvent(input$distribType, {
-#'            multipleScatterPlot::setDistribType("multipleSP", input$distribType)
-#'        })
+#'      zAxisDim <- colnames(iris)[5] # "Species"
+#'      yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'      xAxisDim <- rep(colnames(iris), len = 9)
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'      })
+#'      observeEvent(input$distribType, {
+#'        multipleScatterPlot::setDistribType("multipleSP", input$distribType)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -397,24 +401,24 @@ setDistribType <- function(id, distribType) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
-#'        checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
-#'        p("The chech boxes control type of regression to use for regression plots"),
-#'        multipleScatterPlotOutput("multipleSP")
+#'      checkboxInput("linearRegressionCB", "Linear Regression", FALSE),
+#'      checkboxInput("loessCB", "Local Polynomial Regression", FALSE),
+#'      p("The chech boxes control type of regression to use for regression plots"),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        zAxisDim <- colnames(iris)[5] # "Species"
-#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'        xAxisDim <- rep(colnames(iris), len = 9)
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-#'        })
-#'        observe({
-#'            linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
-#'            loessFlag <- ifelse(input$loessCB, 2, 0)    
-#'            multipleScatterPlot::setRegressionType("multipleSP", linearFlag + loessFlag)
-#'        })
+#'      zAxisDim <- colnames(iris)[5] # "Species"
+#'      yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'      xAxisDim <- rep(colnames(iris), len = 9)
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'      })
+#'      observe({
+#'        linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
+#'        loessFlag <- ifelse(input$loessCB, 2, 0)    
+#'        multipleScatterPlot::setRegressionType("multipleSP", linearFlag + loessFlag)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -438,29 +442,35 @@ setRegressionType <- function(id, regressionType) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("continuousCsSelect", "Continuous Color Scale:", 
-#'            choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
-#'                           "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
-#'                           "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
-#'                           "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
-#'                           "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
-#'                           "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
-#'                           "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
-#'                           "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Blues"),
-#'        p("The selector controls the colors used when reference column is of type continuous"),
-#'        multipleScatterPlotOutput("multipleSP")
+#'      selectInput(
+#'        "continuousCsSelect", 
+#'        "Continuous Color Scale:", 
+#'        choices = list(
+#'          "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+#'          "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+#'          "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+#'          "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+#'          "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+#'          "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+#'          "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+#'          "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+#'        ), 
+#'        selected = "Viridis"
+#'      ),
+#'      p("The selector controls the colors used when reference column is of type continuous"),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        zAxisDim <- colnames(iris)[1] # "Sepal.Length"
-#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'        xAxisDim <- rep(colnames(iris), len = 9)
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-#'        })
-#'        observeEvent(input$continuousCsSelect, {
-#'            multipleScatterPlot::setContinuousColorScale("multipleSP", input$continuousCsSelect)
-#'        })
+#'      zAxisDim <- colnames(iris)[1] # "Sepal.Length"
+#'      yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'      xAxisDim <- rep(colnames(iris), len = 9)
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'      })
+#'      observeEvent(input$continuousCsSelect, {
+#'        multipleScatterPlot::setContinuousColorScale("multipleSP", input$continuousCsSelect)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -484,23 +494,29 @@ setContinuousColorScale <- function(id, continuousCsId) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("categoricalCsSelect", "Categorical Color Scale:", 
-#'            choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
-#'                            "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10"),
-#'        p("The selector controls the colors used when reference column is of type categorical"),
-#'        multipleScatterPlotOutput("multipleSP")
+#'      selectInput(
+#'        "categoricalCsSelect", 
+#'        "Categorical Color Scale:", 
+#'        choices = list(
+#'          "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
+#'          "Paired" = "Paired", "Set1" = "Set1"
+#'        ), 
+#'        selected = "Category10"
+#'      ),
+#'      p("The selector controls the colors used when reference column is of type categorical"),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        zAxisDim <- colnames(iris)[5] # "Species"
-#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'        xAxisDim <- rep(colnames(iris), len = 9)
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-#'        })
-#'        observeEvent(input$categoricalCsSelect, {
-#'            multipleScatterPlot::setCategoricalColorScale("multipleSP", input$categoricalCsSelect)
-#'        })
+#'      zAxisDim <- colnames(iris)[5] # "Species"
+#'      yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'      xAxisDim <- rep(colnames(iris), len = 9)
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'      })
+#'      observeEvent(input$categoricalCsSelect, {
+#'        multipleScatterPlot::setCategoricalColorScale("multipleSP", input$categoricalCsSelect)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -524,21 +540,25 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")),
-#'        p("The selector controls the type of mouse interactions with the multipleScatterPlot"),
-#'        multipleScatterPlotOutput("multipleSP")
+#'      selectInput(
+#'        "mouseMode", 
+#'        "Mouse Interactions:", 
+#'        c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+#'      ),
+#'      p("The selector controls the type of mouse interactions with the multipleScatterPlot"),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        zAxisDim <- colnames(iris)[5] # "Species"
-#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'        xAxisDim <- rep(colnames(iris), len = 9)
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-#'        })
-#'        observe({
-#'          multipleScatterPlot::changeMouseMode("multipleSP", input$mouseMode)
-#'        })
+#'      zAxisDim <- colnames(iris)[5] # "Species"
+#'      yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'      xAxisDim <- rep(colnames(iris), len = 9)
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'      })
+#'      observe({
+#'        multipleScatterPlot::changeMouseMode("multipleSP", input$mouseMode)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -562,21 +582,21 @@ changeMouseMode <- function(id, interactionType) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        checkboxInput("legendVisibilityCB", "Display Legend", TRUE),
-#'        p("The chech box controls if legends are displayed or not"),
-#'        multipleScatterPlotOutput("multipleSP")
+#'      checkboxInput("legendVisibilityCB", "Display Legend", TRUE),
+#'      p("The chech box controls if legends are displayed or not"),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        zAxisDim <- colnames(iris)[5] # "Species"
-#'        yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'        xAxisDim <- rep(colnames(iris), len = 9)
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-#'        })
-#'        observe({
-#'          multipleScatterPlot::changeLegendVisibility("multipleSP", input$legendVisibilityCB)
-#'        })
+#'      zAxisDim <- colnames(iris)[5] # "Species"
+#'      yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'      xAxisDim <- rep(colnames(iris), len = 9)
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'      })
+#'      observe({
+#'        multipleScatterPlot::changeLegendVisibility("multipleSP", input$legendVisibilityCB)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -600,50 +620,50 @@ changeLegendVisibility <- function(id, visible) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        fluidRow(
-#'            column(
-#'                2,
-#'                tags$div(
-#'                    tags$label(class="control-label", "Select plots to customize:"),
-#'                    tags$div(id = "selectionPad")
-#'                )
-#'            ),
-#'            column(
-#'                2,
-#'                selectInput("xAxisSelect", "X Axis:", colnames(iris))
-#'            ),
-#'            column(
-#'                2,
-#'                selectInput("yAxisSelect", "Y Axis:", colnames(iris))
-#'            ),
-#'            column(
-#'                2,
-#'                selectInput("zAxisSelect", "Z Axis:", colnames(iris))
-#'            ),
-#'            column(
-#'                2,
-#'                checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
-#'            )
+#'      fluidRow(
+#'        column(
+#'          2,
+#'          tags$div(
+#'            tags$label(class="control-label", "Select plots to customize:"),
+#'            tags$div(id = "selectionPad")
+#'          )
 #'        ),
-#'        multipleScatterPlotOutput("multipleSP")
+#'        column(
+#'          2,
+#'          selectInput("xAxisSelect", "X Axis:", colnames(iris))
+#'        ),
+#'        column(
+#'          2,
+#'          selectInput("yAxisSelect", "Y Axis:", colnames(iris))
+#'        ),
+#'        column(
+#'          2,
+#'          selectInput("zAxisSelect", "Z Axis:", colnames(iris))
+#'        ),
+#'        column(
+#'          2,
+#'          checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
+#'        )
+#'      ),
+#'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$multipleSP <- renderMultipleScatterPlot({
-#'            multipleScatterPlot(iris, selectionPadId = "selectionPad")
-#'        })
+#'      output$multipleSP <- renderMultipleScatterPlot({
+#'        multipleScatterPlot(iris, selectionPadId = "selectionPad")
+#'      })
 #'        
-#'        observeEvent(input$xAxisSelect, {
-#'            multipleScatterPlot::setXAxis("multipleSP", input$xAxisSelect)
-#'        })
+#'      observeEvent(input$xAxisSelect, {
+#'        multipleScatterPlot::setXAxis("multipleSP", input$xAxisSelect)
+#'      })
 #'        
-#'        observeEvent(input$yAxisSelect, {
-#'            multipleScatterPlot::setYAxis("multipleSP", input$yAxisSelect)
-#'        })
+#'      observeEvent(input$yAxisSelect, {
+#'        multipleScatterPlot::setYAxis("multipleSP", input$yAxisSelect)
+#'      })
 #'        
-#'        observe({
-#'            multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
-#'        })
+#'      observe({
+#'        multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)

@@ -23,26 +23,33 @@ Tells which color scale to use for correlation plots.
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       selectInput("corrPlotCsSelect", "Correlation Plot Color Scale:", 
-           choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
-                          "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
-                          "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
-                          "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
-                          "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
-                          "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
-                          "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
-                          "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Plasma"),
-       p("The selector controls the color scale to use for correlation plot when plot type is 'Text'"),
-       scatterPlotMatrixOutput("spMatrix")
+     selectInput(
+       "corrPlotCsSelect", 
+       "Correlation Plot Color Scale:", 
+       choices = list(
+         "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+         "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+         "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+         "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+         "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+         "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+         "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+         "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+       ), 
+       selected = "Plasma"
+     ),
+     p("The selector controls the color scale to use for correlation plot 
+        when plot type is 'Text'"),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris, corrPlotType = "Text")
-       })
-       observeEvent(input$corrPlotCsSelect, {
-           scatterPlotMatrix::setCorrPlotCS("spMatrix", input$corrPlotCsSelect)
-       })
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris, corrPlotType = "Text")
+     })
+     observeEvent(input$corrPlotCsSelect, {
+       scatterPlotMatrix::setCorrPlotCS("spMatrix", input$corrPlotCsSelect)
+     })
    }
 
    shinyApp(ui, server)

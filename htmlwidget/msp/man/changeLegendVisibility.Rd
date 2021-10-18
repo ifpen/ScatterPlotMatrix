@@ -23,21 +23,21 @@ This function allows to show or hide legend of the plot.
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       checkboxInput("legendVisibilityCB", "Display Legend", TRUE),
-       p("The chech box controls if legends are displayed or not"),
-       multipleScatterPlotOutput("multipleSP")
+     checkboxInput("legendVisibilityCB", "Display Legend", TRUE),
+     p("The chech box controls if legends are displayed or not"),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       zAxisDim <- colnames(iris)[5] # "Species"
-       yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-       xAxisDim <- rep(colnames(iris), len = 9)
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-       })
-       observe({
-         multipleScatterPlot::changeLegendVisibility("multipleSP", input$legendVisibilityCB)
-       })
+     zAxisDim <- colnames(iris)[5] # "Species"
+     yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+     xAxisDim <- rep(colnames(iris), len = 9)
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+     })
+     observe({
+       multipleScatterPlot::changeLegendVisibility("multipleSP", input$legendVisibilityCB)
+     })
    }
 
    shinyApp(ui, server)

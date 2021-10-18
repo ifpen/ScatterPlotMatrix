@@ -30,50 +30,50 @@ Tells which dim is to display on X, Y or Z axis.
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       fluidRow(
-           column(
-               2,
-               tags$div(
-                   tags$label(class="control-label", "Select plots to customize:"),
-                   tags$div(id = "selectionPad")
-               )
-           ),
-           column(
-               2,
-               selectInput("xAxisSelect", "X Axis:", colnames(iris))
-           ),
-           column(
-               2,
-               selectInput("yAxisSelect", "Y Axis:", colnames(iris))
-           ),
-           column(
-               2,
-               selectInput("zAxisSelect", "Z Axis:", colnames(iris))
-           ),
-           column(
-               2,
-               checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
-           )
+     fluidRow(
+       column(
+         2,
+         tags$div(
+           tags$label(class="control-label", "Select plots to customize:"),
+           tags$div(id = "selectionPad")
+         )
        ),
-       multipleScatterPlotOutput("multipleSP")
+       column(
+         2,
+         selectInput("xAxisSelect", "X Axis:", colnames(iris))
+       ),
+       column(
+         2,
+         selectInput("yAxisSelect", "Y Axis:", colnames(iris))
+       ),
+       column(
+         2,
+         selectInput("zAxisSelect", "Z Axis:", colnames(iris))
+       ),
+       column(
+         2,
+         checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
+       )
+     ),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, selectionPadId = "selectionPad")
-       })
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, selectionPadId = "selectionPad")
+     })
        
-       observeEvent(input$xAxisSelect, {
-           multipleScatterPlot::setXAxis("multipleSP", input$xAxisSelect)
-       })
+     observeEvent(input$xAxisSelect, {
+       multipleScatterPlot::setXAxis("multipleSP", input$xAxisSelect)
+     })
        
-       observeEvent(input$yAxisSelect, {
-           multipleScatterPlot::setYAxis("multipleSP", input$yAxisSelect)
-       })
+     observeEvent(input$yAxisSelect, {
+       multipleScatterPlot::setYAxis("multipleSP", input$yAxisSelect)
+     })
        
-       observe({
-           multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
-       })
+     observe({
+       multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+     })
    }
 
    shinyApp(ui, server)

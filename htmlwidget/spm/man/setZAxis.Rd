@@ -23,27 +23,27 @@ Tells which dim is to display on Z axis.
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       fluidRow(
-           column(
-               2,
-               selectInput("zAxisSelect", "Z Axis:", colnames(iris))
-           ),
-           column(
-               2,
-               checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
-           )
+     fluidRow(
+       column(
+         2,
+         selectInput("zAxisSelect", "Z Axis:", colnames(iris))
        ),
-       scatterPlotMatrixOutput("spMatrix")
+       column(
+         2,
+         checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
+       )
+     ),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris)
-       })
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris)
+     })
        
-       observe({
-           scatterPlotMatrix::setZAxis("spMatrix", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
-       })
+     observe({
+       scatterPlotMatrix::setZAxis("spMatrix", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+     })
    }
 
    shinyApp(ui, server)

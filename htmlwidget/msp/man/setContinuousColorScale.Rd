@@ -23,29 +23,35 @@ Tells which color scale to use for continuous columns.
    library(multipleScatterPlot)
 
    ui <- fluidPage(
-       selectInput("continuousCsSelect", "Continuous Color Scale:", 
-           choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
-                          "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
-                          "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
-                          "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
-                          "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
-                          "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
-                          "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
-                          "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Blues"),
-       p("The selector controls the colors used when reference column is of type continuous"),
-       multipleScatterPlotOutput("multipleSP")
+     selectInput(
+       "continuousCsSelect", 
+       "Continuous Color Scale:", 
+       choices = list(
+         "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", 
+         "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", 
+         "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", 
+         "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", 
+         "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", 
+         "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", 
+         "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", 
+         "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+       ), 
+       selected = "Viridis"
+     ),
+     p("The selector controls the colors used when reference column is of type continuous"),
+     multipleScatterPlotOutput("multipleSP")
    )
 
    server <- function(input, output, session) {
-       zAxisDim <- colnames(iris)[1] # "Sepal.Length"
-       yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-       xAxisDim <- rep(colnames(iris), len = 9)
-       output$multipleSP <- renderMultipleScatterPlot({
-           multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
-       })
-       observeEvent(input$continuousCsSelect, {
-           multipleScatterPlot::setContinuousColorScale("multipleSP", input$continuousCsSelect)
-       })
+     zAxisDim <- colnames(iris)[1] # "Sepal.Length"
+     yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+     xAxisDim <- rep(colnames(iris), len = 9)
+     output$multipleSP <- renderMultipleScatterPlot({
+       multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+     })
+     observeEvent(input$continuousCsSelect, {
+       multipleScatterPlot::setContinuousColorScale("multipleSP", input$continuousCsSelect)
+     })
    }
 
    shinyApp(ui, server)

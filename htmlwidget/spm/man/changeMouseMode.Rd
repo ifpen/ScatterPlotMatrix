@@ -23,18 +23,22 @@ This function allows to set the type of interaction; three types of mouse intera
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")),
-       p("The selector controls the type of mouse interactions with the scatterPlotMatrix"),
-       scatterPlotMatrixOutput("spMatrix")
+     selectInput(
+       "mouseMode", 
+       "Mouse Interactions:", 
+       c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+     ),
+     p("The selector controls the type of mouse interactions with the scatterPlotMatrix"),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris)
-       })
-       observe({
-         scatterPlotMatrix::changeMouseMode("spMatrix", input$mouseMode)
-       })
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris)
+     })
+     observe({
+       scatterPlotMatrix::changeMouseMode("spMatrix", input$mouseMode)
+     })
    }
 
    shinyApp(ui, server)

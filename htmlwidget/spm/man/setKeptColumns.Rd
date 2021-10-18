@@ -23,21 +23,21 @@ Tells which columns have to be visible.
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       checkboxInput("hideColumnsCB", "Hide last columns", FALSE),
-       p("The check box controls the visibility of the two last columns"),
-       scatterPlotMatrixOutput("spMatrix")
+     checkboxInput("hideColumnsCB", "Hide last columns", FALSE),
+     p("The check box controls the visibility of the two last columns"),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris)
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris)
+     })
+     observeEvent(input$hideColumnsCB, {
+       keptColumns <- sapply(1:ncol(iris), function(i) {
+         return(ifelse(input$hideColumnsCB, ncol(iris) - i >= 2, TRUE))
        })
-       observeEvent(input$hideColumnsCB, {
-           keptColumns <- sapply(1:ncol(iris), function(i) {
-               return(ifelse(input$hideColumnsCB, ncol(iris) - i >= 2, TRUE))
-           })
-           scatterPlotMatrix::setKeptColumns("spMatrix", keptColumns)
-       })
+       scatterPlotMatrix::setKeptColumns("spMatrix", keptColumns)
+     })
    }
 
    shinyApp(ui, server)

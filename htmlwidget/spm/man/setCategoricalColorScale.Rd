@@ -23,20 +23,26 @@ Tells which color scale to use for categorical columns.
    library(scatterPlotMatrix)
 
    ui <- fluidPage(
-       selectInput("categoricalCsSelect", "Categorical Color Scale:", 
-           choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
-                           "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10"),
-       p("The selector controls the colors used when reference column is of type categorical"),
-       scatterPlotMatrixOutput("spMatrix")
+     selectInput(
+       "categoricalCsSelect", 
+       "Categorical Color Scale:", 
+       choices = list(
+         "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", 
+         "Paired" = "Paired", "Set1" = "Set1"
+       ), 
+       selected = "Category10"
+     ),
+     p("The selector controls the colors used when reference column is of type categorical"),
+     scatterPlotMatrixOutput("spMatrix")
    )
 
    server <- function(input, output, session) {
-       output$spMatrix <- renderScatterPlotMatrix({
-           scatterPlotMatrix(iris, zAxisDim = "Species")
-       })
-       observeEvent(input$categoricalCsSelect, {
-           scatterPlotMatrix::setCategoricalColorScale("spMatrix", input$categoricalCsSelect)
-       })
+     output$spMatrix <- renderScatterPlotMatrix({
+       scatterPlotMatrix(iris, zAxisDim = "Species")
+     })
+     observeEvent(input$categoricalCsSelect, {
+       scatterPlotMatrix::setCategoricalColorScale("spMatrix", input$categoricalCsSelect)
+     })
    }
 
    shinyApp(ui, server)
