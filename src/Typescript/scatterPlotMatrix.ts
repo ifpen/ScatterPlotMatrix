@@ -1143,8 +1143,7 @@ namespace spm {
                     return toKeep;
                 });
             }
-            this.xVisibleDimIndex0 = 0;
-            this.yVisibleDimIndex0 = 0;
+            this.initVisibleDimensions();
 
             this.tilesNumberChanged();
             this.xBrushSlider.update();

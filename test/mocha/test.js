@@ -101,6 +101,12 @@ describe("arguments", function () {
 describe("API", function () {
     this.timeout(0);
     
+    describe("setKeptColumns", function () {
+        describe("#acceptValidArray", api_keptColumns_validArray);
+        // describe("#invalidArrayType", args_keptColumns_invalidArrayType);
+        // describe("#wrongArrayLength", args_keptColumns_wrongArrayLength);
+    });
+
     describe("setCorrPlotType", function () {
         describe("#acceptValidValue", api_corrPlotType_validValue);
         describe("#fixInvalidValue", api_corrPlotType_fixInvalidValue);
@@ -120,13 +126,6 @@ describe("API", function () {
         describe("#acceptValidValue", api_categoricalCS_validValue);
         describe("#fixInvalidValue", api_categoricalCS_fixInvalidValue);
     });
-
-    // describe("setKeptColumns", function () {
-        // describe("#acceptValidArray", api_keptColumns_validArray);
-        // describe("#invalidArrayType", api_keptColumns_invalidArrayType);
-        // describe("#wrongArrayLength", api_keptColumns_wrongArrayLength);
-    // });
-
 });
 
 // *****************
@@ -851,6 +850,49 @@ function checkCorrelationCircleFill(window) {
 // ***********
 // API section
 // ***********
+
+// **************
+// setKeptColumns
+// **************
+
+function api_keptColumns_validArray() {
+    it("should accept a valid string for 'keptColumns'", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+        `);
+
+        const config = {
+            data: window.iris
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        const keptColumns = [true, false, true, true, false];
+        const keptDimensions = window.iris.columns.filter((_dim, i) => keptColumns[i]);
+
+        const inspect = stdout.inspect();
+        window.scatterPlotMatrix.setKeptColumns(keptColumns);
+        inspect.restore();
+        assert.deepEqual(inspect.output, []);
+
+        const topHeader = window.d3.select(".mspDiv")
+            .selectAll(".topHeader");
+        assert.equal(
+            topHeader.size(),
+            window.scatterPlotMatrix.visibleDimsCount,
+            "The number of 'topHeader' is not as expected"
+        );
+
+        assert.deepEqual(
+            topHeader.nodes().map(function (element) {
+                return window.d3.select(element).text();
+            }),
+            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            "Some 'dimension' groups are not labeled as expected"
+        );
+    });
+}
 
 // ***************
 // setCorrPlotType
