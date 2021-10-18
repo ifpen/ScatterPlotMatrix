@@ -1046,6 +1046,7 @@ function api_categoricalCS_validValue() {
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
             categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
+            categoricalCs = spm.SpConst.CATEGORIAL_CS[categoricalCsId];
         `);
 
         const zAxisDim = window.iris.columns[4]; // "variety"
@@ -1068,6 +1069,9 @@ function api_categoricalCS_validValue() {
             window.scatterPlotMatrix.categoricalCsId,
             `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
         );
+
+        checkCorrelationCircleCount(window);
+        checkCorrelationCircleFill(window);
     });
 }
 
@@ -1078,6 +1082,7 @@ function api_categoricalCS_fixInvalidValue() {
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
             defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
+            categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
         const zAxisDim = window.iris.columns[4]; // "variety"
@@ -1101,6 +1106,9 @@ function api_categoricalCS_fixInvalidValue() {
             window.scatterPlotMatrix.categoricalCsId,
             `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
         );
+
+        checkCorrelationCircleCount(window);
+        checkCorrelationCircleFill(window);
     });
 }
 
