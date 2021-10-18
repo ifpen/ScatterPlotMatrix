@@ -702,11 +702,11 @@ function args_continuousCS_validValue() {
             continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
-        const refColumnDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.iris.columns[0]; // "sepal.length"
 
         const config = {
             data: window.iris,
-            refColumnDim: refColumnDim,
+            zAxisDim: zAxisDim,
             continuousCS: window.continuousCsId
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -728,12 +728,12 @@ function args_continuousCS_fixInvalidValue() {
             defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
-        const refColumnDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.iris.columns[0]; // "sepal.length"
         const continuousCsId = "invalid";
 
         const config = {
             data: window.iris,
-            refColumnDim: refColumnDim,
+            zAxisDim: zAxisDim,
             continuousCS: continuousCsId
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
@@ -757,15 +757,16 @@ function args_categoricalCS_validValue() {
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
             categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
+            categoricalCs = spm.SpConst.CATEGORIAL_CS[categoricalCsId];
         `);
 
-        const refColumnDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.iris.columns[4]; // "variety"
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
             data: window.iris,
             categorical: categorical,
-            refColumnDim: refColumnDim,
+            zAxisDim: zAxisDim,
             categoricalCS: window.categoricalCsId
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -775,6 +776,9 @@ function args_categoricalCS_validValue() {
             window.scatterPlotMatrix.categoricalCsId,
             `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
         );
+
+        checkCorrelationCircleCount(window);
+        checkCorrelationCircleFill(window);
     });
 }
 
@@ -785,16 +789,17 @@ function args_categoricalCS_fixInvalidValue() {
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
             defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
+            categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
-        const refColumnDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.iris.columns[4]; // "variety"
         const categoricalCsId = "invalid";
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
             data: window.iris,
             categorical: categorical,
-            refColumnDim: refColumnDim,
+            zAxisDim: zAxisDim,
             categoricalCS: categoricalCsId
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
@@ -804,6 +809,42 @@ function args_categoricalCS_fixInvalidValue() {
             window.scatterPlotMatrix.categoricalCsId,
             `The default 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not as expected`
         );
+
+        checkCorrelationCircleCount(window);
+        checkCorrelationCircleFill(window);
+    });
+}
+
+function checkCorrelationCircleCount(window) {
+    const corrPlot = window.d3.selectAll(".mspDiv .corrPlot");
+    assert.equal(
+        corrPlot.size(),
+        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        `The number of correlation plots (${corrPlot.size()}) is not as expected`
+    );
+
+    const catCircleCount = window.d3.selectAll(".mspDiv .Cat").size();
+    const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
+    assert.equal(
+        catCircleCount / 3 + naCount,
+        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        `The number of correlation plots (${catCircleCount / 3 + naCount}) is not as expected`
+    );
+}
+
+function checkCorrelationCircleFill(window) {
+    const corrPlot = window.d3.selectAll(".mspDiv .corrPlot");
+    corrPlot.each(function() {
+        const catCircle = window.d3.select(this).selectAll(".Cat");
+        catCircle.each(function(node) {
+            const fill = window.d3.select(this).attr("fill");
+            colorAssertion(
+                window,
+                fill,
+                window.categoricalCs(+node.data.name),
+                `The color for circle ${node.data.name} is not as expected`
+            );
+        });
     });
 }
 
@@ -948,11 +989,11 @@ function api_continuousCS_validValue() {
             continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
-        const refColumnDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.iris.columns[0]; // "sepal.length"
 
         const config = {
             data: window.iris,
-            refColumnDim: refColumnDim
+            zAxisDim: zAxisDim
         }
         generate(window.scatterPlotMatrix, config, []);
 
@@ -972,12 +1013,12 @@ function api_continuousCS_fixInvalidValue() {
             defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
-        const refColumnDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.iris.columns[0]; // "sepal.length"
         const continuousCsId = "invalid";
 
         const config = {
             data: window.iris,
-            refColumnDim: refColumnDim
+            zAxisDim: zAxisDim
         }
         generate(window.scatterPlotMatrix, config, []);
 
@@ -1007,13 +1048,13 @@ function api_categoricalCS_validValue() {
             categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
         `);
 
-        const refColumnDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.iris.columns[4]; // "variety"
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
             data: window.iris,
             categorical: categorical,
-            refColumnDim: refColumnDim
+            zAxisDim: zAxisDim
         }
         generate(window.scatterPlotMatrix, config, []);
 
@@ -1039,14 +1080,14 @@ function api_categoricalCS_fixInvalidValue() {
             defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
         `);
 
-        const refColumnDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.iris.columns[4]; // "variety"
         const categoricalCsId = "invalid";
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
             data: window.iris,
             categorical: categorical,
-            refColumnDim: refColumnDim
+            zAxisDim: zAxisDim
         }
         generate(window.scatterPlotMatrix, config, []);
 
