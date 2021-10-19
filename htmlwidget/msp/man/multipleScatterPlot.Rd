@@ -29,35 +29,61 @@ multipleScatterPlot(
 \arguments{
 \item{data}{data.frame with data to use in the chart.}
 
-\item{controlWidgets}{tells if some widgets must be available to control plot; \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; default value is \code{FALSE}.}
+\item{controlWidgets}{Tells if some widgets must be available to control plot; 
+\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+default value is \code{FALSE}.}
 
-\item{categorical}{List of list (one for each data column) containing the name of available categories, or \code{NULL} if column corresponds to continuous data; \code{NULL} is allowed, meaning all columns are continuous.}
+\item{categorical}{List of list (one for each data column) containing the name of available categories, 
+or \code{NULL} if column corresponds to continuous data; 
+\code{NULL} is allowed, meaning all columns are continuous.}
 
-\item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; \code{NULL} is allowed, meaning all columns are inputs.}
+\item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; 
+\code{NULL} is allowed, meaning all columns are inputs.}
 
-\item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored; \code{NULL} is allowed, meaning all columns are available.}
+\item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored; 
+\code{NULL} is allowed, meaning all columns are available.}
 
-\item{xAxisDim}{List of nine names, referencing the columns represented by each of the nine X axes; \code{NULL} is allowed, meaning a default one will be used; a single name is allowed to attribute the same column to each X axes.}
+\item{xAxisDim}{List of nine names, referencing the columns represented by each of the nine X axes; 
+\code{NULL} is allowed, meaning a default one will be used; 
+a single name is allowed to attribute the same column to each X axes.}
 
-\item{yAxisDim}{List of nine names, referencing the columns represented by each of the nine Y axes; \code{NULL} is allowed, meaning a default one will be used; a single name is allowed to attribute the same column to each Y axes.}
+\item{yAxisDim}{List of nine names, referencing the columns represented by each of the nine Y axes; 
+\code{NULL} is allowed, meaning a default one will be used; 
+a single name is allowed to attribute the same column to each Y axes.}
 
-\item{zAxisDim}{List of nine names, referencing the columns represented by each of the nine Z axes (used to determine the color to attribute to a point); \code{NULL} is allowed (meaning there is no coloring to apply); a single name is allowed to attribute the same column to each Z axes.}
+\item{zAxisDim}{List of nine names, referencing the columns represented by each of the nine Z axes 
+(used to determine the color to attribute to a point); 
+\code{NULL} is allowed (meaning there is no coloring to apply); 
+a single name is allowed to attribute the same column to each Z axes.}
 
-\item{distribType}{binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).}
+\item{distribType}{Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).}
 
-\item{regressionType}{binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
+\item{regressionType}{Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 
-\item{columnLabels}{List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.}
+\item{columnLabels}{List of string (one for each data column) to display in place of column name found in data, 
+or \code{NULL} if there is no alternative name; 
+\code{NULL} is allowed, meaning all columns are without alternative name; 
+\code{<br>} can be used to insert line breaks.}
 
-\item{continuousCS}{Name of the color Scale to use for continuous data (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Viridis}).}
+\item{continuousCS}{Name of the color Scale to use for continuous data; supported names: 
+"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
+"PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"; 
+default value is \code{Viridis}.}
 
-\item{categoricalCS}{Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).}
+\item{categoricalCS}{Name of the color Scale to use for categorical data; 
+supported names: Category10, Accent, Dark2, Paired, Set1; 
+default value is \code{Category10}.}
 
 \item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
 
-\item{visibilityPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget; default value is \code{NULL}, meaning the visibility widget is to add to the control widget (visible if the argument \code{controlWidgets} is \code{TRUE}).}
+\item{visibilityPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget; 
+default value is \code{NULL}, meaning the visibility widget is to add to the control widget 
+(visible if the argument \code{controlWidgets} is \code{TRUE}).}
 
-\item{selectionPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the selection widget; default value is \code{NULL}, meaning the selection widget is to add to the control widget (visible if the argument \code{controlWidgets} is \code{TRUE}).}
+\item{selectionPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the selection widget; 
+default value is \code{NULL}, meaning the selection widget is to add to the control widget 
+(visible if the argument \code{controlWidgets} is \code{TRUE}).}
 
 \item{width}{Integer in pixels defining the width of the widget.}
 

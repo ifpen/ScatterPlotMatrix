@@ -67,7 +67,11 @@ describe("options", {
         })
         it("should accept vector type for elements (by coercing to list)", {
             categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
-            fixed <- sapply(categorical, function(cat) ifelse(is.null(cat), list(NULL), list(as.list(cat))))
+            fixed <- vapply(
+                categorical, 
+                function(cat) ifelse(is.null(cat), list(NULL), list(as.list(cat))),
+                list(1)
+            )
             expect_equal(
                 scatterPlotMatrix(mtcars, categorical = categorical)$x$categorical, 
                 fixed

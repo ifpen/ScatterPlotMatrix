@@ -7,9 +7,9 @@
 setCategoricalColorScale(id, categoricalCsId)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{categoricalCsId}{one of the available color scale ids (Category10, Accent, Dark2, Paired, Set1)}
+\item{categoricalCsId}{One of the available color scale ids (Category10, Accent, Dark2, Paired, Set1).}
 }
 \value{
 No return value, called from shiny applications for side effects.

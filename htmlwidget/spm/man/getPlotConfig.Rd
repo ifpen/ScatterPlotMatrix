@@ -8,9 +8,9 @@ Result will be sent through a reactive input.}
 getPlotConfig(id, configInputId)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{configInputId}{reactive input to write to.}
+\item{configInputId}{Reactive input to write to.}
 }
 \value{
 No return value, called from shiny applications for side effects.

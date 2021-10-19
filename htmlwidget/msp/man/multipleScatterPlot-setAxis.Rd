@@ -14,9 +14,9 @@ setYAxis(id, dim)
 setZAxis(id, dim)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{dim}{is to display on X, Y or Z axis.}
+\item{dim}{Is to display on X, Y or Z axis.}
 }
 \value{
 No return value, called from shiny applications for side effects.

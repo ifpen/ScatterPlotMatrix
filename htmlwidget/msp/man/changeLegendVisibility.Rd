@@ -7,9 +7,9 @@
 changeLegendVisibility(id, visible)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{visible}{boolean, true if legend must be visible, false if not.}
+\item{visible}{Boolean, true if legend must be visible, false if not.}
 }
 \value{
 No return value, called from shiny applications for side effects.

@@ -28,31 +28,53 @@ scatterPlotMatrix(
 \arguments{
 \item{data}{data.frame with data to use in the chart.}
 
-\item{controlWidgets}{tells if some widgets must be available to control plot; \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; default value is \code{FALSE}.}
+\item{controlWidgets}{Tells if some widgets must be available to control plot; 
+\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+default value is \code{FALSE}.}
 
-\item{categorical}{List of list (one for each data column) containing the name of available categories, or \code{NULL} if column corresponds to continuous data; \code{NULL} is allowed, meaning all columns are continuous.}
+\item{categorical}{List of list (one for each data column) containing the name of available categories, 
+or \code{NULL} if column corresponds to continuous data; 
+\code{NULL} is allowed, meaning all columns are continuous.}
 
-\item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; \code{NULL} is allowed, meaning all columns are inputs.}
+\item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; 
+\code{NULL} is allowed, meaning all columns are inputs.}
 
-\item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored; \code{NULL} is allowed, meaning all columns are available.}
+\item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored; 
+\code{NULL} is allowed, meaning all columns are available.}
 
-\item{zAxisDim}{Name of the column represented by z axis (used to determine the color to attribute to a point); \code{NULL} is allowed, meaning there is no coloring to apply.}
+\item{zAxisDim}{Name of the column represented by z axis (used to determine the color to attribute to a point); 
+\code{NULL} is allowed, meaning there is no coloring to apply.}
 
-\item{distribType}{binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).}
+\item{distribType}{Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).}
 
-\item{regressionType}{binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
+\item{regressionType}{Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 
-\item{corrPlotType}{String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).}
+\item{corrPlotType}{String indicating the type of correlation plots to use;
+supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; 
+default value is \code{Circles}.}
 
-\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Plasma}).}
+\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text';
+supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", 
+"PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"; 
+default value is \code{Plasma}.}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 
-\item{columnLabels}{List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.}
+\item{columnLabels}{List of string (one for each data column) to display in place of column name found in data, 
+or \code{NULL} if there is no alternative name; 
+\code{NULL} is allowed, meaning all columns are without alternative name; 
+\code{<br>} can be used to insert line breaks.}
 
-\item{continuousCS}{Name of the color Scale to use for continuous data (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Viridis}).}
+\item{continuousCS}{Name of the color Scale to use for continuous data;
+supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", 
+"PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"; 
+default value is \code{Viridis}.}
 
-\item{categoricalCS}{Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).}
+\item{categoricalCS}{Name of the color Scale to use for categorical data; 
+supported names: Category10, Accent, Dark2, Paired, Set1; 
+default value is \code{Category10}.}
 
 \item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
 

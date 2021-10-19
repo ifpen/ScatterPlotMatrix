@@ -1,23 +1,63 @@
 #' htmlwidget for d3.js scatter plot matrix
 #'
-#' @param data data.frame with data to use in the chart.
-#' @param controlWidgets tells if some widgets must be available to control plot; \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; default value is \code{FALSE}.
-#' @param categorical List of list (one for each data column) containing the name of available categories, or \code{NULL} if column corresponds to continuous data; \code{NULL} is allowed, meaning all columns are continuous.
-#' @param inputColumns List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; \code{NULL} is allowed, meaning all columns are inputs.
-#' @param keptColumns List of boolean (one for each data column), \code{FALSE} if column has to be ignored; \code{NULL} is allowed, meaning all columns are available.
-#' @param zAxisDim Name of the column represented by z axis (used to determine the color to attribute to a point); \code{NULL} is allowed, meaning there is no coloring to apply.
-#' @param distribType binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
-#' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
-#' @param corrPlotType String indicating the type of correlation plots to use (supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; default value is \code{Circles}).
-#' @param corrPlotCS Name of the color Scale to use for correlation plot when plot type is 'Text' (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Plasma}).
-#' @param rotateTitle \code{TRUE} if column title must be rotated.
-#' @param columnLabels List of string (one for each data column) to display in place of column name found in data, or \code{NULL} if there is no alternative name; \code{NULL} is allowed, meaning all columns are without alternative name; \code{<br>} can be used to insert line breaks.
-#' @param continuousCS Name of the color Scale to use for continuous data (supported names: \code{"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"}; default value is \code{Viridis}).
-#' @param categoricalCS Name of the color Scale to use for categorical data (supported names: \code{Category10, Accent, Dark2, Paired, Set1}; default value is \code{Category10}).
-#' @param eventInputId When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
-#' @param width Integer in pixels defining the width of the widget.
-#' @param height Integer in pixels defining the height of the widget.
-#' @param elementId Unique \code{CSS} selector id for the widget.
+#' @param data 
+#'   data.frame with data to use in the chart.
+#' @param controlWidgets 
+#'   Tells if some widgets must be available to control plot; 
+#'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+#'   default value is \code{FALSE}.
+#' @param categorical 
+#'   List of list (one for each data column) containing the name of available categories, 
+#'   or \code{NULL} if column corresponds to continuous data; 
+#'   \code{NULL} is allowed, meaning all columns are continuous.
+#' @param inputColumns 
+#'   List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; 
+#'   \code{NULL} is allowed, meaning all columns are inputs.
+#' @param keptColumns 
+#'   List of boolean (one for each data column), \code{FALSE} if column has to be ignored; 
+#'   \code{NULL} is allowed, meaning all columns are available.
+#' @param zAxisDim 
+#'   Name of the column represented by z axis (used to determine the color to attribute to a point); 
+#'   \code{NULL} is allowed, meaning there is no coloring to apply.
+#' @param distribType 
+#'   Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
+#' @param regressionType 
+#'   Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
+#' @param corrPlotType 
+#'   String indicating the type of correlation plots to use;
+#'   supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; 
+#'   default value is \code{Circles}.
+#' @param corrPlotCS 
+#'   Name of the color Scale to use for correlation plot when plot type is 'Text';
+#'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+#'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", 
+#'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"; 
+#'   default value is \code{Plasma}.
+#' @param rotateTitle 
+#'   \code{TRUE} if column title must be rotated.
+#' @param columnLabels 
+#'   List of string (one for each data column) to display in place of column name found in data, 
+#'   or \code{NULL} if there is no alternative name; 
+#'   \code{NULL} is allowed, meaning all columns are without alternative name; 
+#'   \code{<br>} can be used to insert line breaks.
+#' @param continuousCS 
+#'   Name of the color Scale to use for continuous data;
+#'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+#'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", 
+#'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"; 
+#'   default value is \code{Viridis}.
+#' @param categoricalCS 
+#'   Name of the color Scale to use for categorical data; 
+#'   supported names: Category10, Accent, Dark2, Paired, Set1; 
+#'   default value is \code{Category10}.
+#' @param eventInputId 
+#'   When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
+#' @param width 
+#'   Integer in pixels defining the width of the widget.
+#' @param height 
+#'   Integer in pixels defining the height of the widget.
+#' @param elementId 
+#'   Unique \code{CSS} selector id for the widget.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -42,7 +82,7 @@
 #'    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
 #'  }
 #'
-#' @import htmlwidgets
+#' @importFrom htmlwidgets createWidget sizingPolicy shinyWidgetOutput shinyRenderWidget
 #'
 #' @export
 scatterPlotMatrix <- function(
@@ -303,7 +343,11 @@ checkCorrPlotType <- function(args) {
 }
 
 checkCorrPlotCS <- function(args) {
-  continuousCSList <- c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+  continuousCSList <- c(
+    "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+    "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
+    "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
+  )
   if (is.na(match(args$corrPlotCS, continuousCSList))) {
     message(paste("corrPlotCS:", args$corrPlotCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
     args$corrPlotCS <- continuousCSList[4]
@@ -343,7 +387,11 @@ checkColumnLabels <- function(args) {
 }
   
 checkContinuousCS <- function(args) {
-  continuousCSList <- c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+  continuousCSList <- c(
+    "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+    "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
+    "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
+  )
   if (is.na(match(args$continuousCS, continuousCSList))) {
     message(paste("continuousCS:", args$continuousCS, "must be a valid continuous color scale name, it must be one of:", toString(continuousCSList)))
     args$continuousCS <- continuousCSList[1]
@@ -369,10 +417,13 @@ checkEventInputId <- function(args) {
 }
 
 #' Tells which type of representation to use for distribution plots.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param distribType binary code indicating the type of distribution plot (bit 1: histogram, bit 2: density plot)
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param distribType 
+#'   Binary code indicating the type of distribution plot (bit 1: histogram, bit 2: density plot).
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -409,10 +460,13 @@ setDistribType <- function(id, distribType) {
 }
 
 #' Tells which type of regression to use for regression plots.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param regressionType binary code indicating the type of regression plot (bit 1: linear, bit 2: loess)
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param regressionType 
+#'   Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -447,10 +501,13 @@ setRegressionType <- function(id, regressionType) {
 }
 
 #' Tells which type of correlation plot to use.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param corrPlotType one of the available correlation plot types (Circles, Text)
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param corrPlotType 
+#'   One of the available correlation plot types (Circles, Text).
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -487,8 +544,13 @@ setCorrPlotType <- function(id, corrPlotType) {
 }
 
 #' Tells which color scale to use for correlation plots.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param corrPlotCsId one of the available color scale ids ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param corrPlotCsId 
+#'   One of the available color scale ids 
+#'   ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+#'    "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
+#'    "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd").
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -537,8 +599,13 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 }
 
 #' Tells which color scale to use for continuous columns.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param continuousCsId one of the available color scale ids ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param continuousCsId 
+#'   One of the available color scale ids 
+#'   ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+#'    "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
+#'    "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd").
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -586,10 +653,13 @@ setContinuousColorScale <- function(id, continuousCsId) {
 }
 
 #' Tells which color scale to use for categorical columns.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param categoricalCsId one of the available color scale ids (Category10, Accent, Dark2, Paired, Set1)
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param categoricalCsId 
+#'   One of the available color scale ids (Category10, Accent, Dark2, Paired, Set1).
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -632,10 +702,14 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'
 #' Tells which columns have to be visible.
 #'
-#' @param id output variable to read from (id which references the requested plot)
-#' @param keptColumns Vector of boolean (one for each data column), \code{FALSE} if column has to be hidden. A named list can also be provided to only indicate which columns must be assigned to a new visibility.
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param keptColumns 
+#'   Vector of boolean (one for each data column), \code{FALSE} if column has to be hidden. 
+#'   A named list can also be provided to only indicate which columns must be assigned to a new visibility.
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -653,9 +727,13 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'        scatterPlotMatrix(iris)
 #'      })
 #'      observeEvent(input$hideColumnsCB, {
-#'        keptColumns <- sapply(1:ncol(iris), function(i) {
-#'          return(ifelse(input$hideColumnsCB, ncol(iris) - i >= 2, TRUE))
-#'        })
+#'        keptColumns <- vapply(
+#'          1:ncol(iris), 
+#'          function(i) {
+#'            return(ifelse(input$hideColumnsCB, ncol(iris) - i >= 2, TRUE))
+#'          },
+#'          logical(1)
+#'        )
 #'        scatterPlotMatrix::setKeptColumns("spMatrix", keptColumns)
 #'      })
 #'    }
@@ -670,10 +748,13 @@ setKeptColumns <- function(id, keptColumns) {
 }
 
 #' This function allows to set the type of interaction; three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
-#' @param id output variable to read from (id which references the requested plot)
-#' @param interactionType type of mouse interaction.
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param interactionType 
+#'   Type of mouse interaction.
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -709,10 +790,13 @@ changeMouseMode <- function(id, interactionType) {
 }
 
 #' Tells which dim is to display on Z axis.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param dim is to display on X axis.
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param dim 
+#'   Is to display on X axis.
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -754,10 +838,13 @@ setZAxis <- function(id, dim) {
 
 #' Asks to retrieve the plot configuration. 
 #' Result will be sent through a reactive input.
-#' @param id output variable to read from (id which references the requested plot)
-#' @param configInputId reactive input to write to. 
+#' @param id 
+#'   Output variable to read from (id which references the requested plot).
+#' @param configInputId 
+#'   Reactive input to write to. 
 #'
-#' @return No return value, called from shiny applications for side effects.
+#' @return 
+#'   No return value, called from shiny applications for side effects.
 #'
 #' @export
 getPlotConfig <- function(id, configInputId) {

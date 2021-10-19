@@ -7,9 +7,12 @@
 setCorrPlotCS(id, corrPlotCsId)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{corrPlotCsId}{one of the available color scale ids ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")}
+\item{corrPlotCsId}{One of the available color scale ids 
+("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
+ "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
+ "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd").}
 }
 \value{
 No return value, called from shiny applications for side effects.

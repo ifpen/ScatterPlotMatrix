@@ -7,9 +7,9 @@
 changeMouseMode(id, interactionType)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{interactionType}{type of mouse interaction.}
+\item{interactionType}{Type of mouse interaction.}
 }
 \value{
 No return value, called from shiny applications for side effects.

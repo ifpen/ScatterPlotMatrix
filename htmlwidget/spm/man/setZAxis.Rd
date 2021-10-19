@@ -7,9 +7,9 @@
 setZAxis(id, dim)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{dim}{is to display on X axis.}
+\item{dim}{Is to display on X axis.}
 }
 \value{
 No return value, called from shiny applications for side effects.

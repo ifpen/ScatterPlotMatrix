@@ -7,9 +7,9 @@
 setRegressionType(id, regressionType)
 }
 \arguments{
-\item{id}{output variable to read from (id which references the requested plot)}
+\item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{regressionType}{binary code indicating the type of regression plot (bit 1: linear, bit 2: loess)}
+\item{regressionType}{Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 }
 \value{
 No return value, called from shiny applications for side effects.
