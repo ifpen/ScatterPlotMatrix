@@ -61,7 +61,11 @@ describe("arguments", function () {
         // describe("#wrongArrayLength", args_keptColumns_wrongArrayLength);
     });
 
-    // 'zAxisDim' argument
+    describe("zAxisDim", function () {
+        describe("#acceptValidValue", args_zAxisDim_validValue);
+        // describe("#fixInvalidValue", args_zAxisDim_fixInvalidValue);
+    });
+
     // 'distribType' argument
     // 'regressionType' argument
 
@@ -405,6 +409,40 @@ function args_keptColumns_validArray() {
     });
 }
 
+// *******************
+// 'zAxisDim' argument
+// *******************
+
+function args_zAxisDim_validValue() {
+    it("should accept a valid 'zAxisDim'", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
+            categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
+        `);
+
+        const zAxisDim = window.data.columns[4]; // "variety"
+
+        const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
+        const config = {
+            data: window.data,
+            categorical: categorical,
+            zAxisDim: zAxisDim
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        assert.equal(
+            zAxisDim,
+            window.scatterPlotMatrix.zColumn.dim,
+            `The 'zAxisDim' (${window.scatterPlotMatrix.zColumn.dim}) is not the provided one`
+        );
+
+        checkCorrelationCircleCount(window);
+    });
+}
+
 // ***********************
 // 'corrPlotType' argument
 // ***********************
@@ -707,11 +745,8 @@ function args_continuousCS_validValue() {
             continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
-        const zAxisDim = window.data.columns[0]; // "sepal.length"
-
         const config = {
             data: window.data,
-            zAxisDim: zAxisDim,
             continuousCS: window.continuousCsId
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -733,12 +768,10 @@ function args_continuousCS_fixInvalidValue() {
             defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
-        const zAxisDim = window.data.columns[0]; // "sepal.length"
         const continuousCsId = "invalid";
 
         const config = {
             data: window.data,
-            zAxisDim: zAxisDim,
             continuousCS: continuousCsId
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
@@ -1037,11 +1070,8 @@ function api_continuousCS_validValue() {
             continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
-        const zAxisDim = window.data.columns[0]; // "sepal.length"
-
         const config = {
-            data: window.data,
-            zAxisDim: zAxisDim
+            data: window.data
         }
         generate(window.scatterPlotMatrix, config, []);
 
@@ -1061,12 +1091,10 @@ function api_continuousCS_fixInvalidValue() {
             defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
-        const zAxisDim = window.data.columns[0]; // "sepal.length"
         const continuousCsId = "invalid";
 
         const config = {
-            data: window.data,
-            zAxisDim: zAxisDim
+            data: window.data
         }
         generate(window.scatterPlotMatrix, config, []);
 
