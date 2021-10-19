@@ -4795,7 +4795,7 @@ var spm;
                 .enter().append("option")
                 .text(function (d) { return d; })
                 .attr("value", function (d) { return d; });
-            const corrCsIndex = spm.SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+            const corrCsIndex = spm.SpConst.CONTINUOUS_CS_IDS.indexOf(this.corrPlotCsId);
             d3.select(this.bindto + " .corrCsSelect > select")
                 .property("selectedIndex", corrCsIndex);
         }

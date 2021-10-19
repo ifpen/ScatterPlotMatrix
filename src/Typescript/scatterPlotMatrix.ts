@@ -968,7 +968,7 @@ namespace spm {
                 .text(function (d) { return d; })
                 .attr("value", function (d) { return d; });
     
-            const corrCsIndex = SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+            const corrCsIndex = SpConst.CONTINUOUS_CS_IDS.indexOf(this.corrPlotCsId);
             d3.select<HTMLSelectElement, string>(this.bindto + " .corrCsSelect > select")
                 .property("selectedIndex", corrCsIndex);
         }
