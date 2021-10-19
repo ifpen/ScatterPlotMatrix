@@ -159,23 +159,29 @@ function args_id_wrongBindTo() {
 // ***************
 
 function args_data_validData() {
-    it("should accept a D3 friendly (row-oriented) data", async function () {
-        const jsdom = await initMtcarsJsdom();
-        const window = jsdom.window;
-        window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-        `);
-        const config = {
-            data: window.mtcars
-        }
-        generate(window.scatterPlotMatrix, config, []);
-
-        assert.equal(
-            window.scatterPlotMatrix.spData.sampleData.length, 
-            window.mtcars.length,
-            "'scatterPlotMatrix.spData.sampleData' length should be equal to 'mtcars' row count"
-        );
+    it("should accept a D3 friendly (row-oriented) data - mtcars", async function () {
+        args_data_validData_with(await initMtcarsJsdom());
     });
+    it("should accept a D3 friendly (row-oriented) data - iris", async function () {
+        args_data_validData_with(await initIrisJsdom());
+    });
+}
+
+function args_data_validData_with(jsdom) {
+    const window = jsdom.window;
+    window.eval(`
+        scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+    `);
+    const config = {
+        data: window.data
+    }
+    generate(window.scatterPlotMatrix, config, []);
+
+    assert.equal(
+        window.scatterPlotMatrix.spData.sampleData.length, 
+        window.data.length,
+        "'scatterPlotMatrix.spData.sampleData' length should be equal to 'data' row count"
+    );
 }
 
 function args_data_notRowOriented() {
@@ -227,15 +233,15 @@ function args_categorical_validArray() {
         `);
         const categorical = [null, null, [4, 6, 8], null, null, null, null, null, [0, 1], [0, 1], [3, 4, 5], [1, 2, 3, 4, 5, 6, 7, 8]];
         const config = {
-            data: window.mtcars,
+            data: window.data,
             categorical: categorical
         }
         generate(window.scatterPlotMatrix, config, []);
 
         assert.equal(
             window.scatterPlotMatrix.spData.dimensions.length, 
-            window.mtcars.columns.length - 1, // 'model' column is removed
-            "'scatterPlotMatrix.spData.dimensions' length should be equal to 'mtcars' column count minus one"
+            window.data.columns.length - 1, // 'model' column is removed
+            "'scatterPlotMatrix.spData.dimensions' length should be equal to 'data' column count minus one"
         );
         for (let i = 0; i < window.scatterPlotMatrix.spData.dimensions.length; i++) {
             assert.equal(
@@ -257,15 +263,15 @@ function args_categorical_notAnArray() {
 
         const categorical = "invalid";
         const config = {
-            data: window.mtcars,
+            data: window.data,
             categorical: categorical
         }
         generate(window.scatterPlotMatrix, config, [ "'categorical' must be an array\n" ]);
 
         assert.equal(
             window.scatterPlotMatrix.spData.dimensions.length, 
-            window.mtcars.columns.length - 1, // 'model' column is removed
-            "'scatterPlotMatrix.spData.dimensions' length should be equal to 'mtcars' column count minus one"
+            window.data.columns.length - 1, // 'model' column is removed
+            "'scatterPlotMatrix.spData.dimensions' length should be equal to 'data' column count minus one"
         );
 
         for (let i = 0; i < window.scatterPlotMatrix.spData.dimensions.length; i++) {
@@ -288,15 +294,15 @@ function args_categorical_wrongArrayLength() {
 
         const categorical = [null, [4, 6, 8], null, null, null, null, null, [0, 1], [0, 1], [3, 4, 5], [1, 2, 3, 4, 5, 6, 7, 8]];
         const config = {
-            data: window.mtcars,
+            data: window.data,
             categorical: categorical
         }
         generate(window.scatterPlotMatrix, config, [ "Length of 'categorical' must be equal to the number of columns of 'data'\n" ]);
 
         assert.equal(
             window.scatterPlotMatrix.spData.dimensions.length, 
-            window.mtcars.columns.length - 1, // 'model' column is removed
-            "'scatterPlotMatrix.spData.dimensions' length should be equal to 'mtcars' column count minus one"
+            window.data.columns.length - 1, // 'model' column is removed
+            "'scatterPlotMatrix.spData.dimensions' length should be equal to 'data' column count minus one"
         );
 
         for (let i = 0; i < window.scatterPlotMatrix.spData.dimensions.length; i++) {
@@ -323,7 +329,7 @@ function args_inputColumns_validArray() {
 
         const inputColumns = [true, false, true, true, false, false, true, false, true, true, true, true];
         const config = {
-            data: window.mtcars,
+            data: window.data,
             inputColumns: inputColumns
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -374,12 +380,12 @@ function args_keptColumns_validArray() {
 
         const keptColumns = [true, false, true, true, false];
         const config = {
-            data: window.iris,
+            data: window.data,
             keptColumns: keptColumns
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const keptDimensions = window.iris.columns.filter((_dim, i) => keptColumns[i]);
+        const keptDimensions = window.data.columns.filter((_dim, i) => keptColumns[i]);
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
@@ -414,7 +420,7 @@ function args_corrPlotType_validValue() {
         `);
 
         const config = {
-            data: window.iris,
+            data: window.data,
             corrPlotType: "Text"
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -436,7 +442,7 @@ function args_corrPlotType_fixInvalidValue() {
         const defaultCorrPlotType = "Circles";
 
         const config = {
-            data: window.iris,
+            data: window.data,
             corrPlotType: corrPlotType
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
@@ -476,7 +482,7 @@ function args_corrPlotCS_validValue() {
         `);
 
         const config = {
-            data: window.iris,
+            data: window.data,
             corrPlotType: "Text",
             corrPlotCS: window.corrPlotCsId
         }
@@ -500,7 +506,7 @@ function args_corrPlotCS_fixInvalidValue() {
         const corrPlotCsId = "invalid";
 
         const config = {
-            data: window.iris,
+            data: window.data,
             corrPlotType: "Text",
             corrPlotCS: corrPlotCsId
         }
@@ -556,7 +562,7 @@ function args_rotateTitle_validTrue() {
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             rotateTitle: true
         }
@@ -589,7 +595,7 @@ function args_rotateTitle_validFalse() {
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             rotateTitle: false
         }
@@ -622,13 +628,13 @@ function args_columnLabels_validArray() {
     it("should accept a valid list for columnLabels", async function () {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
-        const columnLabels = window.iris.columns.map((_dim, i) => "Col" + i);
+        const columnLabels = window.data.columns.map((_dim, i) => "Col" + i);
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             columnLabels: columnLabels
         }
@@ -663,7 +669,7 @@ function args_columnLabels_invalidArrayType() {
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             columnLabels: columnLabels
         }
@@ -682,7 +688,7 @@ function args_columnLabels_invalidArrayType() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            window.iris.columns.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            window.data.columns.slice(0, window.scatterPlotMatrix.visibleDimsCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -701,10 +707,10 @@ function args_continuousCS_validValue() {
             continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
-        const zAxisDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.data.columns[0]; // "sepal.length"
 
         const config = {
-            data: window.iris,
+            data: window.data,
             zAxisDim: zAxisDim,
             continuousCS: window.continuousCsId
         }
@@ -727,11 +733,11 @@ function args_continuousCS_fixInvalidValue() {
             defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
-        const zAxisDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.data.columns[0]; // "sepal.length"
         const continuousCsId = "invalid";
 
         const config = {
-            data: window.iris,
+            data: window.data,
             zAxisDim: zAxisDim,
             continuousCS: continuousCsId
         }
@@ -759,11 +765,11 @@ function args_categoricalCS_validValue() {
             categoricalCs = spm.SpConst.CATEGORIAL_CS[categoricalCsId];
         `);
 
-        const zAxisDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.data.columns[4]; // "variety"
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             zAxisDim: zAxisDim,
             categoricalCS: window.categoricalCsId
@@ -791,12 +797,12 @@ function args_categoricalCS_fixInvalidValue() {
             categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
-        const zAxisDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.data.columns[4]; // "variety"
         const categoricalCsId = "invalid";
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             zAxisDim: zAxisDim,
             categoricalCS: categoricalCsId
@@ -864,12 +870,12 @@ function api_keptColumns_validArray() {
         `);
 
         const config = {
-            data: window.iris
+            data: window.data
         }
         generate(window.scatterPlotMatrix, config, []);
 
         const keptColumns = [true, false, true, true, false];
-        const keptDimensions = window.iris.columns.filter((_dim, i) => keptColumns[i]);
+        const keptDimensions = window.data.columns.filter((_dim, i) => keptColumns[i]);
 
         const inspect = stdout.inspect();
         window.scatterPlotMatrix.setKeptColumns(keptColumns);
@@ -909,7 +915,7 @@ function api_corrPlotType_validValue() {
         `);
 
         const config = {
-            data: window.iris
+            data: window.data
         }
         generate(window.scatterPlotMatrix, config, []);
 
@@ -935,7 +941,7 @@ function api_corrPlotType_fixInvalidValue() {
         const defaultCorrPlotType = "Circles";
 
         const config = {
-            data: window.iris
+            data: window.data
         }
         generate(window.scatterPlotMatrix, config, []);
 
@@ -969,7 +975,7 @@ function api_corrPlotCS_validValue() {
         `);
 
         const config = {
-            data: window.iris,
+            data: window.data,
             corrPlotType: "Text"
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -997,7 +1003,7 @@ function api_corrPlotCS_fixInvalidValue() {
         const corrPlotCsId = "invalid";
 
         const config = {
-            data: window.iris,
+            data: window.data,
             corrPlotType: "Text"
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -1031,10 +1037,10 @@ function api_continuousCS_validValue() {
             continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
-        const zAxisDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.data.columns[0]; // "sepal.length"
 
         const config = {
-            data: window.iris,
+            data: window.data,
             zAxisDim: zAxisDim
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -1055,11 +1061,11 @@ function api_continuousCS_fixInvalidValue() {
             defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
-        const zAxisDim = window.iris.columns[0]; // "sepal.length"
+        const zAxisDim = window.data.columns[0]; // "sepal.length"
         const continuousCsId = "invalid";
 
         const config = {
-            data: window.iris,
+            data: window.data,
             zAxisDim: zAxisDim
         }
         generate(window.scatterPlotMatrix, config, []);
@@ -1091,11 +1097,11 @@ function api_categoricalCS_validValue() {
             categoricalCs = spm.SpConst.CATEGORIAL_CS[categoricalCsId];
         `);
 
-        const zAxisDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.data.columns[4]; // "variety"
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             zAxisDim: zAxisDim
         }
@@ -1127,12 +1133,12 @@ function api_categoricalCS_fixInvalidValue() {
             categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
-        const zAxisDim = window.iris.columns[4]; // "variety"
+        const zAxisDim = window.data.columns[4]; // "variety"
         const categoricalCsId = "invalid";
 
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
-            data: window.iris,
+            data: window.data,
             categorical: categorical,
             zAxisDim: zAxisDim
         }
