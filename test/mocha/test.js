@@ -107,6 +107,7 @@ describe("API", function () {
     
     describe("setKeptColumns", function () {
         describe("#acceptValidArray", api_keptColumns_validArray);
+        describe("#acceptValidArray2", api_keptColumns_with_inputColumns);
         // describe("#invalidArrayType", args_keptColumns_invalidArrayType);
         // describe("#wrongArrayLength", args_keptColumns_wrongArrayLength);
     });
@@ -895,7 +896,7 @@ function checkCorrelationCircleFill(window) {
 // **************
 
 function api_keptColumns_validArray() {
-    it("should accept a valid string for 'keptColumns'", async function () {
+    it("should accept a valid array for 'keptColumns'", async function () {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
@@ -929,6 +930,63 @@ function api_keptColumns_validArray() {
             }),
             keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
             "Some 'dimension' groups are not labeled as expected"
+        );
+    });
+}
+
+function api_keptColumns_with_inputColumns() {
+    it("should accept a valid array for 'keptColumns' and keep 'inputColumns' right", async function () {
+        const jsdom = await initIrisJsdom();
+        const window = jsdom.window;
+        window.eval(`
+            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+        `);
+
+        const inputColumns = [true, false, true, true, false];
+        const config = {
+            data: window.data,
+            inputColumns: inputColumns
+        }
+        generate(window.scatterPlotMatrix, config, []);
+
+        const keptColumns = inputColumns;
+        const keptDimensions = window.data.columns.filter((_dim, i) => keptColumns[i]);
+
+        const inspect = stdout.inspect();
+        window.scatterPlotMatrix.setKeptColumns(keptColumns);
+        inspect.restore();
+        assert.deepEqual(inspect.output, []);
+
+        const topHeader = window.d3.select(".mspDiv")
+            .selectAll(".topHeader");
+        assert.equal(
+            topHeader.size(),
+            window.scatterPlotMatrix.visibleDimsCount,
+            "The number of 'topHeader' is not as expected"
+        );
+
+        assert.deepEqual(
+            topHeader.nodes().map(function (element) {
+                return window.d3.select(element).text();
+            }),
+            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            "Some 'dimension' groups are not labeled as expected"
+        );
+
+        assert.deepEqual(
+            topHeader.nodes().map(function (element) {
+                return window.d3.select(element).classed("input");
+            }),
+            inputColumns.filter(isInput => isInput),
+            "Some 'dimension' groups doesn't have an 'input' class as expected"
+        );
+
+        assert.deepEqual(
+            topHeader.nodes().map(function (element) {
+                return !window.d3.select(element).classed("output");
+            }),
+            inputColumns.filter(isInput => isInput),
+            "Some 'dimension' groups doesn't have an 'output' class as expected"
         );
     });
 }

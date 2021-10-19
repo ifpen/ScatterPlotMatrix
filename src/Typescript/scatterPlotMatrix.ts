@@ -109,6 +109,7 @@ namespace spm {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
             this.visibleDimsCount = 8;
+            this.brushSlidersLinked = true;
             this.initData(config);
             this.initTilePlots();
             this.setZAxis(config.zAxisDim, true);
@@ -607,12 +608,12 @@ namespace spm {
                 .join(
                     enter => enter.append("text")
                         .attr("class", "topHeader Header")
-                        .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
-                        .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
                         .on("click", ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)),
                     update => update,
                     exit => exit.remove()
                 )
+                .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
+                .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${tileWidth * (colIndex + 0.3)}, -10)rotate(-10)`;
@@ -638,12 +639,12 @@ namespace spm {
                 .join(
                     enter => enter.append("text")
                         .attr("class", "rightHeader Header")
-                        .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
-                        .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
                         .on("click", ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)),
                     update => update,
                     exit => exit.remove()
                 )
+                .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
+                .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
@@ -669,12 +670,12 @@ namespace spm {
                 .join(
                     enter => enter.append("text")
                         .attr("class", "bottomHeader Header")
-                        .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
-                        .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
                         .on("click", ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)),
                     update => update,
                     exit => exit.remove()
                 )
+                .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
+                .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.height + 55})rotate(-10)`;
@@ -700,12 +701,12 @@ namespace spm {
                 .join(
                     enter => enter.append("text")
                         .attr("class", "leftHeader Header")
-                        .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
-                        .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
                         .on("click", ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)),
                     update => update,
                     exit => exit.remove()
                 )
+                .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
+                .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(-55, ${tileHeight * (rowIndex + 0.8)})rotate(260)`;

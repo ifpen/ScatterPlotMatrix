@@ -4062,6 +4062,7 @@ var spm;
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
             this.visibleDimsCount = 8;
+            this.brushSlidersLinked = true;
             this.initData(config);
             this.initTilePlots();
             this.setZAxis(config.zAxisDim, true);
@@ -4495,9 +4496,9 @@ var spm;
                 .data(d3.range(this.visibleDimsCount))
                 .join(enter => enter.append("text")
                 .attr("class", "topHeader Header")
+                .on("click", ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .classed("input", function (colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
                 .classed("output", function (colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
-                .on("click", ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .attr("transform", function (colIndex) {
                 if (thisMPlot.rotateTitle) {
                     return `translate(${tileWidth * (colIndex + 0.3)}, -10)rotate(-10)`;
@@ -4520,9 +4521,9 @@ var spm;
                 .data(d3.range(this.visibleDimsCount))
                 .join(enter => enter.append("text")
                 .attr("class", "rightHeader Header")
+                .on("click", ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .classed("input", function (rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
                 .classed("output", function (rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
-                .on("click", ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .attr("transform", function (rowIndex) {
                 if (thisMPlot.rotateTitle) {
                     return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
@@ -4545,9 +4546,9 @@ var spm;
                 .data(d3.range(this.visibleDimsCount))
                 .join(enter => enter.append("text")
                 .attr("class", "bottomHeader Header")
+                .on("click", ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .classed("input", function (colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
                 .classed("output", function (colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
-                .on("click", ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .attr("transform", function (colIndex) {
                 if (thisMPlot.rotateTitle) {
                     return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.height + 55})rotate(-10)`;
@@ -4570,9 +4571,9 @@ var spm;
                 .data(d3.range(this.visibleDimsCount))
                 .join(enter => enter.append("text")
                 .attr("class", "leftHeader Header")
+                .on("click", ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .classed("input", function (rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
                 .classed("output", function (rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
-                .on("click", ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)), update => update, exit => exit.remove())
                 .attr("transform", function (rowIndex) {
                 if (thisMPlot.rotateTitle) {
                     return `translate(-55, ${tileHeight * (rowIndex + 0.8)})rotate(260)`;
