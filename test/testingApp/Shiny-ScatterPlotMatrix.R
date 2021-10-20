@@ -13,6 +13,12 @@ library(htmlwidgets)
 
 ui <- fluidPage(
   useShinyjs(),  # Set up shinyjs
+  tags$head(
+    tags$style(HTML("
+      em {
+        color: #3399ff;
+      }"))
+  ),
   # Populate with some widgets
   titlePanel("ScatterPlotMatrix"),
   wellPanel(
