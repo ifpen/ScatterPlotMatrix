@@ -9,7 +9,7 @@ library(multipleScatterPlot)
 
 ui <- fluidPage(
   # Populate with some widgets
-  titlePanel("Fake NextStep"),
+  titlePanel("MultiScatterPlot"),
   wellPanel(
     fluidRow(
       column(

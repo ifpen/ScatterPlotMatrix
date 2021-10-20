@@ -14,7 +14,7 @@ library(htmlwidgets)
 ui <- fluidPage(
   useShinyjs(),  # Set up shinyjs
   # Populate with some widgets
-  titlePanel("Fake NextStep"),
+  titlePanel("MultiScatterPlot"),
   wellPanel(
     fluidRow(
       column(
