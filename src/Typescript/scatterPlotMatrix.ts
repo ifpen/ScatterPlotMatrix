@@ -614,6 +614,7 @@ namespace spm {
                 )
                 .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
                 .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${tileWidth * (colIndex + 0.3)}, -10)rotate(-10)`;
@@ -645,6 +646,7 @@ namespace spm {
                 )
                 .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
                 .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
@@ -676,6 +678,7 @@ namespace spm {
                 )
                 .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
                 .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.height + 55})rotate(-10)`;
@@ -707,6 +710,7 @@ namespace spm {
                 )
                 .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
                 .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(-55, ${tileHeight * (rowIndex + 0.8)})rotate(260)`;
@@ -730,6 +734,7 @@ namespace spm {
             else {
                 this.setZAxis(dim);
             }
+            this.updateZAxisHeaders();
         }
     
         private clickRowTitle(rowIndex: number) {
@@ -740,6 +745,14 @@ namespace spm {
             else {
                 this.setZAxis(dim);
             }
+            this.updateZAxisHeaders();
+        }
+    
+        private updateZAxisHeaders() {
+            const thisMPlot = this;
+            const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
+            mspGroup.selectAll<SVGTextElement, number>(".Header")
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
         }
     
         private xSubPlot(plot: ScatterPlot | DiagPlot | CorrPlot) {

@@ -440,6 +440,16 @@ function args_zAxisDim_validValue() {
             `The 'zAxisDim' (${window.scatterPlotMatrix.zColumn.dim}) is not the provided one`
         );
 
+        const zAxisHeader = window.d3.select(".mspDiv")
+            .selectAll(".Header.zAxis").data().map(function (colIndex) {
+                return window.data.columns[colIndex];
+            });
+        assert.deepEqual(
+            zAxisHeader,
+            [zAxisDim, zAxisDim, zAxisDim, zAxisDim],
+            `The 'zAxisHeader' (${zAxisHeader}) is not the expected one`
+        );
+
         checkCorrelationCircleCount(window);
     });
 }

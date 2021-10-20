@@ -5,7 +5,7 @@ namespace spm {
 
         static readonly OUTPUT: string = "Output";
 
-        colIndex: number;
+        dimIndex: number;
 
         dim: string;
 
@@ -25,13 +25,13 @@ namespace spm {
 
         constructor(
             dim: string,
-            colIndex: number,
+            dimIndex: number,
             spData: SpData,
             label: string,
             categories: (number | string)[] | null | undefined,
             ioType: string
         ) {
-            this.colIndex = colIndex;
+            this.dimIndex = dimIndex;
             this.dim = dim;
             this.label = label;
             this.categories = categories;

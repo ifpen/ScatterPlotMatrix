@@ -31,6 +31,10 @@
 .mspDiv .Header.output {
   fill: rgb(6, 89, 167);
 }
+  
+.mspDiv .Header.zAxis {
+  font-weight: bold;
+}
 
 .mspDiv .scatterlabel,
 .mspDiv .cslTitle {
