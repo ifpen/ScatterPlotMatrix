@@ -17,7 +17,7 @@ scatterPlotMatrix(
   corrPlotCS = "Plasma",
   rotateTitle = FALSE,
   columnLabels = NULL,
-  continuousCS = "Blues",
+  continuousCS = "Viridis",
   categoricalCS = "Category10",
   eventInputId = NULL,
   width = NULL,

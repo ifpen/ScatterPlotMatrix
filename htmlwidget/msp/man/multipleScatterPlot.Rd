@@ -16,7 +16,7 @@ multipleScatterPlot(
   distribType = 2,
   regressionType = 0,
   columnLabels = NULL,
-  continuousCS = "Blues",
+  continuousCS = "Viridis",
   categoricalCS = "Category10",
   eventInputId = NULL,
   visibilityPadId = NULL,
