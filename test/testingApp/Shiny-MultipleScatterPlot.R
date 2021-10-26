@@ -13,45 +13,94 @@ library(htmlwidgets)
 
 ui <- fluidPage(
   useShinyjs(),  # Set up shinyjs
+  tags$head(
+    tags$style(HTML("
+      em {
+        color: #3399ff;
+      }"))
+  ),
   # Populate with some widgets
   titlePanel("MultiScatterPlot"),
   wellPanel(
     fluidRow(
       column(
         2,
-        numericInput("sampleSize", "Sample Size:", "1000")
+        tags$div(
+          em("'data' argument"),
+          numericInput("sampleSize", "Sample Size:", "1000")
+        )
       ),
       column(
         2,
-        numericInput("columnCount", "Column Count:", "12")
+        tags$div(
+          em("'data' argument"),
+          numericInput("columnCount", "Column Count:", "12")
+        )
       ),
       column(
         2,
-        checkboxInput("columnLabelsCB", "Give labels to use in place of column names", FALSE)
+        tags$div(
+          em("'columnLabels' argument"),
+          checkboxInput("columnLabelsCB", "Provide labels to use in place of column names", FALSE)
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'inputColumns' argument"),
+          selectInput("inputColumnsSelect", "Input Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'categorical' argument"),
+          selectInput("categoricalColumnsSelect", "Categorical Columns:", choices = list("1/3" = 3, "1/4" = 4), selected = "1/3")
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'keptColumns' argument"),
+          selectInput("colSelect", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+        )
       )
     ),
     fluidRow(
       column(
         2,
-        selectInput("colSelect", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+        tags$div(
+          em("'distribType' argument"),
+          selectInput("distribType", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+        )
       ),
       column(
         2,
-        selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis")
+        tags$div(
+          em("'regressionType' argument"),
+          checkboxInput("linearRegressionCB", "Linear Regression", FALSE)
+        )
       ),
       column(
         2,
-        selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
-      )
-    ),
-    fluidRow(
-      column(
-        2,
-        selectInput("inputColumnsSelect", "Input Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+        tags$div(
+          em("'regressionType' argument"),
+          checkboxInput("loessCB", "Local Polynomial Regression", FALSE)
+        )
       ),
       column(
         2,
-        selectInput("categoricalColumnsSelect", "Categorical Columns:", choices = list("1/3" = 3, "1/4" = 4), selected = "1/3")
+        tags$div(
+          em("'continuousCS' argument"),
+          selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis")
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'categoricalCS' argument"),
+          selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+        )
       )
     )
   ),
@@ -62,41 +111,45 @@ ui <- fluidPage(
     fluidRow(
       column(
         2,
-        selectInput("distribType2", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+        tags$div(
+          em("'setDistribType'"),
+          selectInput("distribType2", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+        )
       ),
       column(
         2,
-        checkboxInput("linearRegressionCB", "Linear Regression", FALSE)
+        tags$div(
+          em("'setRegressionType'"),
+          checkboxInput("linearRegressionCB2", "Linear Regression", FALSE)
+        )
       ),
       column(
         2,
-        checkboxInput("loessCB", "Local Polynomial Regression", FALSE)
+        tags$div(
+          em("'setRegressionType'"),
+          checkboxInput("loessCB2", "Local Polynomial Regression", FALSE)
+        )
       ),
       column(
         2,
-        selectInput("continuousCsSelect2", "Continuous Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis")
+        tags$div(
+          em("'setContinuousColorScale'"),
+          selectInput("continuousCsSelect2", "Continuous Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis")
+        )
       ),
       column(
         2,
-        selectInput("categoricalCsSelect2", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
-      )
-    ),
-    fluidRow(
-      column(
-        2,
-        checkboxInput("legendVisibilityCB", "Display Legend", TRUE)
+        tags$div(
+          em("'setCategoricalColorScale'"),
+          selectInput("categoricalCsSelect2", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+        )
       ),
       column(
         2,
-        selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
-      ),
-      column(
-        2,
-        actionButton("downloadButton", "Download Widget")
-      ),
-      column(
-        2,
-        downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
+        tags$div(
+          em("'changeLegendVisibility'"),
+          checkboxInput("legendVisibilityCB2", "Display Legend", TRUE)
+        )
       )
     ),
     fluidRow(
@@ -116,19 +169,51 @@ ui <- fluidPage(
       ),
       column(
         2,
-        selectInput("xAxisSelect", "X Axis:", character(0))
+        tags$div(
+          em("'setXAxis'"),
+          selectInput("xAxisSelect2", "X Axis:", character(0))
+        )
       ),
       column(
         2,
-        selectInput("yAxisSelect", "Y Axis:", character(0))
+        tags$div(
+          em("'setYAxis'"),
+          selectInput("yAxisSelect2", "Y Axis:", character(0))
+        )
       ),
       column(
         2,
-        selectInput("zAxisSelect", "Z Axis:", character(0))
+        tags$div(
+          em("'setZAxis'"),
+          selectInput("zAxisSelect2", "Z Axis:", character(0))
+        )
       ),
       column(
         2,
-        checkboxInput("zAxisUsedCB", "Use Z Axis", FALSE)
+        tags$div(
+          em("'setZAxis'"),
+          checkboxInput("zAxisUsedCB2", "Use Z Axis", FALSE)
+        )
+      )
+    ),
+    fluidRow(
+      column(
+        2,
+        tags$div(
+          em("'changeMouseMode'"),
+          selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'getPlotConfig/saveWidget'"),
+          actionButton("downloadButton", "Download Widget")
+        )
+      ),
+      column(
+        2,
+        downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
       )
     )
   ),
@@ -200,12 +285,18 @@ server <- function(input, output, session) {
     colFnIndex <- as.numeric(isolate(input$colSelect))
     keptColumns <- as.logical(colSelectFnList[[colFnIndex]](dimNames))
 
+    linearFlag <- ifelse(isolate(input$linearRegressionCB), 1, 0)
+    loessFlag <- ifelse(isolate(input$loessCB), 2, 0)
+
     multipleScatterPlot(
       data = args$data,
       controlWidgets = NULL,
       categorical = args$categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
+#      zAxisDim = if (input$zAxisUsedCB) input$zAxisSelect else NULL,
+      distribType = as.numeric(isolate(input$distribType)),
+      regressionType = linearFlag + loessFlag,
       columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(isolate(input$continuousCsSelect)),
       categoricalCS = as.character(isolate(input$categoricalCsSelect)),
@@ -218,9 +309,9 @@ server <- function(input, output, session) {
   observe({
     axisInit <<- TRUE
     choices = colnames(fakeData()$data)
-    updateSelectInput(session, inputId = "xAxisSelect", choices = choices, selected = character(0))
-    updateSelectInput(session, inputId = "yAxisSelect", choices = choices, selected = character(0))
-    updateSelectInput(session, inputId = "zAxisSelect", choices = choices, selected = character(0))
+    updateSelectInput(session, inputId = "xAxisSelect2", choices = choices, selected = character(0))
+    updateSelectInput(session, inputId = "yAxisSelect2", choices = choices, selected = character(0))
+    updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = character(0))
     axisInit <<- FALSE
   })
 
@@ -231,11 +322,11 @@ server <- function(input, output, session) {
       if (length(eventValue) != 0) {
         selection = eventValue[[1]]
         choices = isolate(colnames(fakeData()$data))
-        updateSelectInput(session, inputId = "xAxisSelect", choices = choices, selected = selection$xDim)
-        updateSelectInput(session, inputId = "yAxisSelect", choices = choices, selected = selection$yDim) 
-        updateCheckboxInput(session, "zAxisUsedCB", value = !is.null(selection$zDim))
+        updateSelectInput(session, inputId = "xAxisSelect2", choices = choices, selected = selection$xDim)
+        updateSelectInput(session, inputId = "yAxisSelect2", choices = choices, selected = selection$yDim) 
+        updateCheckboxInput(session, "zAxisUsedCB2", value = !is.null(selection$zDim))
         if (!is.null(selection$zDim)) {
-          updateSelectInput(session, inputId = "zAxisSelect", choices = choices, selected = selection$zDim)
+          updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = selection$zDim)
         }
       }
     }
@@ -246,10 +337,10 @@ server <- function(input, output, session) {
     multipleScatterPlot::setDistribType("multipleScatterPlot", input$distribType2)
   })
 
-  # If 'linearRegressionCB' or 'loessCB' have been changed ...
+  # If 'linearRegressionCB2' or 'loessCB2' have been changed ...
   observe({
-    linearFlag <- ifelse(input$linearRegressionCB, 1, 0)    
-    loessFlag <- ifelse(input$loessCB, 2, 0)    
+    linearFlag <- ifelse(input$linearRegressionCB2, 1, 0)    
+    loessFlag <- ifelse(input$loessCB2, 2, 0)    
     multipleScatterPlot::setRegressionType("multipleScatterPlot", linearFlag + loessFlag)
   })
 
@@ -268,7 +359,7 @@ server <- function(input, output, session) {
   })
   
   observe({
-    multipleScatterPlot::changeLegendVisibility("multipleScatterPlot", input$legendVisibilityCB)
+    multipleScatterPlot::changeLegendVisibility("multipleScatterPlot", input$legendVisibilityCB2)
   })
   
   # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
@@ -281,9 +372,12 @@ server <- function(input, output, session) {
     mspForDownload <<- multipleScatterPlot(
       data = dataForDownload,
       controlWidgets = NULL,
-      categorical= input$ConfigForDownload$categorical,
+      categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
       keptColumns = input$ConfigForDownload$keptColumns,
+      zAxisDim = input$ConfigForDownload$zAxisDim,
+      distribType = as.numeric(input$ConfigForDownload$distribType),
+      regressionType = as.numeric(input$ConfigForDownload$regressionType),
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
       categoricalCS = input$ConfigForDownload$categoricalCS
@@ -301,26 +395,26 @@ server <- function(input, output, session) {
     }
   )
 
-  observeEvent(input$xAxisSelect, {
+  observeEvent(input$xAxisSelect2, {
     if (axisInit == FALSE) {
-      multipleScatterPlot::setXAxis("multipleScatterPlot", input$xAxisSelect)
+      multipleScatterPlot::setXAxis("multipleScatterPlot", input$xAxisSelect2)
     }
   })
 
-  observeEvent(input$yAxisSelect, {
+  observeEvent(input$yAxisSelect2, {
     if (axisInit == FALSE) {
-      multipleScatterPlot::setYAxis("multipleScatterPlot", input$yAxisSelect)
+      multipleScatterPlot::setYAxis("multipleScatterPlot", input$yAxisSelect2)
     }
   })
   
-  observeEvent(input$zAxisSelect, {
+  observeEvent(input$zAxisSelect2, {
     if (axisInit == FALSE) {
-      multipleScatterPlot::setZAxis("multipleScatterPlot", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+      multipleScatterPlot::setZAxis("multipleScatterPlot", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
     }
   })
   
-  observeEvent(input$zAxisUsedCB, {
-    multipleScatterPlot::setZAxis("multipleScatterPlot", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+  observeEvent(input$zAxisUsedCB2, {
+    multipleScatterPlot::setZAxis("multipleScatterPlot", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
   })
   
 }
