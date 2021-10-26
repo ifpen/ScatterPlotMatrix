@@ -14,7 +14,7 @@ This `scatterPlotMatrix` R package was initially developped as part of the [Lagu
 ## Install
 
 - Requirements: R (>= 3.5.1) available from [CRAN](https://cran.r-project.org/), git
-- Clone the current repository: `git clone https://gitlab.ifpen.fr/Optimisation/lagun-addons/scatter-plot-matrix.git`
+- Clone the current repository: `git clone https://ifpen.gitlabfr.com/detocs/scatterplotmatrix.git`
 - Install scatterPlotMatrix: `R -e "install.packages('scatterplotmatrix/htmlwidget/spm/', repos = NULL, type = 'source')"`
 
 To generate `htmlwidget` files from source files, use gulp as follows:
