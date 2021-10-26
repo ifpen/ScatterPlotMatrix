@@ -1,5 +1,5 @@
 Package: scatterPlotMatrix
-Title: 'Htmlwidget' for a Scatter Plot Matrix & Multiple Scatter Plot
+Title: 'Htmlwidget' for a Scatter Plot Matrix
 Version: 0.1.0
 Authors@R: c(
     person("Mike", "Bostock", role = c("aut", "cph"), comment = "d3.js library in htmlwidgets/lib, http://d3js.org"),
