@@ -48,6 +48,8 @@
 #'   Name of the color Scale to use for categorical data; 
 #'   supported names: Category10, Accent, Dark2, Paired, Set1; 
 #'   default value is \code{Category10}.
+#' @param legendVisibility
+#'   Tells to show or hide legend of the scatter plots.
 #' @param eventInputId 
 #'   When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
 #' @param visibilityPadId 
@@ -82,6 +84,7 @@ multipleScatterPlot <- function(
   columnLabels = NULL, 
   continuousCS = 'Viridis', 
   categoricalCS = 'Category10', 
+  legendVisibility = TRUE, 
   eventInputId = NULL, 
   visibilityPadId = NULL,
   selectionPadId = NULL,
@@ -106,6 +109,7 @@ multipleScatterPlot <- function(
       columnLabels = columnLabels,
       continuousCS = continuousCS,
       categoricalCS = categoricalCS,
+      legendVisibility = legendVisibility,
       eventInputId = eventInputId,
       visibilityPadId = visibilityPadId,
       selectionPadId = selectionPadId
@@ -641,7 +645,7 @@ changeMouseMode <- function(id, interactionType) {
   callJS()
 }
 
-#' This function allows to show or hide legend of the plot.
+#' This function allows to show or hide legend of the scatter plots.
 #' @param id 
 #'   Output variable to read from (id which references the requested plot).
 #' @param visible 

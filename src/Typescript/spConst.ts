@@ -116,6 +116,7 @@ namespace spm {
         columnLabels: string[] | null | undefined;
         continuousCS: string | null | undefined;
         categoricalCS: string | null | undefined;
+        legendVisibility: boolean | null | undefined;
         visibilityPadId: string | null | undefined;
         selectionPadId: string | null | undefined;
     };

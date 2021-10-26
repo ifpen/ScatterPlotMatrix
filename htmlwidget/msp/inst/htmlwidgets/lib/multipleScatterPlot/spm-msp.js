@@ -1910,6 +1910,7 @@ var spm;
             else {
                 console.log("Unknown regressionType: " + config.regressionType);
             }
+            this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
             this.spData = new spm.SpData(config);
             this.spData.initFromRowFilter(this.scatterPlotList);
             this.spData.on(spm.SpData.ROW_FILTER_EVENT, MultipleScatterPlot.prototype.rowFilterChange.bind(this));
@@ -2382,6 +2383,7 @@ var spm;
                     : dim),
                 continuousCS: this.continuousCsId,
                 categoricalCS: this.categoricalCsId,
+                legendVisibility: this.legendVisibility,
                 visibilityPadId: "",
                 selectionPadId: ""
             };

@@ -2,7 +2,7 @@
 % Please edit documentation in R/multipleScatterPlot.R
 \name{changeLegendVisibility}
 \alias{changeLegendVisibility}
-\title{This function allows to show or hide legend of the plot.}
+\title{This function allows to show or hide legend of the scatter plots.}
 \usage{
 changeLegendVisibility(id, visible)
 }
@@ -15,7 +15,7 @@ changeLegendVisibility(id, visible)
 No return value, called from shiny applications for side effects.
 }
 \description{
-This function allows to show or hide legend of the plot.
+This function allows to show or hide legend of the scatter plots.
 }
 \examples{
  if(interactive()) {

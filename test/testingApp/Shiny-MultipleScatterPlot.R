@@ -101,6 +101,13 @@ ui <- fluidPage(
           em("'categoricalCS' argument"),
           selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
         )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'legendVisibility' argument"),
+          checkboxInput("legendVisibilityCB", "Display Legend", TRUE)
+        )
       )
     )
   ),
@@ -300,6 +307,7 @@ server <- function(input, output, session) {
       columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(isolate(input$continuousCsSelect)),
       categoricalCS = as.character(isolate(input$categoricalCsSelect)),
+      legendVisibility = isolate(input$legendVisibilityCB),
       visibilityPadId = "visibilityPad",
       selectionPadId = "selectionPad",
       eventInputId = "myPlotEvent"
@@ -380,7 +388,8 @@ server <- function(input, output, session) {
       regressionType = as.numeric(input$ConfigForDownload$regressionType),
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
-      categoricalCS = input$ConfigForDownload$categoricalCS
+      categoricalCS = input$ConfigForDownload$categoricalCS,
+      legendVisibility = input$ConfigForDownload$legendVisibility
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })
