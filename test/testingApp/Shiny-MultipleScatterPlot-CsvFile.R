@@ -1,13 +1,18 @@
 library(shiny)
+library(shinyjs)
 # unload 'multipleScatterPlot' (only useful for development)
 # detach("package:multipleScatterPlot", unload=TRUE)
 library(multipleScatterPlot)
+
+# load 'htmlwidgets' (useful for 'Save As Html" action)
+library(htmlwidgets)
 
 ###############################
 #  Define client user interface
 ###############################
 
 ui <- fluidPage(
+  useShinyjs(),  # Set up shinyjs
   # Populate with some widgets
   titlePanel("MultiScatterPlot"),
   wellPanel(
@@ -23,6 +28,14 @@ ui <- fluidPage(
       column(
         3,
         selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
+      ),
+      column(
+        3,
+        actionButton("downloadButton", "Download Widget")
+      ),
+      column(
+        3,
+        downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
       )
     )
   ),
@@ -35,19 +48,58 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
   
-  fakeData <- eventReactive(input$csvFile, {
+  csvData <- eventReactive(input$csvFile, {
       read.csv2(input$csvFile$datapath, header = TRUE, sep=";")
   })
 
   # If 'csvFile' has been chosen ...
   output$multipleScatterPlot <- renderMultipleScatterPlot({
-    multipleScatterPlot(fakeData(), controlWidgets = TRUE)
+    dataForDownload <<- csvData()
+    multipleScatterPlot(dataForDownload, controlWidgets = TRUE)
   })
 
   observe({
     multipleScatterPlot::changeMouseMode("multipleScatterPlot", input$mouseMode)
   })
   
+  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
+  observeEvent(input$downloadButton, {
+    print("observeEvent input$downloadButton")
+      multipleScatterPlot::getPlotConfig("multipleScatterPlot", "ConfigForDownload")
+  })
+
+  # When the 'ConfigForDownload' reactive input is changed, create a multipleScatterPlot and save it by emulating a click on 'associatedDownloadButton'
+  observeEvent(input$ConfigForDownload, {
+    print("observeEvent input$ConfigForDownload")
+    spmForDownload <<- multipleScatterPlot(
+      data = dataForDownload,
+      controlWidgets = NULL,
+      categorical = input$ConfigForDownload$categorical,
+      inputColumns = input$ConfigForDownload$inputColumns,
+      keptColumns = input$ConfigForDownload$keptColumns,
+      xAxisDim = input$ConfigForDownload$xAxisDim,
+      yAxisDim = input$ConfigForDownload$yAxisDim,
+      zAxisDim = input$ConfigForDownload$zAxisDim,
+      distribType = as.numeric(input$ConfigForDownload$distribType),
+      regressionType = as.numeric(input$ConfigForDownload$regressionType),
+      columnLabels = input$ConfigForDownload$columnLabels,
+      continuousCS = input$ConfigForDownload$continuousCS,
+      categoricalCS = input$ConfigForDownload$categoricalCS
+    )
+    shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+  })
+
+  # if a click on 'associatedDownloadButton' occured, save 'spmForDownload' widget (previously created)
+  output$associatedDownloadButton <- downloadHandler(
+    filename = function() {
+      paste("multipleScatterPlot-", Sys.Date(), ".html", sep = "")
+    },
+    content = function(tmpContentFile) {
+      print("downloadHandler-saveWidget")
+      saveWidget(spmForDownload, tmpContentFile)
+    }
+  )
+
 }
 
 ##########################
