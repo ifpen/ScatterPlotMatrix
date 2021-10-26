@@ -676,8 +676,11 @@ namespace spm {
                     .style("text-anchor", "start")
                     .attr("display", this.axisVisibility.xValues ? "block" : "none");
                 if (this.axisVisibility.xTitle) {
-                    axesGroup.select(".x.scatterlabel").text(this.xColumn.labelText());
-                }
+                    axesGroup.select(".x.scatterlabel")
+                        .text(this.xColumn.labelText())
+                        .classed("input", this.xColumn.isInput())
+                        .classed("output", this.xColumn.isOutput());
+                    }
             }
         }
 
@@ -707,7 +710,10 @@ namespace spm {
                     .selectAll(".tick text")
                     .attr("display", this.axisVisibility.yValues ? "block" : "none");
                 if (this.axisVisibility.yTitle) {
-                    axesGroup.select(".y.scatterlabel").text(this.yColumn.labelText());
+                    axesGroup.select(".y.scatterlabel")
+                        .text(this.yColumn.labelText())
+                        .classed("input", this.yColumn.isInput())
+                        .classed("output", this.yColumn.isOutput());
                 }
             }
         }
