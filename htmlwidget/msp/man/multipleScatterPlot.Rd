@@ -19,6 +19,7 @@ multipleScatterPlot(
   continuousCS = "Viridis",
   categoricalCS = "Category10",
   legendVisibility = TRUE,
+  visiblePlots = NULL,
   eventInputId = NULL,
   visibilityPadId = NULL,
   selectionPadId = NULL,
@@ -77,6 +78,9 @@ supported names: Category10, Accent, Dark2, Paired, Set1;
 default value is \code{Category10}.}
 
 \item{legendVisibility}{Tells to show or hide legend of the scatter plots.}
+
+\item{visiblePlots}{List of nine boolean values, telling which plots are visible or not
+\code{NULL} is allowed (meaning all plots are visible).}
 
 \item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
 

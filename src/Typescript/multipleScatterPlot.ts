@@ -92,7 +92,7 @@ namespace spm {
             
             this.buildMainDomElements(config);
     
-            this.visibilityPad.generate(config.visibilityPadId);
+            this.visibilityPad.generate(config.visibilityPadId, config.visiblePlots);
             this.selectionPad.generate(config.selectionPadId).update();
     
             this.appendPlotSvg();
@@ -696,6 +696,7 @@ namespace spm {
                 xAxisDim: null,
                 yAxisDim: null,
                 zAxisDim: null,
+                visiblePlots: this.scatterPlotList.map(sp => this.visibilityPad.visible(sp)),
                 distribType: this.distribType,
                 regressionType: this.regressionType,
                 columnLabels: allDimensions.map(dim => this.spData.columns[dim]

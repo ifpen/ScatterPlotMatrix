@@ -1855,7 +1855,7 @@ var spm;
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             this.buildMainDomElements(config);
-            this.visibilityPad.generate(config.visibilityPadId);
+            this.visibilityPad.generate(config.visibilityPadId, config.visiblePlots);
             this.selectionPad.generate(config.selectionPadId).update();
             this.appendPlotSvg();
             this.appendDistribRepSelect();
@@ -2376,6 +2376,7 @@ var spm;
                 xAxisDim: null,
                 yAxisDim: null,
                 zAxisDim: null,
+                visiblePlots: this.scatterPlotList.map(sp => this.visibilityPad.visible(sp)),
                 distribType: this.distribType,
                 regressionType: this.regressionType,
                 columnLabels: allDimensions.map(dim => this.spData.columns[dim]
@@ -5497,8 +5498,17 @@ var spm;
         }
         ;
         // eslint-disable-next-line max-lines-per-function
-        generate(visibilityPadId) {
+        generate(visibilityPadId, visiblePlots) {
             const thisPad = this;
+            this.hidePlots.clear();
+            if (Array.isArray(visiblePlots)) {
+                this.msp.scatterPlotList.forEach(function (sp, i) {
+                    const index = i % visiblePlots.length;
+                    if (!visiblePlots[index]) {
+                        thisPad.hidePlots.add(sp);
+                    }
+                });
+            }
             const visibilityPad = (visibilityPadId && !d3.select("#" + visibilityPadId).empty())
                 ? d3.select("#" + visibilityPadId)
                 : d3.select(this.msp.bindto + " .visibilityPad");

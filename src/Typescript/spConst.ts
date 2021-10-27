@@ -111,6 +111,7 @@ namespace spm {
         xAxisDim: string | null | undefined;
         yAxisDim: string | null | undefined;
         zAxisDim: string | null | undefined;
+        visiblePlots: boolean[] | null | undefined;
         distribType: number | null | undefined;
         regressionType: number | null | undefined;
         columnLabels: string[] | null | undefined;

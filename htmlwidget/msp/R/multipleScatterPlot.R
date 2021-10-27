@@ -29,6 +29,9 @@
 #'   (used to determine the color to attribute to a point); 
 #'   \code{NULL} is allowed (meaning there is no coloring to apply); 
 #'   a single name is allowed to attribute the same column to each Z axes.
+#' @param visiblePlots
+#'   List of nine boolean values, telling which plots are visible or not
+#'   \code{NULL} is allowed (meaning all plots are visible).
 #' @param distribType 
 #'   Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType 
@@ -85,6 +88,7 @@ multipleScatterPlot <- function(
   continuousCS = 'Viridis', 
   categoricalCS = 'Category10', 
   legendVisibility = TRUE, 
+  visiblePlots = NULL, 
   eventInputId = NULL, 
   visibilityPadId = NULL,
   selectionPadId = NULL,
@@ -110,6 +114,7 @@ multipleScatterPlot <- function(
       continuousCS = continuousCS,
       categoricalCS = categoricalCS,
       legendVisibility = legendVisibility,
+      visiblePlots = visiblePlots,
       eventInputId = eventInputId,
       visibilityPadId = visibilityPadId,
       selectionPadId = selectionPadId
@@ -163,19 +168,21 @@ renderMultipleScatterPlot <- function(expr, env = parent.frame(), quoted = FALSE
 checkMspArgs <- function(args) {
   return (
     checkEventInputId(
-      checkCategoricalCS(
-        checkContinuousCS(
-          checkColumnLabels(
-            checkRegressionType(
-              checkDistribType(
-                checkXAxisDim(
-                  checkYAxisDim(
-                    checkZAxisDim(
-                      checkColumnLabels(
-                        checkInputColumns(
-                          checkKeptColumns(
-                            checkCategorical(
-                              checkData(args)
+      checkVisiblePlots(
+        checkCategoricalCS(
+          checkContinuousCS(
+            checkColumnLabels(
+              checkRegressionType(
+                checkDistribType(
+                  checkXAxisDim(
+                    checkYAxisDim(
+                      checkZAxisDim(
+                        checkColumnLabels(
+                          checkInputColumns(
+                            checkKeptColumns(
+                              checkCategorical(
+                                checkData(args)
+                              )
                             )
                           )
                         )
@@ -391,6 +398,28 @@ checkCategoricalCS <- function(args) {
   if (is.na(match(args$categoricalCS, categoricalCSList))) {
     message(paste("categoricalCS:", args$categoricalCS, "must be a valid categorical color scale name, it must be one of:", toString(categoricalCSList)))
     args["categoricalCS"] <- categoricalCSList[1]
+  }
+  return(args)
+}
+  
+checkVisiblePlots <- function(args) {
+  if (!is.null(args$visiblePlots) && !is.vector(args$visiblePlots)) {
+    message("'visiblePlots' must be a vector")
+    args["visiblePlots"] <- list(NULL)
+  }
+  if (!is.null(args$visiblePlots)) {
+    if (9 != length(args$visiblePlots)) {
+      message("Length of 'visiblePlots' must be equal to 9")
+      args["visiblePlots"] <- list(NULL)
+    }
+    else {
+      for (i in seq_len(length(args$visiblePlots))) {
+        if (!is.logical(args$visiblePlots[[i]])) {
+          message(paste("visiblePlots", i, "must be of logical type"))
+          args[["visiblePlots"]][i] <- TRUE
+        }
+      }
+    }
   }
   return(args)
 }

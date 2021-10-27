@@ -60,6 +60,7 @@ HTMLWidgets.widget({
                     xAxisDim: config.xAxisDim,
                     yAxisDim: config.yAxisDim,
                     zAxisDim: config.zAxisDim,
+                    visiblePlots: config.visiblePlots,
                     distribType: config.distribType,
                     regressionType: config.regressionType,
                     rotateTitle : config.rotateTitle,

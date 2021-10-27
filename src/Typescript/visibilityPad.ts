@@ -18,8 +18,21 @@ namespace spm {
         }
 
         // eslint-disable-next-line max-lines-per-function
-        generate(visibilityPadId: string | null | undefined) {
+        generate(
+            visibilityPadId: string | null | undefined, 
+            visiblePlots: boolean[] | null | undefined
+        ) {
             const thisPad = this;
+
+            this.hidePlots.clear();
+            if (Array.isArray(visiblePlots)) {
+                this.msp.scatterPlotList.forEach(function(sp, i) {
+                    const index = i % visiblePlots.length;
+                    if (!visiblePlots[index]) {
+                        thisPad.hidePlots.add(sp);
+                    }
+                });
+            }
 
             const visibilityPad = (visibilityPadId && !d3.select("#" + visibilityPadId).empty())
                 ? d3.select("#" + visibilityPadId)

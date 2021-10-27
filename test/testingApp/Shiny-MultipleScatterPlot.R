@@ -109,7 +109,16 @@ ui <- fluidPage(
           checkboxInput("legendVisibilityCB", "Display Legend", TRUE)
         )
       )
-    )
+    ),
+    fluidRow(
+      column(
+        2,
+        tags$div(
+          em("'visiblePlots' argument"),
+          selectInput("visiblePlotsSelect", "Plots to display:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+        )
+      )
+    ),
   ),
   actionButton("buildAction", "Generate Sampling & Build Multiple Scatter Plot"),
   br(),
@@ -248,6 +257,7 @@ server <- function(input, output, session) {
   colSelectFnList <- c(All, Odd, Even)
   histoSelectFnList <- c(All, Odd, Even, None)
   inputColumnsSelectFnList <- c(All, Odd, Even)
+  visiblePlotsSelectFnList <- c(All, Odd, Even)
 
   # Create Reactive expression which generates fake data based on 'input$buildAction' changes
   fakeData <- eventReactive(input$buildAction, {
@@ -292,6 +302,9 @@ server <- function(input, output, session) {
     colFnIndex <- as.numeric(isolate(input$colSelect))
     keptColumns <- as.logical(colSelectFnList[[colFnIndex]](dimNames))
 
+    visiblePlotsIndex <- as.numeric(isolate(input$visiblePlotsSelect))
+    visiblePlots <- as.logical(visiblePlotsSelectFnList[[visiblePlotsIndex]](1:9))
+
     linearFlag <- ifelse(isolate(input$linearRegressionCB), 1, 0)
     loessFlag <- ifelse(isolate(input$loessCB), 2, 0)
 
@@ -304,6 +317,7 @@ server <- function(input, output, session) {
 #      zAxisDim = if (input$zAxisUsedCB) input$zAxisSelect else NULL,
       distribType = as.numeric(isolate(input$distribType)),
       regressionType = linearFlag + loessFlag,
+      visiblePlots = visiblePlots,
       columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(isolate(input$continuousCsSelect)),
       categoricalCS = as.character(isolate(input$categoricalCsSelect)),
@@ -384,6 +398,7 @@ server <- function(input, output, session) {
       inputColumns = input$ConfigForDownload$inputColumns,
       keptColumns = input$ConfigForDownload$keptColumns,
       zAxisDim = input$ConfigForDownload$zAxisDim,
+      visiblePlots = input$ConfigForDownload$visiblePlots,
       distribType = as.numeric(input$ConfigForDownload$distribType),
       regressionType = as.numeric(input$ConfigForDownload$regressionType),
       columnLabels = input$ConfigForDownload$columnLabels,
