@@ -116,4 +116,4 @@ columnLabels <- gsub("\\.", "<br>", colnames(iris))
 scatterPlotMatrix(iris, zAxisDim = "Species", columnLabels = columnLabels)
 ```
 
-Given names are displayed in place of column names found in dataset; <br> is used to insert line breaks.
+Given names are displayed in place of column names found in dataset; `<br>` is used to insert line breaks.
