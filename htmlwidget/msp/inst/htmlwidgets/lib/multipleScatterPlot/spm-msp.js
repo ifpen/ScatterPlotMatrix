@@ -1859,6 +1859,8 @@ var spm;
             this.selectionPad.generate(config.selectionPadId).update();
             this.appendPlotSvg();
             this.appendDistribRepSelect();
+            this.appendContCsSelect();
+            this.appendCatCsSelect();
             this.appendAxesSelectors();
             this.initLegendVisibilityCB();
             this.initZAxisUsedCB();
@@ -2032,6 +2034,11 @@ var spm;
             optionalPlotsDiv.append("div")
                 .attr("class", "loessDiv")
                 .html(`<input type="checkbox" id="${this.id()}_loess" name="loess"> <label for="${this.id()}_loess">Local Polynomial Regression</label>`);
+            optionalPlotsDiv.append("div")
+                .attr("class", "contCsDiv")
+                .html("Continuous Color Scale: <span class=\"contCsSelect\"></span>");
+            optionalPlotsDiv.append("div")
+                .html("Categorical Color Scale: <span class=\"catCsSelect\"></span>");
             const visibilityDiv = controlDiv.append("div")
                 .attr("class", "visibilityDiv");
             visibilityDiv.append("div")
@@ -2058,6 +2065,9 @@ var spm;
                 .attr("class", "yParamDiv")
                 .html("Y Axis: <span class=\"ParamSelect YAxis\"></span>");
             customDiv.append("div")
+                .attr("class", "zAxisUsedDiv")
+                .html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label>`);
+            customDiv.append("div")
                 .attr("class", "zParamDiv")
                 .html("Z Axis: <span class=\"ParamSelect ZAxis\"></span>");
             const csDiv = controlDiv.append("div")
@@ -2065,9 +2075,6 @@ var spm;
             csDiv.append("div")
                 .attr("class", "legendVisibilityDiv")
                 .html(`<input type="checkbox" id="${this.id()}_legendVisibility" name="legendVisibility" checked> <label for="${this.id()}_legendVisibility">Display Legend</label>`);
-            csDiv.append("div")
-                .attr("class", "zAxisUsedDiv")
-                .html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label>`);
             csDiv.append("div")
                 .attr("class", "mouseModeDiv")
                 .html("Mouse mode: <span class=\"mouseModeSelect\"></span>");
@@ -2304,6 +2311,38 @@ var spm;
                     plot.regressionRepChange(thisMPlot.regressionType);
                 });
             });
+        }
+        appendContCsSelect() {
+            const thisMPlot = this;
+            d3.select(this.bindto + " .contCsSelect").append("select")
+                .on("change", function () {
+                const contCsKey = spm.SpConst.CONTINUOUS_CS_IDS[this.selectedIndex];
+                thisMPlot.setContinuousColorScale(contCsKey);
+            })
+                .selectAll("option")
+                .data(spm.SpConst.CONTINUOUS_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+            const contCsIndex = spm.SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+            d3.select(this.bindto + " .contCsSelect > select")
+                .property("selectedIndex", contCsIndex);
+        }
+        appendCatCsSelect() {
+            const thisMPlot = this;
+            d3.select(this.bindto + " .catCsSelect").append("select")
+                .on("change", function () {
+                const catCsKey = spm.SpConst.CATEGORIAL_CS_IDS[this.selectedIndex];
+                thisMPlot.setCategoricalColorScale(catCsKey);
+            })
+                .selectAll("option")
+                .data(spm.SpConst.CATEGORIAL_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+            const catCsIndex = spm.SpConst.CATEGORIAL_CS_IDS.indexOf(this.categoricalCsId);
+            d3.select(this.bindto + " .catCsSelect > select")
+                .property("selectedIndex", catCsIndex);
         }
         //**************************************************
         //********** API (called by R htmlwidget) **********

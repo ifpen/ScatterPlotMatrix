@@ -116,8 +116,16 @@
   margin: 0.1em;
 }
 
-.mspDiv .zParamDiv {
+.mspDiv .zAxisUsedDiv {
   grid-row: 4;
+  grid-column: 1;
+  align-self: center;
+  justify-self: center;
+  margin: 0.1em;
+}
+
+.mspDiv .zParamDiv {
+  grid-row: 5;
   grid-column: 1;
   align-self: center;
   justify-self: center;

@@ -97,6 +97,8 @@ namespace spm {
     
             this.appendPlotSvg();
             this.appendDistribRepSelect();
+            this.appendContCsSelect();
+            this.appendCatCsSelect();
             this.appendAxesSelectors();
             this.initLegendVisibilityCB();
             this.initZAxisUsedCB();
@@ -296,6 +298,11 @@ namespace spm {
             optionalPlotsDiv.append("div")
                 .attr("class", "loessDiv")
                 .html(`<input type="checkbox" id="${this.id()}_loess" name="loess"> <label for="${this.id()}_loess">Local Polynomial Regression</label>`);
+            optionalPlotsDiv.append("div")
+                .attr("class", "contCsDiv")
+                .html("Continuous Color Scale: <span class=\"contCsSelect\"></span>");
+            optionalPlotsDiv.append("div")
+                .html("Categorical Color Scale: <span class=\"catCsSelect\"></span>");
     
             const visibilityDiv = controlDiv.append("div")
                 .attr("class", "visibilityDiv");
@@ -325,6 +332,9 @@ namespace spm {
                 .attr("class", "yParamDiv")
                 .html("Y Axis: <span class=\"ParamSelect YAxis\"></span>");
             customDiv.append("div")
+                .attr("class", "zAxisUsedDiv")
+                .html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label>`);
+            customDiv.append("div")
                 .attr("class", "zParamDiv")
                 .html("Z Axis: <span class=\"ParamSelect ZAxis\"></span>");
     
@@ -333,9 +343,6 @@ namespace spm {
             csDiv.append("div")
                 .attr("class", "legendVisibilityDiv")
                 .html(`<input type="checkbox" id="${this.id()}_legendVisibility" name="legendVisibility" checked> <label for="${this.id()}_legendVisibility">Display Legend</label>`);
-            csDiv.append("div")
-                .attr("class", "zAxisUsedDiv")
-                .html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label>`);
     
             csDiv.append("div")
                 .attr("class", "mouseModeDiv")
@@ -614,6 +621,44 @@ namespace spm {
                     plot.regressionRepChange(thisMPlot.regressionType);
                 });
             });
+        }
+    
+        appendContCsSelect() {
+            const thisMPlot = this;
+    
+            d3.select(this.bindto + " .contCsSelect").append("select")
+                .on("change", function() {
+                    const contCsKey = SpConst.CONTINUOUS_CS_IDS[this.selectedIndex];
+                    thisMPlot.setContinuousColorScale(contCsKey);
+                })
+                .selectAll("option")
+                .data(SpConst.CONTINUOUS_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+    
+            const contCsIndex = SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .contCsSelect > select")
+                .property("selectedIndex", contCsIndex);
+        }
+    
+        appendCatCsSelect() {
+            const thisMPlot = this;
+    
+            d3.select(this.bindto + " .catCsSelect").append("select")
+                .on("change", function() {
+                    const catCsKey = SpConst.CATEGORIAL_CS_IDS[this.selectedIndex];
+                    thisMPlot.setCategoricalColorScale(catCsKey);
+                })
+                .selectAll("option")
+                .data(SpConst.CATEGORIAL_CS_IDS)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+    
+            const catCsIndex = SpConst.CATEGORIAL_CS_IDS.indexOf(this.categoricalCsId);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .catCsSelect > select")
+                .property("selectedIndex", catCsIndex);
         }
     
         //**************************************************
