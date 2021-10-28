@@ -129,4 +129,29 @@ columnLabels <- gsub("\\.", "<br>", colnames(iris))
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels)
 ```
 
-Given names are displayed in place of column names found in dataset; <br> is used to insert line breaks.
+Given names are displayed in place of column names found in dataset; `<br>` is used to insert line breaks.
+
+## `legendVisibility` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Sepal.Length"
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, legendVisibility = FALSE)
+```
+
+The legend for each plot is no more drawn.
+
+Given names are displayed in place of column names found in dataset; `<br>` is used to insert line breaks.
+
+## `visiblePlots` argument
+
+```{r}
+xAxisDim <- rep(colnames(iris), len = 9)
+yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+zAxisDim <- "Sepal.Length"
+visiblePlots <- c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE)
+multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, visiblePlots = visiblePlots)
+```
+
+Only the first four scatter plots are drawn.
