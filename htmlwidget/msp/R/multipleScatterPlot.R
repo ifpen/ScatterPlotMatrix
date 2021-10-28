@@ -297,7 +297,7 @@ checkInputColumns <- function(args) {
 checkXAxisDim <- function(args) {
   colNames <- colnames(args$data)
   if (!is.null(args$xAxisDim) && is.na(match(args$xAxisDim, colNames))) {
-    message(paste("xAxisDim:", args$xAxisDim, "must be a valid column dimension, it must be one of:", toString(colNames)))
+    message(paste("xAxisDim:", toString(args$xAxisDim), "must reference valid column dimensions:", toString(colNames)))
     args["xAxisDim"] <- list(NULL)
   }
   return(args)
@@ -306,16 +306,19 @@ checkXAxisDim <- function(args) {
 checkYAxisDim <- function(args) {
   colNames <- colnames(args$data)
   if (!is.null(args$yAxisDim) && is.na(match(args$yAxisDim, colNames))) {
-    message(paste("yAxisDim:", args$yAxisDim, "must be a valid column dimension, it must be one of:", toString(colNames)))
+    message(paste("yAxisDim:", toString(args$yAxisDim), "must reference valid column dimensions:", toString(colNames)))
     args["yAxisDim"] <- list(NULL)
   }
   return(args)
 }
   
 checkZAxisDim <- function(args) {
+  if (is.vector(args$zAxisDim) && all(sapply(args$zAxisDim, is.null))) {
+    return(args)
+  }
   colNames <- colnames(args$data)
   if (!is.null(args$zAxisDim) && is.na(match(args$zAxisDim, colNames))) {
-    message(paste("zAxisDim:", args$zAxisDim, "must be a valid column dimension, it must be one of:", toString(colNames)))
+    message(paste("zAxisDim:", toString(args$zAxisDim), "must reference valid column dimensions:", toString(colNames)))
     args["zAxisDim"] <- list(NULL)
   }
   return(args)

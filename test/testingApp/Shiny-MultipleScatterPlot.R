@@ -117,8 +117,54 @@ ui <- fluidPage(
           em("'visiblePlots' argument"),
           selectInput("visiblePlotsSelect", "Plots to display:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
         )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'xAxisDim' argument"),
+          selectInput("xAxisSelect", "X Axis:", 
+            choices = list(
+              "All the same" = 1, 
+              "One by one" = 2, 
+              "Two by two" = 3, 
+              "Three by three" = 4
+            ), 
+            selected = 2
+          )
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'yAxisDim' argument"),
+          selectInput("yAxisSelect", "Y Axis:", 
+            choices = list(
+              "All the same" = 1, 
+              "One by one" = 2, 
+              "Two by two" = 3, 
+              "Three by three" = 4
+            ), 
+            selected = 3
+          )
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'zAxisDim' argument"),
+          selectInput("zAxisSelect", "Z Axis:", 
+            choices = list(
+              "All the same" = 1, 
+              "One by one" = 2, 
+              "Two by two" = 3, 
+              "Three by three" = 4,
+              "Not used" = 5
+            ), 
+            selected = 4
+          )
+        )
       )
-    ),
+    )
   ),
   actionButton("buildAction", "Generate Sampling & Build Multiple Scatter Plot"),
   br(),
@@ -259,6 +305,24 @@ server <- function(input, output, session) {
   inputColumnsSelectFnList <- c(All, Odd, Even)
   visiblePlotsSelectFnList <- c(All, Odd, Even)
 
+  AllTheSame <- function(names) {
+    names[1]
+  }
+  OneByOne <- function(names) {
+    sapply(c(2, 3, 4, 5, 6, 7, 8, 9, 10), function(i) names[((i - 1) %% length(names)) + 1])
+  }
+  TwoByTwo <- function(names) {
+    sapply(c(3, 3, 4, 4, 5, 5, 6, 6, 7), function(i) names[((i - 1) %% length(names)) + 1])
+  }
+  ThreeByThree <- function(names) {
+    sapply(c(4, 4, 4, 5, 5, 5, 6, 6, 6), function(i) names[((i - 1) %% length(names)) + 1])
+  }
+  NotUsed <- function(names) {
+    NULL
+  }
+  xySelectFnList <- c(AllTheSame, OneByOne, TwoByTwo, ThreeByThree)
+  zSelectFnList <- c(AllTheSame, OneByOne, TwoByTwo, ThreeByThree, NotUsed)
+
   # Create Reactive expression which generates fake data based on 'input$buildAction' changes
   fakeData <- eventReactive(input$buildAction, {
     columnNames <- sapply(1:input$columnCount, function(i) paste("Col", i, sep = ""))
@@ -308,13 +372,19 @@ server <- function(input, output, session) {
     linearFlag <- ifelse(isolate(input$linearRegressionCB), 1, 0)
     loessFlag <- ifelse(isolate(input$loessCB), 2, 0)
 
+    xAxisFnIndex <- as.numeric(isolate(input$xAxisSelect))
+    yAxisFnIndex <- as.numeric(isolate(input$yAxisSelect))
+    zAxisFnIndex <- as.numeric(isolate(input$zAxisSelect))
+
     multipleScatterPlot(
       data = args$data,
       controlWidgets = NULL,
       categorical = args$categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
-#      zAxisDim = if (input$zAxisUsedCB) input$zAxisSelect else NULL,
+      xAxisDim = xySelectFnList[[xAxisFnIndex]](dimNames),
+      yAxisDim = xySelectFnList[[yAxisFnIndex]](dimNames),
+      zAxisDim = zSelectFnList[[zAxisFnIndex]](dimNames),
       distribType = as.numeric(isolate(input$distribType)),
       regressionType = linearFlag + loessFlag,
       visiblePlots = visiblePlots,
@@ -397,6 +467,8 @@ server <- function(input, output, session) {
       categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
       keptColumns = input$ConfigForDownload$keptColumns,
+      xAxisDim = input$ConfigForDownload$xAxisDim,
+      yAxisDim = input$ConfigForDownload$yAxisDim,
       zAxisDim = input$ConfigForDownload$zAxisDim,
       visiblePlots = input$ConfigForDownload$visiblePlots,
       distribType = as.numeric(input$ConfigForDownload$distribType),

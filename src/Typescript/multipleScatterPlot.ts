@@ -174,7 +174,7 @@ namespace spm {
         }
     
         private initAxes(config: MspConfig) {
-            if (this.checkAxeConfig(config.xAxisDim, "config.xAxisDim")) {
+            if (this.checkAxesConfig(config.xAxisDim, "config.xAxisDim")) {
                 for (let i = 0; i < this.scatterPlotList.length; i++) {
                     if (typeof config.xAxisDim === "string") {
                         this.scatterPlotList[i].setXColumn(this.spData.columns[config.xAxisDim]);
@@ -185,7 +185,7 @@ namespace spm {
                 }
             }
 
-            if (this.checkAxeConfig(config.yAxisDim, "config.yAxisDim")) {
+            if (this.checkAxesConfig(config.yAxisDim, "config.yAxisDim")) {
                 for (let i = 0; i < this.scatterPlotList.length; i++) {
                     if (typeof config.yAxisDim === "string") {
                         this.scatterPlotList[i].setYColumn(this.spData.columns[config.yAxisDim]);
@@ -196,19 +196,20 @@ namespace spm {
                 }
             }
 
-            if (this.checkAxeConfig(config.zAxisDim, "config.zAxisDim")) {
+            if (this.checkAxesConfig(config.zAxisDim, "config.zAxisDim")) {
                 for (let i = 0; i < this.scatterPlotList.length; i++) {
                     if (typeof config.zAxisDim === "string") {
                         this.scatterPlotList[i].setZColumn(this.spData.columns[config.zAxisDim]);
                     }
                     if (Array.isArray(config.zAxisDim)) {
-                        this.scatterPlotList[i].setZColumn(this.spData.columns[config.zAxisDim[i]]);
+                        const zAxisDim = config.zAxisDim[i];
+                        this.scatterPlotList[i].setZColumn(zAxisDim ? this.spData.columns[zAxisDim] : null);
                     }
                 }
             }
         }
     
-        private checkAxeConfig(configDim: string | null | undefined, configLabel: string) {
+        private checkAxesConfig(configDim: (string | null)[] | string | null | undefined, configLabel: string) {
             if (typeof configDim === "string" && 
                 typeof this.spData.columns[configDim] === "undefined") {
                 console.log(`Unknown '${configLabel}':${configDim}`);
@@ -220,9 +221,10 @@ namespace spm {
                     return false;
                 }
                 for (let i = 0; i < 9; i++) {
-                    if (typeof configDim[i] === "string" && 
-                        typeof this.spData.columns[configDim[i]] === "undefined") {
-                        console.log(`Unknown '${configLabel}[${i}]':${configDim[i]}`);
+                    const axisDim = configDim[i];
+                    if (typeof axisDim === "string" && 
+                        typeof this.spData.columns[axisDim] === "undefined") {
+                        console.log(`Unknown '${configLabel}[${i}]':${axisDim}`);
                         return false;
                     }
                 }
@@ -681,7 +683,6 @@ namespace spm {
         }
     
         getPlotConfig(): MspConfig {
-            // TODO: 'dim' for Axes X ,Y and Z are not managed
             const allDimensions = d3.keys(this.spData.sampleData[0]);
             return {
                 data: [] as unknown as d3.DSVRowArray<string>,
@@ -693,9 +694,9 @@ namespace spm {
                 ),
                 inputColumns: allDimensions.map(dim => this.spData.columns[dim] && this.spData.columns[dim].ioType === Column.INPUT),
                 keptColumns: allDimensions.map(dim => this.spData.dimensions.includes(dim)),
-                xAxisDim: null,
-                yAxisDim: null,
-                zAxisDim: null,
+                xAxisDim: this.scatterPlotList.map(sp => sp.xColumn.dim),
+                yAxisDim: this.scatterPlotList.map(sp => sp.yColumn.dim),
+                zAxisDim: this.scatterPlotList.map(sp => sp.zColumn ? sp.zColumn.dim : null),
                 visiblePlots: this.scatterPlotList.map(sp => this.visibilityPad.visible(sp)),
                 distribType: this.distribType,
                 regressionType: this.regressionType,

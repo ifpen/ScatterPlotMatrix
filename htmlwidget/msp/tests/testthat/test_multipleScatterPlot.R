@@ -206,7 +206,7 @@ describe("options", {
         it("should fix invalid value and print a message", {
             expect_message(
                 out <- multipleScatterPlot(mtcars, zAxisDim = 1), 
-                paste("must be a valid column dimension, it must be one of:", toString(colnames(mtcars)))
+                paste("must reference valid column dimensions:", toString(colnames(mtcars)))
             )
             expect_equal(
                 out$x$zAxisDim, 

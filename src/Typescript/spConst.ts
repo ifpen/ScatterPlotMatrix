@@ -108,9 +108,9 @@ namespace spm {
         categorical: ((string | number)[] | null | undefined)[] | null | undefined;
         inputColumns: boolean[] | null | undefined;
         keptColumns: boolean[] | null | undefined;
-        xAxisDim: string | null | undefined;
-        yAxisDim: string | null | undefined;
-        zAxisDim: string | null | undefined;
+        xAxisDim: string[] | string | null | undefined;
+        yAxisDim: string[] | string | null | undefined;
+        zAxisDim: (string | null)[] | string | null | undefined;
         visiblePlots: boolean[] | null | undefined;
         distribType: number | null | undefined;
         regressionType: number | null | undefined;
