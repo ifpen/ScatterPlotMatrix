@@ -99,7 +99,9 @@ namespace spm {
             this.appendDistribRepSelect();
             this.appendContCsSelect();
             this.appendCatCsSelect();
-            this.appendAxesSelectors();
+            this.appendXAxisSelector();
+            this.appendYAxisSelector();
+            this.appendZAxisSelector();
             this.initLegendVisibilityCB();
             this.initZAxisUsedCB();
             this.appendMouseModeSelect();
@@ -460,32 +462,69 @@ namespace spm {
         //********** Axes Selectors **********
         //************************************
     
-        appendAxesSelectors() {
+        private appendXAxisSelector() {
             const thisMPlot = this;
+
+            const plot = [...this.selectionPad.selectedPlots][0];
     
-            d3.selectAll(this.bindto + " .ParamSelect").data(MultipleScatterPlot.axesClasses).
-                append("select")
+            d3.select(this.bindto + " .ParamSelect.XAxis")
+                .append("select")
                 .on("change", function () {
-                    const axisClass = d3.select(this).datum();
-                    switch (axisClass) {
-                        case MultipleScatterPlot.axesClasses[0]:
-                            thisMPlot.setXAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
-                            break;
-                        case MultipleScatterPlot.axesClasses[1]:
-                            thisMPlot.setYAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
-                            break;
-                        case MultipleScatterPlot.axesClasses[2]:
-                            thisMPlot.setZAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
-                            break;
-                        default:
-                            break;
-                    }
+                    thisMPlot.setXAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
                 })
                 .selectAll("option")
                 .data(this.spData.dimensions)
                 .enter().append("option")
                 .text(function (d) { return d; })
                 .attr("value", function (d) { return d; });
+
+            const paramIndex = this.spData.dimensions.indexOf(plot.xColumn.dim);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .ParamSelect.XAxis > select")
+                .property("selectedIndex", paramIndex);
+        }
+    
+        private appendYAxisSelector() {
+            const thisMPlot = this;
+
+            const plot = [...this.selectionPad.selectedPlots][0];
+    
+            d3.select(this.bindto + " .ParamSelect.YAxis")
+                .append("select")
+                .on("change", function () {
+                    thisMPlot.setYAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+                })
+                .selectAll("option")
+                .data(this.spData.dimensions)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+
+            const paramIndex = this.spData.dimensions.indexOf(plot.yColumn.dim);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .ParamSelect.YAxis > select")
+                .property("selectedIndex", paramIndex);
+        }
+    
+        private appendZAxisSelector() {
+            const thisMPlot = this;
+
+            const plot = [...this.selectionPad.selectedPlots][0];
+    
+            d3.select(this.bindto + " .ParamSelect.ZAxis")
+                .append("select")
+                .on("change", function () {
+                    thisMPlot.setZAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+                })
+                .selectAll("option")
+                .data(this.spData.dimensions)
+                .enter().append("option")
+                .text(function (d) { return d; })
+                .attr("value", function (d) { return d; });
+
+            if (plot.zColumn !== null) {
+                const paramIndex = this.spData.dimensions.indexOf(plot.zColumn.dim);
+                d3.select<HTMLSelectElement, string>(this.bindto + " .ParamSelect.ZAxis > select")
+                    .property("selectedIndex", paramIndex);
+            }
         }
     
         //********************************************************************
@@ -495,16 +534,20 @@ namespace spm {
         private initLegendVisibilityCB() {
             const thisMPlot = this;
     
-            d3.select(`#${this.id()}_legendVisibility`).on("change", function() {
-                thisMPlot.legendVisibility = d3.select(this).property("checked");
-                // 'range' is to update when the visibility of color scale legend is changed
-                thisMPlot.updatePlots(ScatterPlot.RANGE);
-            });
+            d3.select(`#${this.id()}_legendVisibility`)
+                .property("checked", this.legendVisibility)
+                .on("change", function() {
+                    thisMPlot.legendVisibility = d3.select(this).property("checked");
+                    // 'range' is to update when the visibility of color scale legend is changed
+                    thisMPlot.updatePlots(ScatterPlot.RANGE);
+                });
         }
     
         private initZAxisUsedCB() {
+            const plot = [...this.selectionPad.selectedPlots][0];
             d3.select(`#${this.id()}_zAxisUsed`)
-            .on("change", MultipleScatterPlot.prototype.updateZAxisFromGui.bind(this));
+                .property("checked", plot.zColumn !== null)
+                .on("change", MultipleScatterPlot.prototype.updateZAxisFromGui.bind(this));
         }
     
         private updateZAxisFromGui() {
@@ -578,10 +621,7 @@ namespace spm {
             d3.select(this.bindto + " .distribRepSelect").append("select")
                 .on("change", function() {
                     const rep = SpConst.distribRepList[this.selectedIndex];
-                    thisMPlot.distribType = rep.key === SpConst.histogramRep.key ? DistributionPlot.HISTO_REP : DistributionPlot.DENS_REP;
-                    thisMPlot.scatterPlotList.forEach(plot => {
-                        plot.distribRepChange(thisMPlot.distribType);
-                    });
+                    thisMPlot.setDistribType(rep.key === SpConst.histogramRep.key ? DistributionPlot.HISTO_REP : DistributionPlot.DENS_REP);
                 })
                 .selectAll("option")
                 .data(SpConst.distribRepList)
@@ -589,7 +629,7 @@ namespace spm {
                 .text(function (d) { return d.label; })
                 .attr("value", function (d) { return d.key; });
     
-            const histoRep = (this.distribType & DistributionPlot.HISTO_REP) ? SpConst.histogramRep.key : SpConst.densityRep;
+            const histoRep = (this.distribType & DistributionPlot.HISTO_REP) ? SpConst.histogramRep.key : SpConst.densityRep.key;
             const repIndex = SpConst.distribRepList.findIndex(distribRep => distribRep.key === histoRep);
             d3.select<HTMLSelectElement, string>(this.bindto + " .distribRepSelect > select")
                 .property("selectedIndex", repIndex);
@@ -598,29 +638,27 @@ namespace spm {
         private initRegressionCB() {
             const thisMPlot = this;
     
-            d3.select(`#${this.id()}_linearRegr`).on("change", function() {
-                if (d3.select(this).property("checked")) {
-                    thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LINEAR_REP;
-                }
-                else {
-                    thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LINEAR_REP;
-                }
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.regressionRepChange(thisMPlot.regressionType);
+            d3.select(`#${this.id()}_linearRegr`)
+                .property("checked", (this.regressionType & RegressionPlot.LINEAR_REP) !== 0)
+                .on("change", function() {
+                    if (d3.select(this).property("checked")) {
+                        thisMPlot.setRegressionType(thisMPlot.regressionType | RegressionPlot.LINEAR_REP);
+                    }
+                    else {
+                        thisMPlot.setRegressionType(thisMPlot.regressionType ^ RegressionPlot.LINEAR_REP);
+                    }
                 });
-            });
     
-            d3.select(`#${this.id()}_loess`).on("change", function() {
-                if (d3.select(this).property("checked")) {
-                    thisMPlot.regressionType = thisMPlot.regressionType | RegressionPlot.LOESS_REP;
-                }
-                else {
-                    thisMPlot.regressionType = thisMPlot.regressionType ^ RegressionPlot.LOESS_REP;
-                }
-                thisMPlot.scatterPlotList.forEach(plot => {
-                    plot.regressionRepChange(thisMPlot.regressionType);
+            d3.select(`#${this.id()}_loess`)
+                .property("checked", (this.regressionType & RegressionPlot.LOESS_REP) !== 0)
+                .on("change", function() {
+                    if (d3.select(this).property("checked")) {
+                        thisMPlot.setRegressionType(thisMPlot.regressionType | RegressionPlot.LOESS_REP);
+                    }
+                    else {
+                        thisMPlot.setRegressionType(thisMPlot.regressionType ^ RegressionPlot.LOESS_REP);
+                    }
                 });
-            });
         }
     
         appendContCsSelect() {
