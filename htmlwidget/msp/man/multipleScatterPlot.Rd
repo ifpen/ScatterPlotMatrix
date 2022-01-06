@@ -6,7 +6,6 @@
 \usage{
 multipleScatterPlot(
   data,
-  controlWidgets = FALSE,
   categorical = NULL,
   inputColumns = NULL,
   keptColumns = NULL,
@@ -23,6 +22,8 @@ multipleScatterPlot(
   eventInputId = NULL,
   visibilityPadId = NULL,
   selectionPadId = NULL,
+  controlWidgets = FALSE,
+  cssRules = NULL,
   width = NULL,
   height = NULL,
   elementId = NULL
@@ -30,10 +31,6 @@ multipleScatterPlot(
 }
 \arguments{
 \item{data}{data.frame with data to use in the chart.}
-
-\item{controlWidgets}{Tells if some widgets must be available to control plot; 
-\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
-default value is \code{FALSE}.}
 
 \item{categorical}{List of list (one for each data column) containing the name of available categories, 
 or \code{NULL} if column corresponds to continuous data; 
@@ -92,6 +89,14 @@ default value is \code{NULL}, meaning the visibility widget is to add to the con
 default value is \code{NULL}, meaning the selection widget is to add to the control widget 
 (visible if the argument \code{controlWidgets} is \code{TRUE}).}
 
+\item{controlWidgets}{Tells if some widgets must be available to control plot; 
+\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+default value is \code{FALSE}.}
+
+\item{cssRules}{CSS rules to add. 
+Must be a named list of the form list(selector = declarations), 
+where selector is a valid CSS selector and declarations is a string or vector of declarations.}
+
 \item{width}{Integer in pixels defining the width of the widget.}
 
 \item{height}{Integer in pixels defining the height of the widget.}
@@ -100,4 +105,44 @@ default value is \code{NULL}, meaning the selection widget is to add to the cont
 }
 \description{
 htmlwidget for d3.js multiple scatter plot
+}
+\examples{
+ if(interactive()) {
+   library(multipleScatterPlot)
+
+   xAxisDim <- rep(colnames(iris), len = 9) # columns to associate to each X axis
+   yAxisDim <- rep(colnames(iris), each = 2, len = 9) # columns to associate to each Y axis
+   zAxisDim <- "Species" # a unique column is used to apply same coloring for each scatter plot
+   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+   # 'Species' column is of factor type and has box representation for its categories
+
+   categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+   xAxisDim <- rep(colnames(mtcars), len = 9)
+   yAxisDim <- rep(colnames(mtcars), each = 2, len = 9)
+   zAxisDim <- "cyl"
+   multipleScatterPlot(mtcars, categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+   # 'cyl' and four last columns have a box representation for its categories
+
+   xAxisDim <- rep(colnames(iris), len = 9)
+   yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+   zAxisDim <- "Species"
+   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1)
+   # Distribution plots are of type 'density plot' (instead of histogram)
+
+   xAxisDim <- rep(colnames(iris), len = 9)
+   yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+   zAxisDim <- "Sepal.Length"
+   columnLabels <- gsub("\\\\.", "<br>", colnames(iris))
+   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels)
+   # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
+
+   xAxisDim <- rep(colnames(iris), len = 9)
+   yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, cssRules = list(
+       ".jitterZone" = "fill: pink", 
+       ".tick text" = c("fill: red", "font-size: 1.8em")
+   ))
+   # Background of plot is pink and text of axes ticks is red and greater
+ }
+
 }

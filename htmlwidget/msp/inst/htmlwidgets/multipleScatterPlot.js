@@ -53,7 +53,6 @@ HTMLWidgets.widget({
                     // @ts-ignore
                     data: HTMLWidgets.dataframeToD3(config.data),
                     rowLabels: config.rowLabels,
-                    controlWidgets: controlWidgets,
                     categorical: config.categorical,
                     inputColumns: config.inputColumns,
                     keptColumns: config.keptColumns,
@@ -69,7 +68,9 @@ HTMLWidgets.widget({
                     categoricalCS: config.categoricalCS,
                     legendVisibility: config.legendVisibility,
                     visibilityPadId: config.visibilityPadId,
-                    selectionPadId: config.selectionPadId
+                    selectionPadId: config.selectionPadId,
+                    controlWidgets: controlWidgets,
+                    cssRules: config.cssRules
                 });
             }, // End 'renderValue'
 

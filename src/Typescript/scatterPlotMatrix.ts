@@ -67,6 +67,8 @@ namespace spm {
     
         yVisibleDimIndex0: number = 0;
 
+        cssRules: Record<string, string | string[]> | null | undefined;
+
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
             this.setSize(width, height);
@@ -108,6 +110,7 @@ namespace spm {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
+            this.cssRules = config.cssRules;
             this.visibleDimsCount = 8;
             this.brushSlidersLinked = true;
             this.initData(config);
@@ -134,6 +137,30 @@ namespace spm {
             this.yBrushSlider.update();
 
             return this;
+        }
+    
+        private applyCssRules() {
+            if (this.cssRules) {
+                for (const [selector, declarations] of Object.entries(this.cssRules)) {
+                    const selection = d3.select(this.bindto).selectAll(selector);
+    
+                    const applyDeclaration = (declaration: string) => {
+                        const splitted = declaration.split(":");
+                        if (splitted.length === 2) {
+                            selection.style(splitted[0], splitted[1]);
+                        }
+                        else {
+                            console.error("Invalid CSS declaration:", declaration);
+                        }
+                    }
+                    if (Array.isArray(declarations)) {
+                        declarations.forEach(applyDeclaration);
+                    }
+                    if (typeof declarations === "string") {
+                        applyDeclaration(declarations);
+                    }
+                }
+            }
         }
     
         private hlGraph(targetPlot: ScatterPlot | CorrPlot | null) {
@@ -588,6 +615,7 @@ namespace spm {
 
             if (updateType & ScatterPlot.INIT) {
                 this.fixBrush();
+                this.applyCssRules();
             }
         }
     
@@ -1189,7 +1217,6 @@ namespace spm {
             return {
                 data: [] as unknown as d3.DSVRowArray<string>,
                 rowLabels: this.spData.rowLabels,
-                controlWidgets: controlWidgets,
                 categorical: categorical,
                 inputColumns: inputColumns,
                 keptColumns: keptColumns,
@@ -1201,7 +1228,9 @@ namespace spm {
                 rotateTitle: this.rotateTitle,
                 columnLabels: columnLabels,
                 continuousCS: this.continuousCsId,
-                categoricalCS: this.categoricalCsId
+                categoricalCS: this.categoricalCsId,
+                controlWidgets: controlWidgets,
+                cssRules: this.cssRules
             };
         }
     }

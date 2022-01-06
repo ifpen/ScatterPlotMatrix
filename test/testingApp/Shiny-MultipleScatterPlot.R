@@ -378,7 +378,6 @@ server <- function(input, output, session) {
 
     multipleScatterPlot(
       data = args$data,
-      controlWidgets = NULL,
       categorical = args$categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
@@ -394,7 +393,11 @@ server <- function(input, output, session) {
       legendVisibility = isolate(input$legendVisibilityCB),
       visibilityPadId = "visibilityPad",
       selectionPadId = "selectionPad",
-      eventInputId = "myPlotEvent"
+      eventInputId = "myPlotEvent",
+      controlWidgets = NULL,
+      cssRules = list(
+        ".jitterZone" = "fill: pink"
+      )
     )
   })
 
@@ -463,7 +466,6 @@ server <- function(input, output, session) {
   observeEvent(input$ConfigForDownload, {
     mspForDownload <<- multipleScatterPlot(
       data = dataForDownload,
-      controlWidgets = NULL,
       categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
       keptColumns = input$ConfigForDownload$keptColumns,
@@ -476,7 +478,9 @@ server <- function(input, output, session) {
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
       categoricalCS = input$ConfigForDownload$categoricalCS,
-      legendVisibility = input$ConfigForDownload$legendVisibility
+      legendVisibility = input$ConfigForDownload$legendVisibility,
+      controlWidgets = NULL,
+      cssRules = input$ConfigForDownload$cssRules
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

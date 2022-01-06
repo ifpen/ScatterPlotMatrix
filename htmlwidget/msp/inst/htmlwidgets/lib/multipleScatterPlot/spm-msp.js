@@ -1852,6 +1852,7 @@ var spm;
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
+            this.cssRules = config.cssRules;
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             this.buildMainDomElements(config);
@@ -1871,6 +1872,28 @@ var spm;
             this.updatePlots(spm.ScatterPlot.INIT);
             this.selectionPad.sendSelectionEvent();
             return this;
+        }
+        applyCssRules() {
+            if (this.cssRules) {
+                for (const [selector, declarations] of Object.entries(this.cssRules)) {
+                    const selection = d3.select(this.bindto).selectAll(selector);
+                    const applyDeclaration = (declaration) => {
+                        const splitted = declaration.split(":");
+                        if (splitted.length === 2) {
+                            selection.style(splitted[0], splitted[1]);
+                        }
+                        else {
+                            console.error("Invalid CSS declaration:", declaration);
+                        }
+                    };
+                    if (Array.isArray(declarations)) {
+                        declarations.forEach(applyDeclaration);
+                    }
+                    if (typeof declarations === "string") {
+                        applyDeclaration(declarations);
+                    }
+                }
+            }
         }
         on(type, callback) {
             // @ts-ignore
@@ -2156,6 +2179,7 @@ var spm;
             mspGroup.selectAll(".cslGroup").style("display", this.legendVisibility ? "block" : "none");
             if (updateType & spm.ScatterPlot.INIT) {
                 this.fixBrush();
+                this.applyCssRules();
             }
         }
         xScatterPlot(plot) {
@@ -2435,7 +2459,6 @@ var spm;
             return {
                 data: [],
                 rowLabels: this.spData.rowLabels,
-                controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
                 categorical: allDimensions.map(dim => this.spData.columns[dim]
                     ? this.spData.columns[dim].categories
                     : null),
@@ -2454,7 +2477,9 @@ var spm;
                 categoricalCS: this.categoricalCsId,
                 legendVisibility: this.legendVisibility,
                 visibilityPadId: "",
-                selectionPadId: ""
+                selectionPadId: "",
+                controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
+                cssRules: this.cssRules
             };
         }
     }
@@ -4138,6 +4163,7 @@ var spm;
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
+            this.cssRules = config.cssRules;
             this.visibleDimsCount = 8;
             this.brushSlidersLinked = true;
             this.initData(config);
@@ -4159,6 +4185,28 @@ var spm;
             this.xBrushSlider.update();
             this.yBrushSlider.update();
             return this;
+        }
+        applyCssRules() {
+            if (this.cssRules) {
+                for (const [selector, declarations] of Object.entries(this.cssRules)) {
+                    const selection = d3.select(this.bindto).selectAll(selector);
+                    const applyDeclaration = (declaration) => {
+                        const splitted = declaration.split(":");
+                        if (splitted.length === 2) {
+                            selection.style(splitted[0], splitted[1]);
+                        }
+                        else {
+                            console.error("Invalid CSS declaration:", declaration);
+                        }
+                    };
+                    if (Array.isArray(declarations)) {
+                        declarations.forEach(applyDeclaration);
+                    }
+                    if (typeof declarations === "string") {
+                        applyDeclaration(declarations);
+                    }
+                }
+            }
         }
         hlGraph(targetPlot) {
             this.scatterPlotList.forEach(plot => {
@@ -4557,6 +4605,7 @@ var spm;
             mspGroup.selectAll(".cslGroup").style("display", "none");
             if (updateType & spm.ScatterPlot.INIT) {
                 this.fixBrush();
+                this.applyCssRules();
             }
         }
         initColHeaders() {
@@ -5067,7 +5116,6 @@ var spm;
             return {
                 data: [],
                 rowLabels: this.spData.rowLabels,
-                controlWidgets: controlWidgets,
                 categorical: categorical,
                 inputColumns: inputColumns,
                 keptColumns: keptColumns,
@@ -5079,7 +5127,9 @@ var spm;
                 rotateTitle: this.rotateTitle,
                 columnLabels: columnLabels,
                 continuousCS: this.continuousCsId,
-                categoricalCS: this.categoricalCsId
+                categoricalCS: this.categoricalCsId,
+                controlWidgets: controlWidgets,
+                cssRules: this.cssRules
             };
         }
     }

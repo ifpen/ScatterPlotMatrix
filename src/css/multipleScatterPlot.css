@@ -234,7 +234,7 @@
 
 .mspDiv .jitterZone {
   stroke: black;
-  fill: #ccc !important;
+  fill: #ccc;
   opacity: 0.2;
 }
 

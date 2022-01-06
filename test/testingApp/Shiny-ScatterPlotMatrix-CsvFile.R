@@ -55,7 +55,13 @@ server <- function(input, output, session) {
   # If 'csvFile' has been chosen ...
   output$scatterPlotMatrix <- renderScatterPlotMatrix({
     dataForDownload <<- csvData()
-    scatterPlotMatrix(dataForDownload, controlWidgets = TRUE)
+    scatterPlotMatrix(
+      dataForDownload, 
+      controlWidgets = TRUE,
+      cssRules = list(
+        ".jitterZone" = "fill: pink"
+      )
+    )
   })
 
   observe({
@@ -73,7 +79,6 @@ server <- function(input, output, session) {
     print("observeEvent input$ConfigForDownload")
     spmForDownload <<- scatterPlotMatrix(
       data = dataForDownload,
-      controlWidgets = NULL,
       categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
       keptColumns = input$ConfigForDownload$keptColumns,
@@ -85,7 +90,9 @@ server <- function(input, output, session) {
       rotateTitle = input$ConfigForDownload$rotateTitle,
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
-      categoricalCS = input$ConfigForDownload$categoricalCS
+      categoricalCS = input$ConfigForDownload$categoricalCS,
+      controlWidgets = NULL,
+      cssRules = input$ConfigForDownload$cssRules
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

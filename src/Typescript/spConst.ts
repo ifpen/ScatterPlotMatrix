@@ -86,7 +86,6 @@ namespace spm {
     export type SpmConfig = {
         data: d3.DSVRowArray<string>;
         rowLabels: string[] | null | undefined;
-        controlWidgets: boolean | null | undefined;
         categorical: ((string | number)[] | null | undefined)[] | null | undefined;
         inputColumns: boolean[] | null | undefined;
         keptColumns: boolean[] | null | undefined;
@@ -99,12 +98,13 @@ namespace spm {
         columnLabels: string[] | null | undefined;
         continuousCS: string | null | undefined;
         categoricalCS: string | null | undefined;
+        controlWidgets: boolean | null | undefined;
+        cssRules: Record<string, string | string[]> | null | undefined;
     };
 
     export type MspConfig = {
         data: d3.DSVRowArray<string>;
         rowLabels: string[] | null | undefined;
-        controlWidgets: boolean | null | undefined;
         categorical: ((string | number)[] | null | undefined)[] | null | undefined;
         inputColumns: boolean[] | null | undefined;
         keptColumns: boolean[] | null | undefined;
@@ -120,6 +120,8 @@ namespace spm {
         legendVisibility: boolean | null | undefined;
         visibilityPadId: string | null | undefined;
         selectionPadId: string | null | undefined;
+        controlWidgets: boolean | null | undefined;
+        cssRules: Record<string, string | string[]> | null | undefined;
     };
 
     export type Row = Record<string, number>;

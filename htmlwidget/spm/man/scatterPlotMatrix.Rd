@@ -6,7 +6,6 @@
 \usage{
 scatterPlotMatrix(
   data,
-  controlWidgets = FALSE,
   categorical = NULL,
   inputColumns = NULL,
   keptColumns = NULL,
@@ -20,6 +19,8 @@ scatterPlotMatrix(
   continuousCS = "Viridis",
   categoricalCS = "Category10",
   eventInputId = NULL,
+  controlWidgets = FALSE,
+  cssRules = NULL,
   width = NULL,
   height = NULL,
   elementId = NULL
@@ -27,10 +28,6 @@ scatterPlotMatrix(
 }
 \arguments{
 \item{data}{data.frame with data to use in the chart.}
-
-\item{controlWidgets}{Tells if some widgets must be available to control plot; 
-\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
-default value is \code{FALSE}.}
 
 \item{categorical}{List of list (one for each data column) containing the name of available categories, 
 or \code{NULL} if column corresponds to continuous data; 
@@ -78,6 +75,14 @@ default value is \code{Category10}.}
 
 \item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
 
+\item{controlWidgets}{Tells if some widgets must be available to control plot; 
+\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+default value is \code{FALSE}.}
+
+\item{cssRules}{CSS rules to add. 
+Must be a named list of the form list(selector = declarations), 
+where selector is a valid CSS selector and declarations is a string or vector of declarations.}
+
 \item{width}{Integer in pixels defining the width of the widget.}
 
 \item{height}{Integer in pixels defining the height of the widget.}
@@ -108,6 +113,12 @@ htmlwidget for d3.js scatter plot matrix
    columnLabels <- gsub("\\\\.", "<br>", colnames(iris))
    scatterPlotMatrix(iris, zAxisDim = "Species", columnLabels = columnLabels)
    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
+
+   scatterPlotMatrix(iris, cssRules = list(
+       ".jitterZone" = "fill: pink", 
+       ".tick text" = c("fill: red", "font-size: 1.8em")
+   ))
+   # Background of plot is pink and text of axes ticks is red and greater
  }
 
 }

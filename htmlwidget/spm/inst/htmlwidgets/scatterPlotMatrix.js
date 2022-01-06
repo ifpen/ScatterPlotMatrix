@@ -53,7 +53,6 @@ HTMLWidgets.widget({
                     // @ts-ignore
                     data: HTMLWidgets.dataframeToD3(config.data),
                     rowLabels: config.rowLabels,
-                    controlWidgets: controlWidgets,
                     categorical: config.categorical,
                     inputColumns: config.inputColumns,
                     keptColumns: config.keptColumns,
@@ -65,7 +64,9 @@ HTMLWidgets.widget({
                     rotateTitle : config.rotateTitle,
                     columnLabels: config.columnLabels,
                     continuousCS: config.continuousCS,
-                    categoricalCS: config.categoricalCS
+                    categoricalCS: config.categoricalCS,
+                    controlWidgets: controlWidgets,
+                    cssRules: config.cssRules
                 });
             }, // End 'renderValue'
 

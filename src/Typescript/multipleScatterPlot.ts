@@ -49,6 +49,8 @@ namespace spm {
     
         visibilityPad: VisibilityPad;
     
+        cssRules: Record<string, string | string[]> | null | undefined;
+
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
             this.setSize(width, height);
@@ -87,6 +89,7 @@ namespace spm {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
+            this.cssRules = config.cssRules;
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             
@@ -111,6 +114,30 @@ namespace spm {
             this.selectionPad.sendSelectionEvent();
     
             return this;
+        }
+    
+        private applyCssRules() {
+            if (this.cssRules) {
+                for (const [selector, declarations] of Object.entries(this.cssRules)) {
+                    const selection = d3.select(this.bindto).selectAll(selector);
+    
+                    const applyDeclaration = (declaration: string) => {
+                        const splitted = declaration.split(":");
+                        if (splitted.length === 2) {
+                            selection.style(splitted[0], splitted[1]);
+                        }
+                        else {
+                            console.error("Invalid CSS declaration:", declaration);
+                        }
+                    }
+                    if (Array.isArray(declarations)) {
+                        declarations.forEach(applyDeclaration);
+                    }
+                    if (typeof declarations === "string") {
+                        applyDeclaration(declarations);
+                    }
+                }
+            }
         }
     
         on<T extends EventTarget>(
@@ -439,6 +466,7 @@ namespace spm {
     
             if (updateType & ScatterPlot.INIT) {
                 this.fixBrush();
+                this.applyCssRules();
             }
     }
     
@@ -770,7 +798,6 @@ namespace spm {
             return {
                 data: [] as unknown as d3.DSVRowArray<string>,
                 rowLabels: this.spData.rowLabels,
-                controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
                 categorical: allDimensions.map(dim => this.spData.columns[dim]
                     ? this.spData.columns[dim].categories
                     : null
@@ -791,7 +818,9 @@ namespace spm {
                 categoricalCS: this.categoricalCsId,
                 legendVisibility: this.legendVisibility,
                 visibilityPadId: "",
-                selectionPadId: ""
+                selectionPadId: "",
+                controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
+                cssRules: this.cssRules
             };
         }
     }

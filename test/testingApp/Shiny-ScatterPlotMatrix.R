@@ -325,7 +325,6 @@ server <- function(input, output, session) {
 
     scatterPlotMatrix(
       data = args$data,
-      controlWidgets = NULL,
       categorical = args$categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
@@ -338,7 +337,11 @@ server <- function(input, output, session) {
       columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(isolate(input$continuousCsSelect)),
       categoricalCS = as.character(isolate(input$categoricalCsSelect)),
-      eventInputId = "myPlotEvent"
+      eventInputId = "myPlotEvent",
+      controlWidgets = NULL,
+      cssRules = list(
+        ".jitterZone" = "fill: pink"
+      )
     )
   })
 
@@ -427,7 +430,6 @@ server <- function(input, output, session) {
   observeEvent(input$ConfigForDownload, {
     spmForDownload <<- scatterPlotMatrix(
       data = dataForDownload,
-      controlWidgets = NULL,
       categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
       keptColumns = input$ConfigForDownload$keptColumns,
@@ -439,7 +441,9 @@ server <- function(input, output, session) {
       rotateTitle = input$ConfigForDownload$rotateTitle,
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
-      categoricalCS = input$ConfigForDownload$categoricalCS
+      categoricalCS = input$ConfigForDownload$categoricalCS,
+      controlWidgets = NULL,
+      cssRules = input$ConfigForDownload$cssRules
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

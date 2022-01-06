@@ -2,10 +2,6 @@
 #'
 #' @param data 
 #'   data.frame with data to use in the chart.
-#' @param controlWidgets 
-#'   Tells if some widgets must be available to control plot; 
-#'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
-#'   default value is \code{FALSE}.
 #' @param categorical 
 #'   List of list (one for each data column) containing the name of available categories, 
 #'   or \code{NULL} if column corresponds to continuous data; 
@@ -52,6 +48,14 @@
 #'   default value is \code{Category10}.
 #' @param eventInputId 
 #'   When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
+#' @param controlWidgets 
+#'   Tells if some widgets must be available to control plot; 
+#'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+#'   default value is \code{FALSE}.
+#' @param cssRules 
+#'   CSS rules to add. 
+#'   Must be a named list of the form list(selector = declarations), 
+#'   where selector is a valid CSS selector and declarations is a string or vector of declarations.
 #' @param width 
 #'   Integer in pixels defining the width of the widget.
 #' @param height 
@@ -80,6 +84,12 @@
 #'    columnLabels <- gsub("\\.", "<br>", colnames(iris))
 #'    scatterPlotMatrix(iris, zAxisDim = "Species", columnLabels = columnLabels)
 #'    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
+#'
+#'    scatterPlotMatrix(iris, cssRules = list(
+#'        ".jitterZone" = "fill: pink", 
+#'        ".tick text" = c("fill: red", "font-size: 1.8em")
+#'    ))
+#'    # Background of plot is pink and text of axes ticks is red and greater
 #'  }
 #'
 #' @importFrom htmlwidgets createWidget sizingPolicy shinyWidgetOutput shinyRenderWidget
@@ -87,7 +97,6 @@
 #' @export
 scatterPlotMatrix <- function(
   data, 
-  controlWidgets = FALSE, 
   categorical = NULL, 
   inputColumns = NULL, 
   keptColumns = NULL, 
@@ -101,6 +110,8 @@ scatterPlotMatrix <- function(
   continuousCS = 'Viridis', 
   categoricalCS = 'Category10', 
   eventInputId = NULL, 
+  controlWidgets = FALSE, 
+  cssRules = NULL, 
   width = NULL, 
   height = NULL,
   elementId = NULL
@@ -110,7 +121,6 @@ scatterPlotMatrix <- function(
     list(
       data = data,
       rowLabels = rownames(data),
-      controlWidgets = controlWidgets,
       categorical = categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
@@ -123,7 +133,9 @@ scatterPlotMatrix <- function(
       columnLabels = columnLabels,
       continuousCS = continuousCS,
       categoricalCS = categoricalCS,
-      eventInputId = eventInputId
+      eventInputId = eventInputId,
+      controlWidgets = controlWidgets,
+      cssRules = cssRules
     )
   )
 
