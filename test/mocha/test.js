@@ -944,7 +944,9 @@ function api_keptColumns_validArray() {
     });
 }
 
+// eslint-disable-next-line max-lines-per-function
 function api_keptColumns_with_inputColumns() {
+    // eslint-disable-next-line max-lines-per-function
     it("should accept a valid array for 'keptColumns' and keep 'inputColumns' right", async function () {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;

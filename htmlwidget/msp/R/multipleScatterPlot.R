@@ -113,7 +113,7 @@
 #'    # Background of plot is pink and text of axes ticks is red and greater
 #'  }
 #'
-#' @import htmlwidgets
+#' @importFrom htmlwidgets createWidget sizingPolicy shinyWidgetOutput shinyRenderWidget
 #'
 #' @export
 multipleScatterPlot <- function(
