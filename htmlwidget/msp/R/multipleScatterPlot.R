@@ -67,6 +67,23 @@
 #'   CSS rules to add. 
 #'   Must be a named list of the form list(selector = declarations), 
 #'   where selector is a valid CSS selector and declarations is a string or vector of declarations.
+#' @param scatterPlotProperties 
+#'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
+#'   Default value is \code{NULL} which is equivalent to:
+#'     list(
+#'         globalAlpha = 0.3,
+#'         point = list(
+#'           noCatColor = "#69b3a2",
+#'           radius = 2,
+#'           fadedColor = "#cccccc",
+#'           hlColor: "#000000"
+#'         ),
+#'         regression = list(
+#'           noCatColor = "#43665e",
+#'           allCatColor = "#69b3a2",
+#'           strokeWidth = 4
+#'         )
+#'       )
 #' @param width 
 #'   Integer in pixels defining the width of the widget.
 #' @param height 
@@ -111,6 +128,17 @@
 #'        ".tick text" = c("fill: red", "font-size: 1.8em")
 #'    ))
 #'    # Background of plot is pink and text of axes ticks is red and greater
+#'
+#'    xAxisDim <- rep(colnames(iris), len = 9)
+#'    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+#'    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, scatterPlotProperties = list(
+#'      globalAlpha = 0.3,
+#'      point = list(
+#'        noCatColor = "DarkCyan",
+#'        radius = 4
+#'      )
+#'    ))
+#'    # Points of plot are different: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
 #'  }
 #'
 #' @importFrom htmlwidgets createWidget sizingPolicy shinyWidgetOutput shinyRenderWidget
@@ -136,6 +164,7 @@ multipleScatterPlot <- function(
   selectionPadId = NULL,
   controlWidgets = FALSE, 
   cssRules = NULL, 
+  scatterPlotProperties = NULL, 
   width = NULL, 
   height = NULL,
   elementId = NULL
@@ -162,7 +191,8 @@ multipleScatterPlot <- function(
       visibilityPadId = visibilityPadId,
       selectionPadId = selectionPadId,
       controlWidgets = controlWidgets,
-      cssRules = cssRules
+      cssRules = cssRules,
+      scatterPlotProperties = scatterPlotProperties
     )
   )
 
@@ -214,19 +244,21 @@ checkMspArgs <- function(args) {
   return (
     checkEventInputId(
       checkVisiblePlots(
-        checkCategoricalCS(
-          checkContinuousCS(
-            checkColumnLabels(
-              checkRegressionType(
-                checkDistribType(
-                  checkXAxisDim(
-                    checkYAxisDim(
-                      checkZAxisDim(
-                        checkColumnLabels(
-                          checkInputColumns(
-                            checkKeptColumns(
-                              checkCategorical(
-                                checkData(args)
+        checkScatterPlotProperties(
+          checkCategoricalCS(
+            checkContinuousCS(
+              checkColumnLabels(
+                checkRegressionType(
+                  checkDistribType(
+                    checkXAxisDim(
+                      checkYAxisDim(
+                        checkZAxisDim(
+                          checkColumnLabels(
+                            checkInputColumns(
+                              checkKeptColumns(
+                                checkCategorical(
+                                  checkData(args)
+                                )
                               )
                             )
                           )
@@ -449,7 +481,25 @@ checkCategoricalCS <- function(args) {
   }
   return(args)
 }
-  
+
+checkScatterPlotProperties <- function(args) {
+  if (!is.null(args$scatterPlotProperties) && !is.list(args$scatterPlotProperties)) {
+    message("'scatterPlotProperties' must be a list")
+    args["scatterPlotProperties"] <- list(NULL)
+  }
+  if (!is.null(args$scatterPlotProperties)) {
+    validKeys <- c("globalAlpha", "point", "regression")
+    unknownKeys <- setdiff(names(args$scatterPlotProperties), validKeys)
+    if (length(unknownKeys) != 0) {
+      message("'scatterPlotProperties' must be a list")
+      message(paste0("scatterPlotProperties constains invalid properties: ", toString(unknownKeys), 
+        ". Valid properties are:", toString(validKeys)))
+      args["scatterPlotProperties"] <- list(NULL)
+    }
+  }
+  return(args)
+}
+
 checkVisiblePlots <- function(args) {
   if (!is.null(args$visiblePlots) && !is.vector(args$visiblePlots)) {
     message("'visiblePlots' must be a vector")

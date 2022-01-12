@@ -16,8 +16,6 @@ namespace spm {
 
         static readonly cslTotalWidth = ScatterPlot.cslRight + ScatterPlot.cslLeft + ScatterPlot.cslWidth;
 
-        static readonly pointRadius = 2;
-
         static readonly INIT: UpdateType = 1;
 
         static readonly SHAPE: UpdateType = 1 << 1;
@@ -33,6 +31,8 @@ namespace spm {
         bindto: string;
 
         spData: SpData;
+
+        style: Style;
 
         index: number;
 
@@ -107,8 +107,9 @@ namespace spm {
 
         pickingReady: boolean = false;
         
-        constructor(spData: SpData, config: PlotConfig) {
+        constructor(spData: SpData, style: Style, config: PlotConfig) {
             this.spData = spData;
+            this.style = style;
 
             this.bindto = config.bindto;
             this.index = config.index;

@@ -66,7 +66,8 @@ HTMLWidgets.widget({
                     continuousCS: config.continuousCS,
                     categoricalCS: config.categoricalCS,
                     controlWidgets: controlWidgets,
-                    cssRules: config.cssRules
+                    cssRules: config.cssRules,
+                    scatterPlotProperties: config.scatterPlotProperties
                 });
             }, // End 'renderValue'
 

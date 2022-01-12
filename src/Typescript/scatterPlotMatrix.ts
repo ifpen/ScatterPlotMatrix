@@ -67,10 +67,11 @@ namespace spm {
     
         yVisibleDimIndex0: number = 0;
 
-        cssRules: Record<string, string | string[]> | null | undefined;
+        style: Style;
 
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
+            this.style = new Style(this.bindto);
             this.setSize(width, height);
         }
     
@@ -110,7 +111,7 @@ namespace spm {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
-            this.cssRules = config.cssRules;
+            this.style.initWith(config.cssRules, config.scatterPlotProperties);
             this.visibleDimsCount = 8;
             this.brushSlidersLinked = true;
             this.initData(config);
@@ -137,30 +138,6 @@ namespace spm {
             this.yBrushSlider.update();
 
             return this;
-        }
-    
-        private applyCssRules() {
-            if (this.cssRules) {
-                for (const [selector, declarations] of Object.entries(this.cssRules)) {
-                    const selection = d3.select(this.bindto).selectAll(selector);
-    
-                    const applyDeclaration = (declaration: string) => {
-                        const splitted = declaration.split(":");
-                        if (splitted.length === 2) {
-                            selection.style(splitted[0], splitted[1]);
-                        }
-                        else {
-                            console.error("Invalid CSS declaration:", declaration);
-                        }
-                    }
-                    if (Array.isArray(declarations)) {
-                        declarations.forEach(applyDeclaration);
-                    }
-                    if (typeof declarations === "string") {
-                        applyDeclaration(declarations);
-                    }
-                }
-            }
         }
     
         private hlGraph(targetPlot: ScatterPlot | CorrPlot | null) {
@@ -339,7 +316,7 @@ namespace spm {
         }
         
         private pushNewSP(i: number, j: number) {
-            const scatterPlot = new ScatterPlot(this.spData, { 
+            const scatterPlot = new ScatterPlot(this.spData, this.style, { 
                 bindto: this.bindto,
                 index: i + this.visibleDimsCount * j,
                 row: j, 
@@ -615,7 +592,7 @@ namespace spm {
 
             if (updateType & ScatterPlot.INIT) {
                 this.fixBrush();
-                this.applyCssRules();
+                this.style.applyCssRules();
             }
         }
     
@@ -1230,7 +1207,8 @@ namespace spm {
                 continuousCS: this.continuousCsId,
                 categoricalCS: this.categoricalCsId,
                 controlWidgets: controlWidgets,
-                cssRules: this.cssRules
+                cssRules: this.style.cssRules,
+                scatterPlotProperties: this.style.scatterPlotProperties
             };
         }
     }

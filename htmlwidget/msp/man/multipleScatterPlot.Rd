@@ -24,6 +24,7 @@ multipleScatterPlot(
   selectionPadId = NULL,
   controlWidgets = FALSE,
   cssRules = NULL,
+  scatterPlotProperties = NULL,
   width = NULL,
   height = NULL,
   elementId = NULL
@@ -97,6 +98,23 @@ default value is \code{FALSE}.}
 Must be a named list of the form list(selector = declarations), 
 where selector is a valid CSS selector and declarations is a string or vector of declarations.}
 
+\item{scatterPlotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
+Default value is \code{NULL} which is equivalent to:
+  list(
+      globalAlpha = 0.3,
+      point = list(
+        noCatColor = "#69b3a2",
+        radius = 2,
+        fadedColor = "#cccccc",
+        hlColor: "#000000"
+      ),
+      regression = list(
+        noCatColor = "#43665e",
+        allCatColor = "#69b3a2",
+        strokeWidth = 4
+      )
+    )}
+
 \item{width}{Integer in pixels defining the width of the widget.}
 
 \item{height}{Integer in pixels defining the height of the widget.}
@@ -143,6 +161,17 @@ htmlwidget for d3.js multiple scatter plot
        ".tick text" = c("fill: red", "font-size: 1.8em")
    ))
    # Background of plot is pink and text of axes ticks is red and greater
+
+   xAxisDim <- rep(colnames(iris), len = 9)
+   yAxisDim <- rep(colnames(iris), each = 2, len = 9)
+   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, scatterPlotProperties = list(
+     globalAlpha = 0.3,
+     point = list(
+       noCatColor = "DarkCyan",
+       radius = 4
+     )
+   ))
+   # Points of plot are different: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
  }
 
 }

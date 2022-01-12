@@ -70,7 +70,8 @@ HTMLWidgets.widget({
                     visibilityPadId: config.visibilityPadId,
                     selectionPadId: config.selectionPadId,
                     controlWidgets: controlWidgets,
-                    cssRules: config.cssRules
+                    cssRules: config.cssRules,
+                    scatterPlotProperties: config.scatterPlotProperties
                 });
             }, // End 'renderValue'
 

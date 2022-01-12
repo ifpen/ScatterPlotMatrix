@@ -122,3 +122,35 @@ scatterPlotMatrix(iris, zAxisDim = "Species", columnLabels = columnLabels)
 
 ![`columnLabels`](./snapshots/scatterPlotMatrix/columnLabels.png)
 
+## `cssRules` argument
+
+``` R
+library(scatterPlotMatrix)
+scatterPlotMatrix(iris, cssRules = list(
+    ".jitterZone" = "fill: pink", # Set background of plot to pink
+    ".tick text" = c("fill: red", "font-size: 1.8em") # Set text of axes ticks red and greater
+))
+# Apply CSS to the plot. CSS is a simple way to describe how elements on a web page should be displayed (position, colour, size, etc.). 
+```
+
+You can learn the basics at [W3Schools](https://www.w3schools.com/css/).
+You can learn how to examine and edit css at [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Tools/Page_Inspector/How_to/Open_the_Inspector) for Firexox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
+
+![`cssRules`](./snapshots/scatterPlotMatrix/cssRules.png)
+
+## `scatterPlotProperties` argument
+
+``` R
+scatterPlotMatrix(iris, scatterPlotProperties = list(
+  globalAlpha = 0.3, # Opacity value used for points et regressions representation
+  point = list(
+    noCatColor = "DarkCyan", # Color used when categories coloring is not active
+    radius = 4 # Radius used to draw points as circles
+  )
+))
+# Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
+# Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+```
+
+![`scatterPlotProperties`](./snapshots/scatterPlotMatrix/scatterPlotProperties.png)
+

@@ -130,7 +130,7 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("stroke-width", 4)
+                .attr("stroke-width", this.scatterPlot.style.scatterPlotProperties.regression.strokeWidth)
                 .style("visibility", "hidden")
                 .attr("stroke", (_data, i) => {
                     if (!(filtering & RegressionPlot.CUT_FILTER)) {
@@ -140,8 +140,8 @@ namespace spm {
                         return thisPlot.subColorScale(i);
                     }
                     return thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                        ? SpConst.NO_CAT_COLOR
-                        : SpConst.LIGHTER_NO_CAT_COLOR;
+                        ? this.scatterPlot.style.scatterPlotProperties.regression.noCatColor
+                        : this.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
                 })
                 .attr("x1", data => thisPlot.linearRegressionX1(data, filtering))
                 .attr("x2", data => thisPlot.linearRegressionX2(data, filtering))
@@ -284,7 +284,7 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("stroke-width", 4)
+                .attr("stroke-width", this.scatterPlot.style.scatterPlotProperties.regression.strokeWidth)
                 .style("visibility", "hidden")
                 .attr("stroke", (_data, i) => {
                     if (!(filtering & RegressionPlot.CUT_FILTER)) {
@@ -294,8 +294,8 @@ namespace spm {
                         return thisPlot.subColorScale(i);
                     }
                     return thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                        ? SpConst.NO_CAT_COLOR
-                        : SpConst.LIGHTER_NO_CAT_COLOR;
+                        ? this.scatterPlot.style.scatterPlotProperties.regression.noCatColor
+                        : this.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
                 })
                 .attr("d", function(data: RegressionData) {
                     const loessRegression = RegressionPlot.loessRegression(data, filtering);
@@ -482,8 +482,8 @@ namespace spm {
                     }
                     else {
                         context2d.strokeStyle = thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                            ? SpConst.NO_CAT_COLOR
-                            : SpConst.LIGHTER_NO_CAT_COLOR;
+                            ? thisPlot.scatterPlot.style.scatterPlotProperties.regression.noCatColor
+                            : thisPlot.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
                     }
                     context2d.stroke();
                 });

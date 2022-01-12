@@ -77,10 +77,6 @@ namespace spm {
         static readonly mouseModeList = [SpConst.tooltipMouse, SpConst.filterMouse, SpConst.zoomMouse];
 
         static readonly CAT_RATIO = 4;
-
-        static readonly NO_CAT_COLOR = "#43665e";
-
-        static readonly LIGHTER_NO_CAT_COLOR = "#69b3a2";
     }
 
     export type SpmConfig = {
@@ -100,6 +96,7 @@ namespace spm {
         categoricalCS: string | null | undefined;
         controlWidgets: boolean | null | undefined;
         cssRules: Record<string, string | string[]> | null | undefined;
+        scatterPlotProperties: ScatterPlotProperties;
     };
 
     export type MspConfig = {
@@ -122,6 +119,7 @@ namespace spm {
         selectionPadId: string | null | undefined;
         controlWidgets: boolean | null | undefined;
         cssRules: Record<string, string | string[]> | null | undefined;
+        scatterPlotProperties: ScatterPlotProperties;
     };
 
     export type Row = Record<string, number>;

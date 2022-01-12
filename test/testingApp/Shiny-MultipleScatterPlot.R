@@ -397,6 +397,13 @@ server <- function(input, output, session) {
       controlWidgets = NULL,
       cssRules = list(
         ".jitterZone" = "fill: pink"
+      ),
+      scatterPlotProperties = list(
+        globalAlpha = 0.3,
+        point = list(
+          noCatColor = "DarkCyan",
+          radius = 4
+        )
       )
     )
   })
@@ -480,7 +487,8 @@ server <- function(input, output, session) {
       categoricalCS = input$ConfigForDownload$categoricalCS,
       legendVisibility = input$ConfigForDownload$legendVisibility,
       controlWidgets = NULL,
-      cssRules = input$ConfigForDownload$cssRules
+      cssRules = input$ConfigForDownload$cssRules,
+      scatterPlotProperties = input$ConfigForDownload$scatterPlotProperties
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

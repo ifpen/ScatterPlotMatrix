@@ -68,7 +68,7 @@ namespace spm {
                     return pointColor
                 }
             }
-            return SpConst.LIGHTER_NO_CAT_COLOR;
+            return this.scatterPlot.style.scatterPlotProperties.point.noCatColor;
         }
 
         public drawCanvas(
@@ -107,31 +107,27 @@ namespace spm {
             const xPlot = -xScaleRange[0];
             const yPlot = -yScaleRange[1];
             
-            context2d.globalAlpha = 0.5;
+            context2d.globalAlpha = thisPlot.scatterPlot.style.scatterPlotProperties.globalAlpha;
 
             this.scatterPlot.spData.sampleData
+                .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
-                    if (thisPlot.scatterPlot.spData.cutRows[i]) {
-                        return;
-                    }
                     const cx = thisPlot.cx(row, i) + xPlot;
                     const cy = thisPlot.cy(row, i) + yPlot;
-                    const r = ScatterPlot.pointRadius;
+                    const r = thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
 
                     context2d.beginPath();
                     context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                    context2d.fillStyle = "#ccc";
+                    context2d.fillStyle = thisPlot.scatterPlot.style.scatterPlotProperties.point.fadedColor;
                     context2d.fill();
                 });
 
             this.scatterPlot.spData.sampleData
+                .filter((_row, i) => this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
-                    if (!thisPlot.scatterPlot.spData.cutRows[i]) {
-                        return;
-                    }
                     const cx = thisPlot.cx(row, i) + xPlot;
                     const cy = thisPlot.cy(row, i) + yPlot;
-                    const r = ScatterPlot.pointRadius;
+                    const r = thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
 
                     context2d.beginPath();
                     context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
@@ -160,11 +156,11 @@ namespace spm {
 
                 const cx = thisPlot.cx(row, i) + xPlot;
                 const cy = thisPlot.cy(row, i) + yPlot;
-                const r = 2*ScatterPlot.pointRadius;
+                const r = 2 * thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
 
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = "#000";
+                context2d.fillStyle = thisPlot.scatterPlot.style.scatterPlotProperties.point.hlColor;
                 context2d.fill();
             }
         }
@@ -196,9 +192,9 @@ namespace spm {
                     if (thisPlot.scatterPlot.spData.cutRows[i]) {
                         return;
                     }
-                    const size = 2 * ScatterPlot.pointRadius;
-                    const x = Math.round(thisPlot.cx(row, i) + xPlot - ScatterPlot.pointRadius);
-                    const y = Math.round(thisPlot.cy(row, i) + yPlot - ScatterPlot.pointRadius);
+                    const size = 2 * thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
+                    const x = Math.round(thisPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
+                    const y = Math.round(thisPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
 
                     context2d.beginPath();
                     context2d.rect(x, y, size, size);
@@ -211,9 +207,9 @@ namespace spm {
                     if (!thisPlot.scatterPlot.spData.cutRows[i]) {
                         return;
                     }
-                    const size = 2 * ScatterPlot.pointRadius;
-                    const x = Math.round(thisPlot.cx(row, i) + xPlot - ScatterPlot.pointRadius);
-                    const y = Math.round(thisPlot.cy(row, i) + yPlot - ScatterPlot.pointRadius);
+                    const size = 2 * thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
+                    const x = Math.round(thisPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
+                    const y = Math.round(thisPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
 
                     context2d.beginPath();
                     context2d.rect(x, y, size, size);

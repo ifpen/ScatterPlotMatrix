@@ -657,7 +657,7 @@ namespace spm {
         }
 
         private fillCollor(dataIndex: number, filtering: Filtering) {
-            return filtering & DistributionPlot.SUB_FILTER ? this.subColorScale(dataIndex) : SpConst.NO_CAT_COLOR;
+            return filtering & DistributionPlot.SUB_FILTER ? this.subColorScale(dataIndex) : "#43665e";
         }
 
         computePlot(

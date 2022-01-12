@@ -49,10 +49,11 @@ namespace spm {
     
         visibilityPad: VisibilityPad;
     
-        cssRules: Record<string, string | string[]> | null | undefined;
+        style: Style;
 
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
+            this.style = new Style(this.bindto);
             this.setSize(width, height);
     
             this.visibilityPad = new VisibilityPad(this);
@@ -89,7 +90,7 @@ namespace spm {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
-            this.cssRules = config.cssRules;
+            this.style.initWith(config.cssRules, config.scatterPlotProperties);
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             
@@ -114,30 +115,6 @@ namespace spm {
             this.selectionPad.sendSelectionEvent();
     
             return this;
-        }
-    
-        private applyCssRules() {
-            if (this.cssRules) {
-                for (const [selector, declarations] of Object.entries(this.cssRules)) {
-                    const selection = d3.select(this.bindto).selectAll(selector);
-    
-                    const applyDeclaration = (declaration: string) => {
-                        const splitted = declaration.split(":");
-                        if (splitted.length === 2) {
-                            selection.style(splitted[0], splitted[1]);
-                        }
-                        else {
-                            console.error("Invalid CSS declaration:", declaration);
-                        }
-                    }
-                    if (Array.isArray(declarations)) {
-                        declarations.forEach(applyDeclaration);
-                    }
-                    if (typeof declarations === "string") {
-                        applyDeclaration(declarations);
-                    }
-                }
-            }
         }
     
         on<T extends EventTarget>(
@@ -281,26 +258,29 @@ namespace spm {
         }
         
         private pushNewSP(i: number, j: number) {
-            const scatterPlot = new ScatterPlot(this.spData, { 
-                bindto: this.bindto,
-                index: i + MultipleScatterPlot.grid.nCol * j,
-                row: j, 
-                col: i, 
-                regressionType: this.regressionType,
-                mouseMode: this.mouseMode,
-                continuousCsId: this.continuousCsId,
-                categoricalCsId: this.categoricalCsId,
-                distribVisibility: this.distribVisibility,
-                distribType: this.distribType,
-                corrPlotType: "unused",
-                corrPlotCsId: "unused",
-                axisVisibility: { 
-                    xTitle: true,
-                    xValues: true,
-                    yTitle: true,
-                    yValues: true
+            const scatterPlot = new ScatterPlot(
+                this.spData, 
+                this.style, { 
+                    bindto: this.bindto,
+                    index: i + MultipleScatterPlot.grid.nCol * j,
+                    row: j, 
+                    col: i, 
+                    regressionType: this.regressionType,
+                    mouseMode: this.mouseMode,
+                    continuousCsId: this.continuousCsId,
+                    categoricalCsId: this.categoricalCsId,
+                    distribVisibility: this.distribVisibility,
+                    distribType: this.distribType,
+                    corrPlotType: "unused",
+                    corrPlotCsId: "unused",
+                    axisVisibility: { 
+                        xTitle: true,
+                        xValues: true,
+                        yTitle: true,
+                        yValues: true
+                    }
                 }
-            });
+            );
             this.scatterPlotList.push(scatterPlot);
         }
     
@@ -466,7 +446,7 @@ namespace spm {
     
             if (updateType & ScatterPlot.INIT) {
                 this.fixBrush();
-                this.applyCssRules();
+                this.style.applyCssRules();
             }
     }
     
@@ -820,7 +800,8 @@ namespace spm {
                 visibilityPadId: "",
                 selectionPadId: "",
                 controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
-                cssRules: this.cssRules
+                cssRules: this.style.cssRules,
+                scatterPlotProperties: this.style.scatterPlotProperties
             };
         }
     }

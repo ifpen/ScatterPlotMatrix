@@ -1714,7 +1714,7 @@ var spm;
             }
         }
         fillCollor(dataIndex, filtering) {
-            return filtering & DistributionPlot.SUB_FILTER ? this.subColorScale(dataIndex) : spm.SpConst.NO_CAT_COLOR;
+            return filtering & DistributionPlot.SUB_FILTER ? this.subColorScale(dataIndex) : "#43665e";
         }
         computePlot(zColumn, violinCatDescription) {
             this.zColumn = zColumn;
@@ -1824,6 +1824,7 @@ var spm;
             this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
             this.dispatch = d3.dispatch(MultipleScatterPlot.PLOT_EVENT);
             this.bindto = "#" + id;
+            this.style = new spm.Style(this.bindto);
             this.setSize(width, height);
             this.visibilityPad = new spm.VisibilityPad(this);
             this.selectionPad = new spm.SelectionPad(this);
@@ -1852,7 +1853,7 @@ var spm;
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
-            this.cssRules = config.cssRules;
+            this.style.initWith(config.cssRules, config.scatterPlotProperties);
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             this.buildMainDomElements(config);
@@ -1872,28 +1873,6 @@ var spm;
             this.updatePlots(spm.ScatterPlot.INIT);
             this.selectionPad.sendSelectionEvent();
             return this;
-        }
-        applyCssRules() {
-            if (this.cssRules) {
-                for (const [selector, declarations] of Object.entries(this.cssRules)) {
-                    const selection = d3.select(this.bindto).selectAll(selector);
-                    const applyDeclaration = (declaration) => {
-                        const splitted = declaration.split(":");
-                        if (splitted.length === 2) {
-                            selection.style(splitted[0], splitted[1]);
-                        }
-                        else {
-                            console.error("Invalid CSS declaration:", declaration);
-                        }
-                    };
-                    if (Array.isArray(declarations)) {
-                        declarations.forEach(applyDeclaration);
-                    }
-                    if (typeof declarations === "string") {
-                        applyDeclaration(declarations);
-                    }
-                }
-            }
         }
         on(type, callback) {
             // @ts-ignore
@@ -2017,7 +1996,7 @@ var spm;
             });
         }
         pushNewSP(i, j) {
-            const scatterPlot = new spm.ScatterPlot(this.spData, {
+            const scatterPlot = new spm.ScatterPlot(this.spData, this.style, {
                 bindto: this.bindto,
                 index: i + MultipleScatterPlot.grid.nCol * j,
                 row: j,
@@ -2179,7 +2158,7 @@ var spm;
             mspGroup.selectAll(".cslGroup").style("display", this.legendVisibility ? "block" : "none");
             if (updateType & spm.ScatterPlot.INIT) {
                 this.fixBrush();
-                this.applyCssRules();
+                this.style.applyCssRules();
             }
         }
         xScatterPlot(plot) {
@@ -2479,7 +2458,8 @@ var spm;
                 visibilityPadId: "",
                 selectionPadId: "",
                 controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
-                cssRules: this.cssRules
+                cssRules: this.style.cssRules,
+                scatterPlotProperties: this.style.scatterPlotProperties
             };
         }
     }
@@ -2551,7 +2531,7 @@ var spm;
                     return pointColor;
                 }
             }
-            return spm.SpConst.LIGHTER_NO_CAT_COLOR;
+            return this.scatterPlot.style.scatterPlotProperties.point.noCatColor;
         }
         drawCanvas(picking, plotSelection) {
             if (picking) {
@@ -2579,28 +2559,24 @@ var spm;
             const yScaleRange = this.scatterPlot.yScale.range();
             const xPlot = -xScaleRange[0];
             const yPlot = -yScaleRange[1];
-            context2d.globalAlpha = 0.5;
+            context2d.globalAlpha = thisPlot.scatterPlot.style.scatterPlotProperties.globalAlpha;
             this.scatterPlot.spData.sampleData
+                .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
-                if (thisPlot.scatterPlot.spData.cutRows[i]) {
-                    return;
-                }
                 const cx = thisPlot.cx(row, i) + xPlot;
                 const cy = thisPlot.cy(row, i) + yPlot;
-                const r = spm.ScatterPlot.pointRadius;
+                const r = thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = "#ccc";
+                context2d.fillStyle = thisPlot.scatterPlot.style.scatterPlotProperties.point.fadedColor;
                 context2d.fill();
             });
             this.scatterPlot.spData.sampleData
+                .filter((_row, i) => this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
-                if (!thisPlot.scatterPlot.spData.cutRows[i]) {
-                    return;
-                }
                 const cx = thisPlot.cx(row, i) + xPlot;
                 const cy = thisPlot.cy(row, i) + yPlot;
-                const r = spm.ScatterPlot.pointRadius;
+                const r = thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
                 context2d.fillStyle = thisPlot.pointColor(row);
@@ -2624,10 +2600,10 @@ var spm;
                 const row = this.scatterPlot.spData.sampleData[i];
                 const cx = thisPlot.cx(row, i) + xPlot;
                 const cy = thisPlot.cy(row, i) + yPlot;
-                const r = 2 * spm.ScatterPlot.pointRadius;
+                const r = 2 * thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = "#000";
+                context2d.fillStyle = thisPlot.scatterPlot.style.scatterPlotProperties.point.hlColor;
                 context2d.fill();
             }
         }
@@ -2654,9 +2630,9 @@ var spm;
                 if (thisPlot.scatterPlot.spData.cutRows[i]) {
                     return;
                 }
-                const size = 2 * spm.ScatterPlot.pointRadius;
-                const x = Math.round(thisPlot.cx(row, i) + xPlot - spm.ScatterPlot.pointRadius);
-                const y = Math.round(thisPlot.cy(row, i) + yPlot - spm.ScatterPlot.pointRadius);
+                const size = 2 * thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
+                const x = Math.round(thisPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
+                const y = Math.round(thisPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
                 context2d.beginPath();
                 context2d.rect(x, y, size, size);
                 context2d.fillStyle = PointsPlot.pickingColor(i);
@@ -2667,9 +2643,9 @@ var spm;
                 if (!thisPlot.scatterPlot.spData.cutRows[i]) {
                     return;
                 }
-                const size = 2 * spm.ScatterPlot.pointRadius;
-                const x = Math.round(thisPlot.cx(row, i) + xPlot - spm.ScatterPlot.pointRadius);
-                const y = Math.round(thisPlot.cy(row, i) + yPlot - spm.ScatterPlot.pointRadius);
+                const size = 2 * thisPlot.scatterPlot.style.scatterPlotProperties.point.radius;
+                const x = Math.round(thisPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
+                const y = Math.round(thisPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.scatterPlotProperties.point.radius);
                 context2d.beginPath();
                 context2d.rect(x, y, size, size);
                 context2d.fillStyle = PointsPlot.pickingColor(i);
@@ -2820,7 +2796,7 @@ var spm;
             }
             plotGroup.selectAll("line").data(dataList)
                 .join(enter => enter.append("line"), update => update, exit => exit.remove())
-                .attr("stroke-width", 4)
+                .attr("stroke-width", this.scatterPlot.style.scatterPlotProperties.regression.strokeWidth)
                 .style("visibility", "hidden")
                 .attr("stroke", (_data, i) => {
                 if (!(filtering & RegressionPlot.CUT_FILTER)) {
@@ -2830,8 +2806,8 @@ var spm;
                     return thisPlot.subColorScale(i);
                 }
                 return thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                    ? spm.SpConst.NO_CAT_COLOR
-                    : spm.SpConst.LIGHTER_NO_CAT_COLOR;
+                    ? this.scatterPlot.style.scatterPlotProperties.regression.noCatColor
+                    : this.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
             })
                 .attr("x1", data => thisPlot.linearRegressionX1(data, filtering))
                 .attr("x2", data => thisPlot.linearRegressionX2(data, filtering))
@@ -2930,7 +2906,7 @@ var spm;
             }
             plotGroup.selectAll("path").data(dataList)
                 .join(enter => enter.append("path"), update => update, exit => exit.remove())
-                .attr("stroke-width", 4)
+                .attr("stroke-width", this.scatterPlot.style.scatterPlotProperties.regression.strokeWidth)
                 .style("visibility", "hidden")
                 .attr("stroke", (_data, i) => {
                 if (!(filtering & RegressionPlot.CUT_FILTER)) {
@@ -2940,8 +2916,8 @@ var spm;
                     return thisPlot.subColorScale(i);
                 }
                 return thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                    ? spm.SpConst.NO_CAT_COLOR
-                    : spm.SpConst.LIGHTER_NO_CAT_COLOR;
+                    ? this.scatterPlot.style.scatterPlotProperties.regression.noCatColor
+                    : this.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
             })
                 .attr("d", function (data) {
                 const loessRegression = RegressionPlot.loessRegression(data, filtering);
@@ -3091,8 +3067,8 @@ var spm;
                 }
                 else {
                     context2d.strokeStyle = thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                        ? spm.SpConst.NO_CAT_COLOR
-                        : spm.SpConst.LIGHTER_NO_CAT_COLOR;
+                        ? thisPlot.scatterPlot.style.scatterPlotProperties.regression.noCatColor
+                        : thisPlot.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
                 }
                 context2d.stroke();
             });
@@ -3234,7 +3210,7 @@ var spm;
 var spm;
 (function (spm) {
     class ScatterPlot {
-        constructor(spData, config) {
+        constructor(spData, style, config) {
             this.xPlot = 0;
             this.yPlot = 0;
             this.width = 0;
@@ -3258,6 +3234,7 @@ var spm;
             this.verViolinPlots = [];
             this.pickingReady = false;
             this.spData = spData;
+            this.style = style;
             this.bindto = config.bindto;
             this.index = config.index;
             this.xColumn = spData.columns[spData.dimensions[0]];
@@ -4089,7 +4066,6 @@ var spm;
     ScatterPlot.cslLeft = 10;
     ScatterPlot.cslWidth = 20;
     ScatterPlot.cslTotalWidth = ScatterPlot.cslRight + ScatterPlot.cslLeft + ScatterPlot.cslWidth;
-    ScatterPlot.pointRadius = 2;
     ScatterPlot.INIT = 1;
     ScatterPlot.SHAPE = 1 << 1;
     ScatterPlot.PALETTE = 1 << 2;
@@ -4131,6 +4107,7 @@ var spm;
             this.xVisibleDimIndex0 = 0;
             this.yVisibleDimIndex0 = 0;
             this.bindto = "#" + id;
+            this.style = new spm.Style(this.bindto);
             this.setSize(width, height);
         }
         resize(width, height) {
@@ -4163,7 +4140,7 @@ var spm;
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
-            this.cssRules = config.cssRules;
+            this.style.initWith(config.cssRules, config.scatterPlotProperties);
             this.visibleDimsCount = 8;
             this.brushSlidersLinked = true;
             this.initData(config);
@@ -4185,28 +4162,6 @@ var spm;
             this.xBrushSlider.update();
             this.yBrushSlider.update();
             return this;
-        }
-        applyCssRules() {
-            if (this.cssRules) {
-                for (const [selector, declarations] of Object.entries(this.cssRules)) {
-                    const selection = d3.select(this.bindto).selectAll(selector);
-                    const applyDeclaration = (declaration) => {
-                        const splitted = declaration.split(":");
-                        if (splitted.length === 2) {
-                            selection.style(splitted[0], splitted[1]);
-                        }
-                        else {
-                            console.error("Invalid CSS declaration:", declaration);
-                        }
-                    };
-                    if (Array.isArray(declarations)) {
-                        declarations.forEach(applyDeclaration);
-                    }
-                    if (typeof declarations === "string") {
-                        applyDeclaration(declarations);
-                    }
-                }
-            }
         }
         hlGraph(targetPlot) {
             this.scatterPlotList.forEach(plot => {
@@ -4363,7 +4318,7 @@ var spm;
             });
         }
         pushNewSP(i, j) {
-            const scatterPlot = new spm.ScatterPlot(this.spData, {
+            const scatterPlot = new spm.ScatterPlot(this.spData, this.style, {
                 bindto: this.bindto,
                 index: i + this.visibleDimsCount * j,
                 row: j,
@@ -4605,7 +4560,7 @@ var spm;
             mspGroup.selectAll(".cslGroup").style("display", "none");
             if (updateType & spm.ScatterPlot.INIT) {
                 this.fixBrush();
-                this.applyCssRules();
+                this.style.applyCssRules();
             }
         }
         initColHeaders() {
@@ -5129,7 +5084,8 @@ var spm;
                 continuousCS: this.continuousCsId,
                 categoricalCS: this.categoricalCsId,
                 controlWidgets: controlWidgets,
-                cssRules: this.cssRules
+                cssRules: this.style.cssRules,
+                scatterPlotProperties: this.style.scatterPlotProperties
             };
         }
     }
@@ -5444,8 +5400,6 @@ var spm;
     };
     SpConst.mouseModeList = [SpConst.tooltipMouse, SpConst.filterMouse, SpConst.zoomMouse];
     SpConst.CAT_RATIO = 4;
-    SpConst.NO_CAT_COLOR = "#43665e";
-    SpConst.LIGHTER_NO_CAT_COLOR = "#69b3a2";
     spm.SpConst = SpConst;
 })(spm || (spm = {}));
 // eslint-disable-next-line no-unused-vars
@@ -5603,6 +5557,156 @@ var spm;
     SpData.HL_POINT_EVENT = "hlPointEvent";
     SpData.HL_GRAPH_EVENT = "hlGraphEvent";
     spm.SpData = SpData;
+})(spm || (spm = {}));
+// eslint-disable-next-line no-unused-vars
+var spm;
+(function (spm) {
+    class Style {
+        constructor(bindto) {
+            this.scatterPlotProperties = {
+                /** Opacity value used for points et regressions representation */
+                globalAlpha: 0.5,
+                point: {
+                    /** Color used when a point is faded (because filtered by cutoffs) */
+                    fadedColor: "#cccccc",
+                    /** Color used when a point is to hightlight (mouse hover) */
+                    hlColor: "#000000",
+                    /** Radius used to draw points as circles */
+                    radius: 2,
+                    /** Color used when categories coloring is not active */
+                    noCatColor: "#69b3a2"
+                },
+                regression: {
+                    /** Color used when categories coloring is not active */
+                    noCatColor: "#43665e",
+                    /** Color used when categories coloring is active */
+                    allCatColor: "#69b3a2",
+                    /** Width of path stroke */
+                    strokeWidth: 4
+                }
+            };
+            this.bindto = bindto;
+        }
+        initWith(cssRules, scatterPlotProperties) {
+            this.cssRules = cssRules;
+            if (scatterPlotProperties) {
+                if (typeof scatterPlotProperties.globalAlpha !== "undefined") {
+                    if (Style.isValidAlpha(scatterPlotProperties.globalAlpha)) {
+                        this.scatterPlotProperties.globalAlpha = +scatterPlotProperties.globalAlpha;
+                    }
+                    else {
+                        console.error(`scatterPlotProperties.point.globalAlpha ${scatterPlotProperties.globalAlpha} is invalid`);
+                    }
+                }
+            }
+            if (scatterPlotProperties && scatterPlotProperties.point) {
+                this.initPointPlotPropertiesWith(scatterPlotProperties.point);
+            }
+            if (scatterPlotProperties && scatterPlotProperties.regression) {
+                this.initRegressionPlotPropertiesWith(scatterPlotProperties.regression);
+            }
+        }
+        initPointPlotPropertiesWith(pointPlotProperties) {
+            if (typeof pointPlotProperties.fadedColor !== "undefined") {
+                if (Style.isValidColor(pointPlotProperties.fadedColor)) {
+                    this.scatterPlotProperties.point.fadedColor = pointPlotProperties.fadedColor;
+                }
+                else {
+                    console.error(`scatterPlotProperties.point.fadedColor ${pointPlotProperties.fadedColor} is invalid`);
+                }
+            }
+            if (typeof pointPlotProperties.hlColor !== "undefined") {
+                if (Style.isValidColor(pointPlotProperties.hlColor)) {
+                    this.scatterPlotProperties.point.hlColor = pointPlotProperties.hlColor;
+                }
+                else {
+                    console.error(`scatterPlotProperties.point.hlColor ${pointPlotProperties.hlColor} is invalid`);
+                }
+            }
+            if (typeof pointPlotProperties.radius !== "undefined") {
+                if (Style.isPositiveNumber(pointPlotProperties.radius)) {
+                    this.scatterPlotProperties.point.radius = +pointPlotProperties.radius;
+                }
+                else {
+                    console.error(`scatterPlotProperties.point.radius ${pointPlotProperties.radius} is invalid`);
+                }
+            }
+            if (typeof pointPlotProperties.noCatColor !== "undefined") {
+                if (Style.isValidColor(pointPlotProperties.noCatColor)) {
+                    this.scatterPlotProperties.point.noCatColor = pointPlotProperties.noCatColor;
+                }
+                else {
+                    console.error(`scatterPlotProperties.point.noCatColor ${pointPlotProperties.noCatColor} is invalid`);
+                }
+            }
+        }
+        initRegressionPlotPropertiesWith(regressionPlotProperties) {
+            if (typeof regressionPlotProperties.noCatColor !== "undefined") {
+                if (Style.isValidColor(regressionPlotProperties.noCatColor)) {
+                    this.scatterPlotProperties.regression.noCatColor = regressionPlotProperties.noCatColor;
+                }
+                else {
+                    console.error(`scatterPlotProperties.regression.noCatColor ${regressionPlotProperties.noCatColor} is invalid`);
+                }
+            }
+            if (typeof regressionPlotProperties.allCatColor !== "undefined") {
+                if (Style.isValidColor(regressionPlotProperties.allCatColor)) {
+                    this.scatterPlotProperties.regression.allCatColor = regressionPlotProperties.allCatColor;
+                }
+                else {
+                    console.error(`scatterPlotProperties.regression.allCatColor ${regressionPlotProperties.allCatColor} is invalid`);
+                }
+            }
+            if (typeof regressionPlotProperties.strokeWidth !== "undefined") {
+                if (Style.isPositiveNumber(regressionPlotProperties.strokeWidth)) {
+                    this.scatterPlotProperties.regression.strokeWidth = +regressionPlotProperties.strokeWidth;
+                }
+                else {
+                    console.error(`scatterPlotProperties.regression.strokeWidth ${regressionPlotProperties.strokeWidth} is invalid`);
+                }
+            }
+        }
+        static isValidColor(colorSpecifier) {
+            return colorSpecifier !== null && d3.color(colorSpecifier) !== null;
+        }
+        static isValidAlpha(value) {
+            if (value) {
+                const valueAsNumber = +value;
+                return valueAsNumber >= 0 && valueAsNumber <= 1 && valueAsNumber.toString(10) === value.toString(10);
+            }
+            return false;
+        }
+        static isPositiveNumber(value) {
+            if (value) {
+                const valueAsNumber = +value;
+                return valueAsNumber >= 0 && valueAsNumber.toString(10) === value.toString(10);
+            }
+            return false;
+        }
+        applyCssRules() {
+            if (this.cssRules) {
+                for (const [selector, declarations] of Object.entries(this.cssRules)) {
+                    const selection = d3.select(this.bindto).selectAll(selector);
+                    const applyDeclaration = (declaration) => {
+                        const splitted = declaration.split(":");
+                        if (splitted.length === 2) {
+                            selection.style(splitted[0], splitted[1]);
+                        }
+                        else {
+                            console.error("Invalid CSS declaration:", declaration);
+                        }
+                    };
+                    if (Array.isArray(declarations)) {
+                        declarations.forEach(applyDeclaration);
+                    }
+                    if (typeof declarations === "string") {
+                        applyDeclaration(declarations);
+                    }
+                }
+            }
+        }
+    }
+    spm.Style = Style;
 })(spm || (spm = {}));
 // eslint-disable-next-line no-unused-vars
 var spm;
