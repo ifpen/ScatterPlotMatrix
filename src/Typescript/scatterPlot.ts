@@ -799,17 +799,18 @@ namespace spm {
 
             if (updateType & ScatterPlot.INIT || !this.brush) {
                 this.brush = d3.brush<ScatterPlot>()
-                    // .on("start", () => {
-                    // })
+                    // When the brush moves (such as on mousemove), brush is dragged or a brush corner is moved
                     .on("brush", () => {
                         const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
                         thisPlot.brushmove(brushZone);
                     })
+                    // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
                     .on("end", () => { 
                         const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
                         thisPlot.brushend(brushZone);
                     });
 
+                // Set brushable area
                 const xExtent = [
                     thisPlot.xScale.range()[0],
                     thisPlot.yScale.range()[1]
@@ -821,14 +822,22 @@ namespace spm {
 
                 this.brush.extent([xExtent, yExtent]);
                 
+                // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
                 spArea.call(this.brush);
             }
             if (thisPlot.mouseMode === SpConst.filterMouse.key 
                 && this.xRowFilter.contCutoffs
                 && this.yRowFilter.contCutoffs) {
-                const xExtent = d3.extent(this.xRowFilter.contCutoffs[0].map(thisPlot.xScale).map(ScatterPlot.undef2Nan));
-                const yExtent = d3.extent(this.yRowFilter.contCutoffs[0].map(thisPlot.yScale).map(ScatterPlot.undef2Nan));
-                spArea.call(this.brush.move, [[xExtent[0], yExtent[0]], [xExtent[1], yExtent[1]]]);
+                // Restore the brush selection
+                const xSelection = this.xRowFilter.contCutoffs[0]
+                    .map(thisPlot.xScale)
+                    .map(ScatterPlot.undef2Nan)
+                    .sort((a, b) => a - b);
+                const ySelection = this.yRowFilter.contCutoffs[0]
+                    .map(thisPlot.yScale)
+                    .map(ScatterPlot.undef2Nan)
+                    .sort((a, b) => a - b);
+                spArea.call(this.brush.move, [[xSelection[0], ySelection[0]], [xSelection[1], ySelection[1]]]);
             }
         }
 
@@ -888,7 +897,8 @@ namespace spm {
                     this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
                     this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
 
-                    plotSelection.select<SVGGElement>(".spArea").call(this.brush.move, null);
+                    // Remove the brush selection
+                    plotSelection.select<SVGGElement>(".spArea").call(this.brush.clear);
                 } else {
                     this.xScale.domain(this.xColumn.domain());
                     this.yScale.domain(this.yColumn.domain());

@@ -331,13 +331,13 @@ namespace spm {
 
             if (updateType & DiagPlot.INIT || !this.brush) {
                 this.brush = d3.brush<DiagPlot>()
-                    // .on("start", () => {
-                    // })
+                    // At the end of a brush gesture (such as on mouseup), apply an action according to 'mouseMode'
                     .on("end", () => { 
                         const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
                         thisPlot.brushend(brushZone);
                     });
 
+                // Set brushable area
                 const xExtent = [
                     thisPlot.xScale.range()[0],
                     thisPlot.yScale.range()[1]
@@ -349,6 +349,7 @@ namespace spm {
 
                 this.brush.extent([xExtent, yExtent]);
                 
+                // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
                 spArea.call(this.brush);
             }
         }
@@ -373,7 +374,8 @@ namespace spm {
                     this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
                     this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
 
-                    plotSelection.select<SVGGElement>(".spArea").call(this.brush.move, null);
+                    // Remove the brush selection
+                    plotSelection.select<SVGGElement>(".spArea").call(this.brush.clear);
                 } else {
                     this.xScale.domain(this.xColumn.domain());
                     if (this.distribPlot) {

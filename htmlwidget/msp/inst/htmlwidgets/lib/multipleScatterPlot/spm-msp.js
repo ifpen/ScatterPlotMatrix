@@ -7,6 +7,7 @@ var spm;
             this.xOriented = false;
             this.dimIndexScale = d3.scalePoint();
             this.dimIndexScaleInvertFn = d3.scaleQuantize();
+            this.inSelectionDrag = false;
             this.scatterPlotMatrix = scatterPlotMatrix;
             this.xOriented = xOriented;
             this.sliderClass = this.xOriented ? "xSlider" : "ySlider";
@@ -144,14 +145,31 @@ var spm;
             d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .locatorLine`).style("display", "none");
             d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
         }
-        // eslint-disable-next-line max-lines-per-function
         createBrush() {
             const thisBS = this;
-            let inSelectionDrag;
+            this.inSelectionDrag = false;
             d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
                 .attr("class", "brushDim")
-                .call(this.buildBrushBehavior()
+                // Call 'd3.brushX/Y()' to create the SVG elements necessary to display the brush selection and to receive input events for interaction
+                .call(this.brushBehavior())
+                // Listen mouve events of 'overlay' group to center brush (if clicked) or show a tooltip
+                .call(g => g.select(".overlay")
+                // @ts-ignore
+                .on("mousedown touchstart", function () { thisBS.mouseDown(d3.mouse(this)); })
+                // @ts-ignore
+                .on("mousemove", function () { thisBS.mouseMove(d3.mouse(this)); })
+                // @ts-ignore
+                .on("mouseout", function () { thisBS.mouseExit(d3.mouse(this)); }))
+                // Listen mouve events of 'selection' group to update 'drag' flag
+                .call(g => g.select(".selection")
+                .on("mousedown", function () { thisBS.inSelectionDrag = true; })
+                .on("mouseup", function () { thisBS.inSelectionDrag = false; }));
+        }
+        brushBehavior() {
+            const thisBS = this;
+            return this.buildBrushBehavior()
                 .handleSize(4)
+                // Set brushable area
                 .extent(this.xOriented
                 ? [
                     [0, -10],
@@ -161,9 +179,11 @@ var spm;
                     [-10, 0],
                     [10, thisBS.scatterPlotMatrix.height]
                 ])
+                // When the brush moves (such as on mousemove), brush is dragged or a brush bound is moved
                 .on("brush", function () {
                 const selection = d3.event.selection;
-                if (inSelectionDrag) {
+                if (thisBS.inSelectionDrag) {
+                    // if brush is dragged, use 'centerBrush' to keep unchanged the number of selected columns
                     const brushCenter = (selection[0] + selection[1]) / 2.0;
                     const centerIndex = thisBS.dimIndexScaleInvertFn(brushCenter);
                     if (centerIndex) {
@@ -180,21 +200,12 @@ var spm;
                 }
                 thisBS.adjustOtherBrushSelection();
             })
+                // At the end of a brush gesture (such as on mouseup), adjust brush selection
                 .on("end", function () {
-                inSelectionDrag = false;
+                thisBS.inSelectionDrag = false;
                 thisBS.adjustBrushSelection();
                 thisBS.adjustOtherBrushSelection();
-            }))
-                .call(g => g.select(".overlay")
-                // @ts-ignore
-                .on("mousedown touchstart", function () { thisBS.mouseDown(d3.mouse(this)); })
-                // @ts-ignore
-                .on("mousemove", function () { thisBS.mouseMove(d3.mouse(this)); })
-                // @ts-ignore
-                .on("mouseout", function () { thisBS.mouseExit(d3.mouse(this)); }))
-                .call(g => g.select(".selection")
-                .on("mousedown", function () { inSelectionDrag = true; })
-                .on("mouseup", function () { inSelectionDrag = false; }));
+            });
         }
         adjustBrushSelection() {
             // Adjust brush selection (to make it corresponds to the limits of the bands associated to each column)
@@ -993,12 +1004,12 @@ var spm;
             const spArea = plotSelection.select(".spArea");
             if (updateType & DiagPlot.INIT || !this.brush) {
                 this.brush = d3.brush()
-                    // .on("start", () => {
-                    // })
+                    // At the end of a brush gesture (such as on mouseup), apply an action according to 'mouseMode'
                     .on("end", () => {
                     const brushZone = d3.event.selection;
                     thisPlot.brushend(brushZone);
                 });
+                // Set brushable area
                 const xExtent = [
                     thisPlot.xScale.range()[0],
                     thisPlot.yScale.range()[1]
@@ -1008,6 +1019,7 @@ var spm;
                     thisPlot.yScale.range()[0]
                 ];
                 this.brush.extent([xExtent, yExtent]);
+                // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
                 spArea.call(this.brush);
             }
         }
@@ -1029,7 +1041,8 @@ var spm;
                 if (brushZone) {
                     this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
                     this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
-                    plotSelection.select(".spArea").call(this.brush.move, null);
+                    // Remove the brush selection
+                    plotSelection.select(".spArea").call(this.brush.clear);
                 }
                 else {
                     this.xScale.domain(this.xColumn.domain());
@@ -3788,16 +3801,17 @@ var spm;
             const spArea = plotSelection.select(".spArea");
             if (updateType & ScatterPlot.INIT || !this.brush) {
                 this.brush = d3.brush()
-                    // .on("start", () => {
-                    // })
+                    // When the brush moves (such as on mousemove), brush is dragged or a brush corner is moved
                     .on("brush", () => {
                     const brushZone = d3.event.selection;
                     thisPlot.brushmove(brushZone);
                 })
+                    // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
                     .on("end", () => {
                     const brushZone = d3.event.selection;
                     thisPlot.brushend(brushZone);
                 });
+                // Set brushable area
                 const xExtent = [
                     thisPlot.xScale.range()[0],
                     thisPlot.yScale.range()[1]
@@ -3807,14 +3821,16 @@ var spm;
                     thisPlot.yScale.range()[0]
                 ];
                 this.brush.extent([xExtent, yExtent]);
+                // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
                 spArea.call(this.brush);
             }
             if (thisPlot.mouseMode === spm.SpConst.filterMouse.key
                 && this.xRowFilter.contCutoffs
                 && this.yRowFilter.contCutoffs) {
-                const xExtent = d3.extent(this.xRowFilter.contCutoffs[0].map(thisPlot.xScale).map(ScatterPlot.undef2Nan));
-                const yExtent = d3.extent(this.yRowFilter.contCutoffs[0].map(thisPlot.yScale).map(ScatterPlot.undef2Nan));
-                spArea.call(this.brush.move, [[xExtent[0], yExtent[0]], [xExtent[1], yExtent[1]]]);
+                // Restore the brush selection
+                const xSelection = this.xRowFilter.contCutoffs[0].map(thisPlot.xScale).map(ScatterPlot.undef2Nan).sort();
+                const ySelection = this.yRowFilter.contCutoffs[0].map(thisPlot.yScale).map(ScatterPlot.undef2Nan).sort();
+                spArea.call(this.brush.move, [[xSelection[0], ySelection[0]], [xSelection[1], ySelection[1]]]);
             }
         }
         // Highlight the selected points.
@@ -3868,7 +3884,8 @@ var spm;
                 if (brushZone) {
                     this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
                     this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
-                    plotSelection.select(".spArea").call(this.brush.move, null);
+                    // Remove the brush selection
+                    plotSelection.select(".spArea").call(this.brush.clear);
                 }
                 else {
                     this.xScale.domain(this.xColumn.domain());

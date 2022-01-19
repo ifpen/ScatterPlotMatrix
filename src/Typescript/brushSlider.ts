@@ -12,6 +12,8 @@ namespace spm {
 
         sliderClass: string;
 
+        inSelectionDrag: boolean = false;
+
         constructor(scatterPlotMatrix: ScatterPlotMatrix, xOriented: boolean) {
             this.scatterPlotMatrix = scatterPlotMatrix;
             this.xOriented = xOriented;
@@ -190,52 +192,15 @@ namespace spm {
             d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
         }
         
-        // eslint-disable-next-line max-lines-per-function
         private createBrush() {
             const thisBS = this;
-            let inSelectionDrag: boolean;
+            this.inSelectionDrag = false;
 
-            d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
+            d3.select<SVGGElement, any>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
                 .attr("class", "brushDim")
-                .call(
-                    this.buildBrushBehavior()
-                        .handleSize(4)
-                        .extent(this.xOriented
-                            ? [
-                                [0, -10],
-                                [thisBS.scatterPlotMatrix.width, 10]
-                            ]
-                            : [
-                                [-10, 0],
-                                [10, thisBS.scatterPlotMatrix.height]
-                            ]
-                        )
-                        .on("brush", function() {
-                            const selection = d3.event.selection as [number, number];
-                            if (inSelectionDrag) {
-                                const brushCenter = (selection[0] + selection[1]) / 2.0;
-                                const centerIndex = thisBS.dimIndexScaleInvertFn(brushCenter);
-                                if (centerIndex) {
-                                    thisBS.centerBrush(centerIndex, false);
-                                }
-                            } else {
-                                const begin = thisBS.dimIndexScaleInvertFn(selection[0]);
-                                const end = thisBS.dimIndexScaleInvertFn(selection[1]);
-                                if (
-                                    begin !== thisBS.visibleDimIndex0() || 
-                                    end !== thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimsCount - 1
-                                ) {
-                                    thisBS.scatterPlotMatrix.updateVisibleDimensions(begin, end, thisBS.xOriented);
-                                }
-                            }
-                            thisBS.adjustOtherBrushSelection();
-                        })
-                        .on("end", function() {
-                            inSelectionDrag = false;
-                            thisBS.adjustBrushSelection();
-                            thisBS.adjustOtherBrushSelection();
-                        })
-                )
+                // Call 'd3.brushX/Y()' to create the SVG elements necessary to display the brush selection and to receive input events for interaction
+                .call(this.brushBehavior())
+                // Listen mouve events of 'overlay' group to center brush (if clicked) or show a tooltip
                 .call(g => g.select(".overlay")
                         // @ts-ignore
                         .on("mousedown touchstart", function() { thisBS.mouseDown(d3.mouse(this)); })
@@ -244,15 +209,62 @@ namespace spm {
                         // @ts-ignore
                         .on("mouseout", function() { thisBS.mouseExit(d3.mouse(this)); })
                 )
+                // Listen mouve events of 'selection' group to update 'drag' flag
                 .call(g => g.select(".selection")
-                        .on("mousedown", function() { inSelectionDrag = true; })
-                        .on("mouseup", function() { inSelectionDrag = false; })
+                        .on("mousedown", function() { thisBS.inSelectionDrag = true; })
+                        .on("mouseup", function() { thisBS.inSelectionDrag = false; })
                 );
+        }
+
+        private brushBehavior() {
+            const thisBS = this;
+
+            return this.buildBrushBehavior()
+                .handleSize(4)
+                // Set brushable area
+                .extent(this.xOriented
+                    ? [
+                        [0, -10],
+                        [thisBS.scatterPlotMatrix.width, 10]
+                    ]
+                    : [
+                        [-10, 0],
+                        [10, thisBS.scatterPlotMatrix.height]
+                    ]
+                )
+                // When the brush moves (such as on mousemove), brush is dragged or a brush bound is moved
+                .on("brush", function() {
+                    const selection = d3.event.selection as [number, number];
+                    if (thisBS.inSelectionDrag) {
+                        // if brush is dragged, use 'centerBrush' to keep unchanged the number of selected columns
+                        const brushCenter = (selection[0] + selection[1]) / 2.0;
+                        const centerIndex = thisBS.dimIndexScaleInvertFn(brushCenter);
+                        if (centerIndex) {
+                            thisBS.centerBrush(centerIndex, false);
+                        }
+                    } else {
+                        const begin = thisBS.dimIndexScaleInvertFn(selection[0]);
+                        const end = thisBS.dimIndexScaleInvertFn(selection[1]);
+                        if (
+                            begin !== thisBS.visibleDimIndex0() || 
+                            end !== thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimsCount - 1
+                        ) {
+                            thisBS.scatterPlotMatrix.updateVisibleDimensions(begin, end, thisBS.xOriented);
+                        }
+                    }
+                    thisBS.adjustOtherBrushSelection();
+                })
+                // At the end of a brush gesture (such as on mouseup), adjust brush selection
+                .on("end", function() {
+                    thisBS.inSelectionDrag = false;
+                    thisBS.adjustBrushSelection();
+                    thisBS.adjustOtherBrushSelection();
+                });
         }
 
         private adjustBrushSelection() {
             // Adjust brush selection (to make it corresponds to the limits of the bands associated to each column)
-            d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
+            d3.select<SVGGElement, any>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
                 this.buildBrushBehavior().move, 
                 [
                     this.dimIndexScale(this.visibleDimIndex0()), 
@@ -264,9 +276,9 @@ namespace spm {
         private adjustOtherBrushSelection() {
             // Adjust selection of the other brush
             const otherVisibleDimIndex = this.xOriented ? this.scatterPlotMatrix.yVisibleDimIndex0 : this.scatterPlotMatrix.xVisibleDimIndex0;
-            const otherBrushBehavior = this.xOriented ? d3.brushY<BrushExtent>() : d3.brushX<BrushExtent>();
+            const otherBrushBehavior = this.xOriented ? d3.brushY<any>() : d3.brushX<any>();
             const otherSlideClass = this.xOriented ? "ySlider" : "xSlider";
-            d3.select<SVGGElement, BrushExtent>(`${this.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(
+            d3.select<SVGGElement, any>(`${this.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(
                 otherBrushBehavior.move, 
                 [
                     this.dimIndexScale(this.scatterPlotMatrix.brushSlidersLinked ? this.visibleDimIndex0() : otherVisibleDimIndex), 
@@ -284,9 +296,7 @@ namespace spm {
         }
 
         private buildBrushBehavior() {
-            return this.xOriented ? d3.brushX<BrushExtent>() : d3.brushY<BrushExtent>();
+            return this.xOriented ? d3.brushX<any>() : d3.brushY<any>();
         }
     }
-
-    type BrushExtent = [number, number];
 }
