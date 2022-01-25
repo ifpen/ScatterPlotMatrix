@@ -183,7 +183,7 @@ namespace spm {
                     const cx = d.x;
                     if (isNaN(cx)) {
                         if (d.data.keptCount > 1) {
-                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
                         }
                         return 0;
                     }
@@ -194,7 +194,7 @@ namespace spm {
                     const cy = d.y;
                     if (isNaN(cy)) {
                         if (d.data.keptCount > 1) {
-                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
                         }
                         return 0;
                     }
@@ -205,7 +205,7 @@ namespace spm {
                     const r = d.r;
                     if (isNaN(r)) {
                         if (d.data.keptCount > 1) {
-                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
                         }
                         return 0;
                     }
@@ -222,8 +222,7 @@ namespace spm {
                     if (d.data.clazz === "All") {
                         return "grey";
                     }
-                    const catIndex = + d.data.name;
-                    return thisPlot.catColorScale(catIndex);
+                    return thisPlot.catColorScale(d.data.catIndex);
                 });
         }
 
@@ -261,7 +260,7 @@ namespace spm {
                     .paddingOuter(0.5);
                 text.attr("x", CorrPlot.padding.r)
                     .attr("y", (_cv: CorrValues, i: number) => bandScale(i) ?? 0)
-                    .text(cv => `${cv.name}: ${ExpFormat.format(cv.value)}`);
+                    .text(cv => `${cv.label}: ${ExpFormat.format(cv.value)}`);
             }
             else {
                 text.attr("x", (this.width - CorrPlot.padding.r) / 2)
@@ -332,7 +331,8 @@ namespace spm {
         // eslint-disable-next-line max-lines-per-function
         private corrValues() {
             const corrValues: CorrValues = {
-                name: "Root",
+                label: "Root",
+                catIndex: NaN,
                 clazz: "Root",
                 children: [],
                 value: NaN,
@@ -346,7 +346,8 @@ namespace spm {
                 this.spData.cutData().map(row => row[this.yColumn.dim])
             );
             corrValues.children.push({
-                name: "All",
+                label: "All",
+                catIndex: NaN,
                 clazz: "All",
                 children: [],
                 value: corr,
@@ -369,26 +370,30 @@ namespace spm {
                         filteredData.map(row => row[this.xColumn.dim]),
                         filteredData.map(row => row[this.yColumn.dim])
                     );
-                    const catData = this.spData.sampleData.filter(row => {
-                        const catIndex = row[zColumn.dim];
-                        return categories[catIndex] === cat;
-                    });
-                    corrValues.children.push({
-                        name: i.toString(),
-                        clazz: "Cat",
-                        children: [],
-                        value: catCorr,
-                        pointsCount: catData.length,
-                        keptCount: filteredData.length
-                    });
-                    corrCount = corrCount + 1;
-                    corrCumul = corrCumul + Math.abs(catCorr);
+                    if (!isNaN(catCorr)) {
+                        const catData = this.spData.sampleData.filter(row => {
+                            const catIndex = row[zColumn.dim];
+                            return categories[catIndex] === cat;
+                        });
+                        corrValues.children.push({
+                            label: (i + 1).toString(),
+                            catIndex: i,
+                            clazz: "Cat",
+                            children: [],
+                            value: catCorr,
+                            pointsCount: catData.length,
+                            keptCount: filteredData.length
+                        });
+                        corrCount = corrCount + 1;
+                        corrCumul = corrCumul + Math.abs(catCorr);
+                    }
                 });
             }
 
             // About circle representing total uncorrelation
             corrValues.children.push({
-                name: "Remaining",
+                label: "Remaining",
+                catIndex: NaN,
                 clazz: "Remaining",
                 children: [],
                 value: corrCount - corrCumul,
@@ -510,9 +515,8 @@ namespace spm {
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
 
-            const category = zColumn.categories[+corrValues.name];
-            const catIndex = + corrValues.name;
-            const color = thisPlot.catColorScale(catIndex);
+            const category = zColumn.categories[corrValues.catIndex];
+            const color = thisPlot.catColorScale(corrValues.catIndex);
 
             subTipDiv.append("div")
                 .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
@@ -612,7 +616,8 @@ namespace spm {
     }
 
     type CorrValues = {
-        name: string;
+        label: string;
+        catIndex: number;
         clazz: string;
         children: CorrValues[];
         value: number;
