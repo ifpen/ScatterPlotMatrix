@@ -426,7 +426,7 @@ var spm;
                 const cx = d.x;
                 if (isNaN(cx)) {
                     if (d.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
                     }
                     return 0;
                 }
@@ -437,7 +437,7 @@ var spm;
                 const cy = d.y;
                 if (isNaN(cy)) {
                     if (d.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
                     }
                     return 0;
                 }
@@ -448,7 +448,7 @@ var spm;
                 const r = d.r;
                 if (isNaN(r)) {
                     if (d.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${d.data.name}' has ${d.data.keptCount} kept values)`);
+                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
                     }
                     return 0;
                 }
@@ -465,8 +465,7 @@ var spm;
                 if (d.data.clazz === "All") {
                     return "grey";
                 }
-                const catIndex = +d.data.name;
-                return thisPlot.catColorScale(catIndex);
+                return thisPlot.catColorScale(d.data.catIndex);
             });
         }
         drawCorrValues(_updateType, areaSelection) {
@@ -497,7 +496,7 @@ var spm;
                     .paddingOuter(0.5);
                 text.attr("x", CorrPlot.padding.r)
                     .attr("y", (_cv, i) => { var _a; return (_a = bandScale(i)) !== null && _a !== void 0 ? _a : 0; })
-                    .text(cv => `${cv.name}: ${spm.ExpFormat.format(cv.value)}`);
+                    .text(cv => `${cv.label}: ${spm.ExpFormat.format(cv.value)}`);
             }
             else {
                 text.attr("x", (this.width - CorrPlot.padding.r) / 2)
@@ -550,7 +549,8 @@ var spm;
         // eslint-disable-next-line max-lines-per-function
         corrValues() {
             const corrValues = {
-                name: "Root",
+                label: "Root",
+                catIndex: NaN,
                 clazz: "Root",
                 children: [],
                 value: NaN,
@@ -560,7 +560,8 @@ var spm;
             // About Pearson correlation for all points
             const corr = CorrPlot.getPearsonCorrelation(this.spData.cutData().map(row => row[this.xColumn.dim]), this.spData.cutData().map(row => row[this.yColumn.dim]));
             corrValues.children.push({
-                name: "All",
+                label: "All",
+                catIndex: NaN,
                 clazz: "All",
                 children: [],
                 value: corr,
@@ -579,25 +580,29 @@ var spm;
                         return categories[catIndex] === cat;
                     });
                     const catCorr = CorrPlot.getPearsonCorrelation(filteredData.map(row => row[this.xColumn.dim]), filteredData.map(row => row[this.yColumn.dim]));
-                    const catData = this.spData.sampleData.filter(row => {
-                        const catIndex = row[zColumn.dim];
-                        return categories[catIndex] === cat;
-                    });
-                    corrValues.children.push({
-                        name: i.toString(),
-                        clazz: "Cat",
-                        children: [],
-                        value: catCorr,
-                        pointsCount: catData.length,
-                        keptCount: filteredData.length
-                    });
-                    corrCount = corrCount + 1;
-                    corrCumul = corrCumul + Math.abs(catCorr);
+                    if (!isNaN(catCorr)) {
+                        const catData = this.spData.sampleData.filter(row => {
+                            const catIndex = row[zColumn.dim];
+                            return categories[catIndex] === cat;
+                        });
+                        corrValues.children.push({
+                            label: (i + 1).toString(),
+                            catIndex: i,
+                            clazz: "Cat",
+                            children: [],
+                            value: catCorr,
+                            pointsCount: catData.length,
+                            keptCount: filteredData.length
+                        });
+                        corrCount = corrCount + 1;
+                        corrCumul = corrCumul + Math.abs(catCorr);
+                    }
                 });
             }
             // About circle representing total uncorrelation
             corrValues.children.push({
-                name: "Remaining",
+                label: "Remaining",
+                catIndex: NaN,
                 clazz: "Remaining",
                 children: [],
                 value: corrCount - corrCumul,
@@ -692,9 +697,8 @@ var spm;
             const thisPlot = this;
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
-            const category = zColumn.categories[+corrValues.name];
-            const catIndex = +corrValues.name;
-            const color = thisPlot.catColorScale(catIndex);
+            const category = zColumn.categories[corrValues.catIndex];
+            const color = thisPlot.catColorScale(corrValues.catIndex);
             subTipDiv.append("div")
                 .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${spm.ExpFormat.format(corrValues.value)}</span>`);
             subTipDiv.append("div")
@@ -1817,6 +1821,155 @@ var spm;
 // eslint-disable-next-line no-unused-vars
 var spm;
 (function (spm) {
+    class MultiBrush {
+        constructor(plot) {
+            // Keep the actual d3-brush functions and their IDs in a list
+            this.brushDefList = [];
+            this.plot = plot;
+            // Add new empty BrushDef
+            this.addNewBrushDef();
+            this.applyDataJoin();
+        }
+        static multiBrushClass(plotIndex) {
+            return "multibrush_plot" + plotIndex;
+        }
+        static brushClass(plotIndex, brushDef) {
+            return "brush" + brushDef.id + "_plot" + plotIndex;
+        }
+        brushClass(brushDef) {
+            return MultiBrush.brushClass(this.plot.index, brushDef);
+        }
+        addNewBrushDef(initialXYCutoff) {
+            const thisMB = this;
+            const tlCorner = [
+                this.plot.xScale.range()[0],
+                this.plot.yScale.range()[1]
+            ];
+            const brCorner = [
+                this.plot.xScale.range()[1],
+                this.plot.yScale.range()[0]
+            ];
+            const brush = d3.brush()
+                .handleSize(4)
+                // Set brushable area
+                .extent([tlCorner, brCorner])
+                // When the brush moves (such as on mousemove), update cutoffs of scatter plots
+                .on("brush", function () { thisMB.updatePlotCutoffs(false); })
+                // At the end of a brush gesture (such as on mouseup), update cutoffs of scatter plots and 'brushDefList'
+                .on("end", function () {
+                thisMB.updatePlotCutoffs(true);
+                thisMB.updateBrushDefList();
+            });
+            const newBrushDef = {
+                id: this.brushDefList.length,
+                brush: brush,
+                initialXYCutoff: initialXYCutoff
+            };
+            this.brushDefList.push(newBrushDef);
+            return newBrushDef;
+        }
+        // eslint-disable-next-line max-lines-per-function
+        applyDataJoin() {
+            const thisMB = this;
+            const brushGroup = d3.select(thisMB.plot.bindto + " ." + MultiBrush.multiBrushClass(this.plot.index))
+                .selectAll(".brush")
+                .data(this.brushDefList, brushDef => brushDef.id.toString());
+            // Set up a new BrushBehavior for each entering Brush
+            brushGroup.enter().insert("g", ".brush")
+                .attr("class", function (brushDef) {
+                return ["brush", thisMB.brushClass(brushDef)].join(" ");
+            })
+                .each(function (brushDef, brushIndex) {
+                d3.select(this).call(brushDef.brush);
+                // if entering Brush has an initialCutoff, modify BrushBehavior selection
+                if (brushDef.initialXYCutoff) {
+                    if (brushDef.initialXYCutoff[0] && brushDef.initialXYCutoff[1]) {
+                        const tlCorner = [
+                            thisMB.plot.xScale(brushDef.initialXYCutoff[0][0]),
+                            thisMB.plot.yScale(brushDef.initialXYCutoff[1][1])
+                        ];
+                        const brCorner = [
+                            thisMB.plot.xScale(brushDef.initialXYCutoff[0][1]),
+                            thisMB.plot.yScale(brushDef.initialXYCutoff[1][0])
+                        ];
+                        d3.select(this).call(d3.brush().move, [tlCorner, brCorner]);
+                    }
+                    else {
+                        console.log(`Plot (${thisMB.plot.xColumn.dim}, ${thisMB.plot.yColumn.dim}), brush ${brushIndex}, unexpected initialXYCutoff: ${brushDef.initialXYCutoff}`);
+                    }
+                }
+            });
+            brushGroup.each(function (brushDef) {
+                d3.select(this)
+                    .selectAll(".overlay")
+                    .style("pointer-events", function () {
+                    return (brushDef.id === thisMB.brushDefList.length - 1
+                        && brushDef.brush !== undefined)
+                        ? "all"
+                        : "none";
+                })
+                    .on("click", function () {
+                    thisMB.removeBrushes();
+                });
+            });
+            brushGroup.exit().remove();
+        }
+        removeBrushes() {
+            const brushSelections = [];
+            this.plot.setContCutoff(brushSelections, true);
+            // Remove all brushes
+            this.brushDefList = [];
+            this.applyDataJoin();
+            // Add new empty BrushDef
+            this.addNewBrushDef();
+            this.applyDataJoin();
+        }
+        initFrom(xyCutoffs) {
+            const thisMB = this;
+            // Remove all Brushes
+            thisMB.brushDefList = [];
+            thisMB.applyDataJoin();
+            if (xyCutoffs !== null) {
+                // Add a new BrushDef for each given cutoffs
+                xyCutoffs.forEach((xyCutoff) => {
+                    thisMB.addNewBrushDef(xyCutoff);
+                    thisMB.applyDataJoin();
+                });
+            }
+            // Add new empty BrushDef
+            thisMB.addNewBrushDef();
+            thisMB.applyDataJoin();
+        }
+        updatePlotCutoffs(end) {
+            const thisMB = this;
+            const brushSelections = [];
+            this.brushDefList.forEach(brushDef => {
+                const brushGroup = d3.select(thisMB.plot.bindto + " ." + this.brushClass(brushDef));
+                const brushSelection = d3.brushSelection(brushGroup.node());
+                if (brushSelection !== null) {
+                    brushSelections.push(brushSelection);
+                }
+            });
+            this.plot.setContCutoff(brushSelections, end);
+        }
+        updateBrushDefList() {
+            this.updatePlotCutoffs(true);
+            // If our latest brush has a selection, that means we need to add a new empty BrushDef
+            const lastBrushDef = this.brushDefList[this.brushDefList.length - 1];
+            const lastBrushGroup = d3.select(this.plot.bindto + " ." + this.brushClass(lastBrushDef));
+            const lastBrushSelection = d3.brushSelection(lastBrushGroup.node());
+            if (lastBrushSelection && lastBrushSelection[0] !== lastBrushSelection[1]) {
+                this.addNewBrushDef();
+            }
+            // Always draw brushes
+            this.applyDataJoin();
+        }
+    }
+    spm.MultiBrush = MultiBrush;
+})(spm || (spm = {}));
+// eslint-disable-next-line no-unused-vars
+var spm;
+(function (spm) {
     class MultipleScatterPlot {
         constructor(id, width, height) {
             this.width = 900;
@@ -1931,7 +2084,7 @@ var spm;
             }
             this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
             this.spData = new spm.SpData(config);
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
             this.spData.on(spm.SpData.ROW_FILTER_EVENT, MultipleScatterPlot.prototype.rowFilterChange.bind(this));
             for (let j = 0; j < MultipleScatterPlot.grid.nRow; j++) {
                 for (let i = 0; i < MultipleScatterPlot.grid.nCol; i++) {
@@ -1996,7 +2149,7 @@ var spm;
             return true;
         }
         rowFilterChange() {
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
             this.scatterPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
                 plot.drawRegressionPlots(spm.ScatterPlot.DOMAIN, plotSelection);
@@ -2446,6 +2599,10 @@ var spm;
                 console.log("Unknown categorical color scale: " + categoricalCsId);
             }
         }
+        setCutoffs(spCutoffsList) {
+            this.spData.setCutoffs(spCutoffsList);
+            this.fixBrush();
+        }
         getPlotConfig() {
             const allDimensions = d3.keys(this.spData.sampleData[0]);
             return {
@@ -2456,6 +2613,7 @@ var spm;
                     : null),
                 inputColumns: allDimensions.map(dim => this.spData.columns[dim] && this.spData.columns[dim].ioType === spm.Column.INPUT),
                 keptColumns: allDimensions.map(dim => this.spData.dimensions.includes(dim)),
+                cutoffs: this.spData.getXYCutoffs(),
                 xAxisDim: this.scatterPlotList.map(sp => sp.xColumn.dim),
                 yAxisDim: this.scatterPlotList.map(sp => sp.yColumn.dim),
                 zAxisDim: this.scatterPlotList.map(sp => sp.zColumn ? sp.zColumn.dim : null),
@@ -3098,121 +3256,23 @@ var spm;
 var spm;
 (function (spm) {
     class RowFilter {
-        constructor(column) {
-            // Set when a brush is modified
-            // Read when multibrush is initialized
-            this.contCutoffs = null;
-            this.keptCatIndexes = null;
-            this.column = column;
+        constructor(xDim, yDim) {
+            this.xyCutoffs = null;
+            this.xDim = xDim;
+            this.yDim = yDim;
         }
-        // To call when a category is clicked.
-        toggleCategory(catIndex) {
-            if (this.column.categories) {
-                if (this.keptCatIndexes === null) {
-                    this.keptCatIndexes = new Set(d3.range(this.column.categories.length));
-                    this.keptCatIndexes.delete(catIndex);
-                }
-                else if (this.keptCatIndexes.has(catIndex)) {
-                    this.keptCatIndexes.delete(catIndex);
-                }
-                else {
-                    this.keptCatIndexes.add(catIndex);
-                    if (this.keptCatIndexes.size === this.column.categories.length) {
-                        this.keptCatIndexes = null;
-                    }
-                }
-            }
-            else {
-                console.error("categories is null but 'toggleCategory' is called.");
-            }
-        }
-        // To call when the overlay of categories is clicked.
-        toggleCategories() {
-            if (this.column.categories === null) {
-                console.error("categories is null but 'toggleCategories' is called.");
-            }
-            else {
-                if (this.keptCatIndexes === null) {
-                    this.keptCatIndexes = new Set();
-                }
-                else {
-                    this.keptCatIndexes = null;
-                }
-            }
-        }
-        // To call to respond to a request (API used by R htmlwidget)
-        getCutoffs() {
-            const categories = this.column.categories;
-            if (categories) {
-                if (this.keptCatIndexes === null) {
-                    return null;
-                }
-                return [...this.keptCatIndexes].map(catIndex => categories[catIndex]);
-            }
-            return this.contCutoffs;
-        }
-        // To call to respond to a request (API used by R htmlwidget)
-        setCutoffs(cutoffs) {
-            if (cutoffs) {
-                const categories = this.column.categories;
-                if (categories) {
-                    if (cutoffs.length !== 0 && typeof cutoffs[0] !== "string" && typeof cutoffs[0] !== "number") {
-                        console.log("Wrong categorical cutoffs are provided:", cutoffs);
-                    }
-                    else {
-                        const catCutoffs = cutoffs;
-                        const indexes = catCutoffs
-                            .map(catCo => {
-                            const catIndex = categories.indexOf(catCo.toString());
-                            if (catIndex === -1) {
-                                console.log(catCo + " is not a category of " + this.column.dim);
-                            }
-                            return catIndex;
-                        })
-                            .filter(index => index !== -1);
-                        this.keptCatIndexes = new Set(indexes);
-                    }
-                }
-                else {
-                    if (typeof cutoffs[0] === "string" || typeof cutoffs[0] === "number") {
-                        console.log("categories is null but categorical cutoffs are provided:", cutoffs);
-                    }
-                    else {
-                        this.contCutoffs = cutoffs.map(co => {
-                            // reverse order
-                            return co.sort(function (a, b) {
-                                return b - a;
-                            });
-                        });
-                    }
-                }
-            }
-            else {
-                this.contCutoffs = null;
-                this.keptCatIndexes = null;
-            }
-        }
-        // Not used
-        hasFilters() {
-            return this.contCutoffs !== null || this.keptCatIndexes !== null;
-        }
-        // Used to class 'category' dom elements (active/inactive)
-        // Used to update 'cutRows' attribute
         isKeptRow(row) {
-            return this.isKeptValue(row[this.column.dim]);
+            return this.isKeptValue(row[this.xDim], row[this.yDim]);
         }
-        isKeptValue(value) {
-            if (this.contCutoffs !== null) {
+        isKeptValue(xValue, yValue) {
+            if (this.xyCutoffs !== null) {
                 let active = false;
-                this.contCutoffs.forEach(function (contCutoff) {
-                    active =
-                        active ||
-                            (contCutoff[0] <= value && value <= contCutoff[1]);
+                this.xyCutoffs.forEach(function (xyCutoff) {
+                    const xActive = xyCutoff[0] === null || xyCutoff[0][0] <= xValue && xValue <= xyCutoff[0][1];
+                    const yActive = xyCutoff[1] === null || xyCutoff[1][0] <= yValue && yValue <= xyCutoff[1][1];
+                    active = active || (xActive && yActive);
                 });
                 return active;
-            }
-            if (this.keptCatIndexes !== null) {
-                return this.keptCatIndexes.has(value);
             }
             return true;
         }
@@ -3238,7 +3298,7 @@ var spm;
             this.zScale = d3.scaleLinear();
             this.continuousCslAxis = d3.axisRight(this.zScale)
                 .tickFormat(ScatterPlot.prototype.formatZValue.bind(this));
-            this.brush = null;
+            this.zoomBrush = null;
             this.dblClickTimeout = null;
             this.regressionPlot = null;
             this.xDistribPlot = null;
@@ -3262,8 +3322,7 @@ var spm;
             this.distribVisibility = config.distribVisibility;
             this.distribType = config.distribType;
             this.axisVisibility = config.axisVisibility;
-            this.xRowFilter = new spm.RowFilter(this.xColumn);
-            this.yRowFilter = new spm.RowFilter(this.yColumn);
+            this.multiBrush = null;
             this.contColorScale = d3.scaleSequential(spm.SpConst.CONTINUOUS_CS[this.continuousCsId]);
             this.catColorScale = spm.SpConst.CATEGORIAL_CS[this.categoricalCsId];
         }
@@ -3278,14 +3337,12 @@ var spm;
             this.xDistribPlot = null;
             this.horViolinPlots = [];
             this.verViolinPlots = [];
-            this.xRowFilter = new spm.RowFilter(this.xColumn);
         }
         setYColumn(column) {
             this.yColumn = column;
             this.yDistribPlot = null;
             this.horViolinPlots = [];
             this.verViolinPlots = [];
-            this.yRowFilter = new spm.RowFilter(this.yColumn);
         }
         setZColumn(column) {
             this.zColumn = column;
@@ -3780,17 +3837,44 @@ var spm;
                 return Math.abs(yZoneRange[index][1] - yZoneRange[index][0]);
             });
         }
-        fixBrush() {
-            const plotSelection = this.plotSelection();
-            if (this.mouseMode === spm.SpConst.tooltipMouse.key) {
-                plotSelection.selectAll(".selection").style("display", "none");
-                plotSelection.selectAll(".handle").style("display", "none");
-                plotSelection.selectAll(".overlay").style("pointer-events", "auto");
+        setContCutoff(brushSelections, _brushEnd) {
+            const xyCutoffs = brushSelections
+                .map(brushSelection => [
+                [brushSelection[0][0], brushSelection[1][0]].map(this.xScale.invert).sort((a, b) => a - b),
+                [brushSelection[0][1], brushSelection[1][1]].map(this.yScale.invert).sort((a, b) => a - b)
+            ]);
+            if (xyCutoffs === null || xyCutoffs.length === 0) {
+                this.spData.setXYCutoffs(this.xColumn.dim, this.yColumn.dim, null);
             }
             else {
-                plotSelection.selectAll(".selection").style("display", null);
-                plotSelection.selectAll(".handle").style("display", null);
-                plotSelection.selectAll(".overlay").style("pointer-events", "all");
+                this.spData.setXYCutoffs(this.xColumn.dim, this.yColumn.dim, xyCutoffs);
+            }
+            this.spData.rowFilterChange();
+            // this.sendCutoffEvent(dim, brushEnd);
+        }
+        fixBrush() {
+            const plotSelection = this.plotSelection();
+            const multiBrushGroup = d3.select(this.bindto + " ." + spm.MultiBrush.multiBrushClass(this.index));
+            if (this.mouseMode === spm.SpConst.filterMouse.key) {
+                multiBrushGroup.selectAll(".selection").style("display", null);
+                multiBrushGroup.selectAll(".handle").style("display", null);
+                multiBrushGroup.selectAll(".overlay").style("pointer-events", "all");
+            }
+            else {
+                multiBrushGroup.selectAll(".selection").style("display", "none");
+                multiBrushGroup.selectAll(".handle").style("display", "none");
+                multiBrushGroup.selectAll(".overlay").style("pointer-events", "auto");
+            }
+            const zoomBrushGroup = d3.select(this.bindto + " ." + this.zoomBrushClass());
+            if (this.mouseMode === spm.SpConst.zoomMouse.key) {
+                zoomBrushGroup.selectAll(".selection").style("display", null);
+                zoomBrushGroup.selectAll(".handle").style("display", null);
+                zoomBrushGroup.selectAll(".overlay").style("pointer-events", "all");
+            }
+            else {
+                zoomBrushGroup.selectAll(".selection").style("display", "none");
+                zoomBrushGroup.selectAll(".handle").style("display", "none");
+                zoomBrushGroup.selectAll(".overlay").style("pointer-events", "auto");
             }
             if (this.mouseMode === spm.SpConst.filterMouse.key) {
                 this.drawBrush(ScatterPlot.RANGE, plotSelection);
@@ -3798,165 +3882,140 @@ var spm;
         }
         drawBrush(updateType, plotSelection) {
             const thisPlot = this;
-            const spArea = plotSelection.select(".spArea");
-            if (updateType & ScatterPlot.INIT || !this.brush) {
-                this.brush = d3.brush()
-                    // When the brush moves (such as on mousemove), brush is dragged or a brush corner is moved
-                    .on("brush", () => {
-                    const brushZone = d3.event.selection;
-                    thisPlot.brushmove(brushZone);
-                })
-                    // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
-                    .on("end", () => {
-                    const brushZone = d3.event.selection;
-                    thisPlot.brushend(brushZone);
+            if (updateType & ScatterPlot.INIT) {
+                plotSelection.select(".spArea").append("g")
+                    .attr("class", function () {
+                    return spm.MultiBrush.multiBrushClass(thisPlot.index);
                 });
-                // Set brushable area
-                const xExtent = [
-                    thisPlot.xScale.range()[0],
-                    thisPlot.yScale.range()[1]
-                ];
-                const yExtent = [
-                    thisPlot.xScale.range()[1],
-                    thisPlot.yScale.range()[0]
-                ];
-                this.brush.extent([xExtent, yExtent]);
-                // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
-                spArea.call(this.brush);
+                plotSelection.select(".spArea").append("g")
+                    .attr("class", function () {
+                    return thisPlot.zoomBrushClass();
+                });
+                this.initZoomBrush();
             }
-            if (thisPlot.mouseMode === spm.SpConst.filterMouse.key
-                && this.xRowFilter.contCutoffs
-                && this.yRowFilter.contCutoffs) {
-                // Restore the brush selection
-                const xSelection = this.xRowFilter.contCutoffs[0].map(thisPlot.xScale).map(ScatterPlot.undef2Nan).sort();
-                const ySelection = this.yRowFilter.contCutoffs[0].map(thisPlot.yScale).map(ScatterPlot.undef2Nan).sort();
-                spArea.call(this.brush.move, [[xSelection[0], ySelection[0]], [xSelection[1], ySelection[1]]]);
+            if (thisPlot.mouseMode === spm.SpConst.filterMouse.key) {
+                if (this.multiBrush === null ||
+                    d3.select(this.bindto).select("." + spm.MultiBrush.multiBrushClass(this.index))
+                        .selectAll(".brush")
+                        .size() === 0) {
+                    this.multiBrush = new spm.MultiBrush(this);
+                }
+                this.multiBrush.initFrom(this.spData.getRowFilter(this.xColumn.dim, this.yColumn.dim).xyCutoffs);
             }
         }
-        // Highlight the selected points.
-        brushmove(brushZone) {
-            if (this.mouseMode !== spm.SpConst.filterMouse.key) {
-                return;
-            }
-            if (brushZone === null) {
-                this.xRowFilter.contCutoffs = null;
-                this.yRowFilter.contCutoffs = null;
-            }
-            else {
-                this.xRowFilter.contCutoffs = [[brushZone[0][0], brushZone[1][0]]]
-                    .map(interval => interval.map(this.xScale.invert))
-                    .map(interval => {
-                    return interval.sort(function (a, b) {
-                        return a - b;
-                    });
-                });
-                this.yRowFilter.contCutoffs = [[brushZone[1][1], brushZone[0][1]]]
-                    .map(interval => interval.map(this.yScale.invert))
-                    .map(interval => {
-                    return interval.sort(function (a, b) {
-                        return a - b;
-                    });
-                });
-            }
-            this.spData.rowFilterChange();
+        initZoomBrush() {
+            const thisPlot = this;
+            this.zoomBrush = d3.brush()
+                // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
+                .on("end", () => {
+                const brushZone = d3.event.selection;
+                thisPlot.applyZoom(brushZone);
+            });
+            // Set brushable area
+            const xExtent = [
+                thisPlot.xScale.range()[0],
+                thisPlot.yScale.range()[1]
+            ];
+            const yExtent = [
+                thisPlot.xScale.range()[1],
+                thisPlot.yScale.range()[0]
+            ];
+            this.zoomBrush.extent([xExtent, yExtent]);
+            // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
+            d3.select(this.bindto + " ." + this.zoomBrushClass()).call(this.zoomBrush);
         }
         // eslint-disable-next-line max-lines-per-function
-        brushend(brushZone) {
-            if (!this.brush) {
+        applyZoom(brushZone) {
+            if (!this.zoomBrush) {
                 return;
             }
             const thisPlot = this;
-            if (this.mouseMode === spm.SpConst.filterMouse.key) {
-                // If the brush is empty, select all points.
-                if (brushZone === null) {
-                    this.brushmove(null);
-                }
+            // zoom on selected zone, or unzoom when a double-click is detected
+            if (!brushZone && !this.dblClickTimeout) {
+                this.dblClickTimeout = setTimeout(function () {
+                    thisPlot.dblClickTimeout = null;
+                }, spm.SpConst.dblClickDelay);
+                return;
             }
-            else if (this.mouseMode === spm.SpConst.zoomMouse.key) {
-                // zoom on selected zone, or unzoom when a double-click is detected
-                if (!brushZone && !this.dblClickTimeout) {
-                    this.dblClickTimeout = setTimeout(function () {
-                        thisPlot.dblClickTimeout = null;
-                    }, spm.SpConst.dblClickDelay);
-                    return;
-                }
-                const plotSelection = this.plotSelection();
-                if (brushZone) {
-                    this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
-                    this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
-                    // Remove the brush selection
-                    plotSelection.select(".spArea").call(this.brush.clear);
-                }
-                else {
-                    this.xScale.domain(this.xColumn.domain());
-                    this.yScale.domain(this.yColumn.domain());
-                }
-                if (this.xColumn.categories === null) {
-                    this.xScale.nice();
-                }
-                if (this.yColumn.categories === null) {
-                    this.yScale.nice();
-                }
-                // Zoom for axes
-                this.drawXAxis(ScatterPlot.DOMAIN, plotSelection);
-                this.drawYAxis(ScatterPlot.DOMAIN, plotSelection);
-                // Zoom for jitter zone
-                this.drawJitterZones(ScatterPlot.DOMAIN, plotSelection);
-                // Zoom for brush
-                this.drawBrush(ScatterPlot.DOMAIN, plotSelection);
-                // Zoom for regression plot
-                if (this.regressionPlot) {
-                    this.regressionPlot.update(ScatterPlot.DOMAIN, plotSelection);
-                }
-                this.drawCanvas(false, plotSelection);
-                // Zoom for distribution plots
-                if (this.xDistribPlot && this.distribVisibility) {
-                    this.xDistribPlot.valuesScale.domain(this.xScale.domain());
-                    this.xDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
-                }
-                if (this.yDistribPlot && this.distribVisibility) {
-                    this.yDistribPlot.valuesScale.domain(this.yScale.domain());
-                    this.yDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
-                }
-                // Vertical violin plots
-                if (this.xColumn.categories) {
-                    const xCategories = this.xColumn.categories;
-                    const fullXScale = d3.scaleLinear()
-                        .range(this.xScale.range())
-                        .domain(this.xColumn.domain());
-                    plotSelection.selectAll(".ver.violinGroup").each(function (violinPlot, i) {
-                        const violinRange = ScatterPlot.verViolinRange(fullXScale, i, xCategories.length);
-                        if (brushZone) {
-                            const range = violinRange.map(fullXScale.invert).map(thisPlot.xScale).map(ScatterPlot.undef2Nan);
-                            violinPlot.distribScaleRange(range);
-                        }
-                        else {
-                            violinPlot.distribScaleRange(violinRange);
-                        }
-                        violinPlot.valuesScale.domain(thisPlot.yScale.domain());
-                        violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
-                    });
-                }
-                // Horizontal violin plots
-                if (this.yColumn.categories) {
-                    const yCategories = this.yColumn.categories;
-                    const fullYScale = d3.scaleLinear()
-                        .range(this.yScale.range())
-                        .domain(this.yColumn.domain());
-                    plotSelection.selectAll(".hor.violinGroup").each(function (violinPlot, i) {
-                        const violinRange = ScatterPlot.horViolinRange(fullYScale, i, yCategories.length);
-                        if (brushZone) {
-                            const range = violinRange.map(fullYScale.invert).map(thisPlot.yScale).map(ScatterPlot.undef2Nan);
-                            violinPlot.distribScaleRange(range);
-                        }
-                        else {
-                            violinPlot.distribScaleRange(violinRange);
-                        }
-                        violinPlot.valuesScale.domain(thisPlot.xScale.domain());
-                        violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
-                    });
-                }
+            const plotSelection = this.plotSelection();
+            if (brushZone) {
+                this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
+                this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
+                // Remove the brush selection
+                d3.select(this.bindto + " ." + this.zoomBrushClass()).call(this.zoomBrush.clear);
             }
+            else {
+                this.xScale.domain(this.xColumn.domain());
+                this.yScale.domain(this.yColumn.domain());
+            }
+            if (this.xColumn.categories === null) {
+                this.xScale.nice();
+            }
+            if (this.yColumn.categories === null) {
+                this.yScale.nice();
+            }
+            // Zoom for axes
+            this.drawXAxis(ScatterPlot.DOMAIN, plotSelection);
+            this.drawYAxis(ScatterPlot.DOMAIN, plotSelection);
+            // Zoom for jitter zone
+            this.drawJitterZones(ScatterPlot.DOMAIN, plotSelection);
+            // Zoom for brush
+            this.drawBrush(ScatterPlot.DOMAIN, plotSelection);
+            // Zoom for regression plot
+            if (this.regressionPlot) {
+                this.regressionPlot.update(ScatterPlot.DOMAIN, plotSelection);
+            }
+            this.drawCanvas(false, plotSelection);
+            // Zoom for distribution plots
+            if (this.xDistribPlot && this.distribVisibility) {
+                this.xDistribPlot.valuesScale.domain(this.xScale.domain());
+                this.xDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
+            }
+            if (this.yDistribPlot && this.distribVisibility) {
+                this.yDistribPlot.valuesScale.domain(this.yScale.domain());
+                this.yDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
+            }
+            // Vertical violin plots
+            if (this.xColumn.categories) {
+                const xCategories = this.xColumn.categories;
+                const fullXScale = d3.scaleLinear()
+                    .range(this.xScale.range())
+                    .domain(this.xColumn.domain());
+                plotSelection.selectAll(".ver.violinGroup").each(function (violinPlot, i) {
+                    const violinRange = ScatterPlot.verViolinRange(fullXScale, i, xCategories.length);
+                    if (brushZone) {
+                        const range = violinRange.map(fullXScale.invert).map(thisPlot.xScale).map(ScatterPlot.undef2Nan);
+                        violinPlot.distribScaleRange(range);
+                    }
+                    else {
+                        violinPlot.distribScaleRange(violinRange);
+                    }
+                    violinPlot.valuesScale.domain(thisPlot.yScale.domain());
+                    violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
+                });
+            }
+            // Horizontal violin plots
+            if (this.yColumn.categories) {
+                const yCategories = this.yColumn.categories;
+                const fullYScale = d3.scaleLinear()
+                    .range(this.yScale.range())
+                    .domain(this.yColumn.domain());
+                plotSelection.selectAll(".hor.violinGroup").each(function (violinPlot, i) {
+                    const violinRange = ScatterPlot.horViolinRange(fullYScale, i, yCategories.length);
+                    if (brushZone) {
+                        const range = violinRange.map(fullYScale.invert).map(thisPlot.yScale).map(ScatterPlot.undef2Nan);
+                        violinPlot.distribScaleRange(range);
+                    }
+                    else {
+                        violinPlot.distribScaleRange(violinRange);
+                    }
+                    violinPlot.valuesScale.domain(thisPlot.xScale.domain());
+                    violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
+                });
+            }
+        }
+        zoomBrushClass() {
+            return "zoombrush_plot" + this.index;
         }
         distribRepChange(newType) {
             this.distribType = newType;
@@ -4284,7 +4343,7 @@ var spm;
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
             this.spData = new spm.SpData(config);
             this.initVisibleDimensions();
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
             this.spData.on(spm.SpData.ROW_FILTER_EVENT, ScatterPlotMatrix.prototype.rowFilterChange.bind(this));
         }
         initVisibleDimensions() {
@@ -4315,7 +4374,7 @@ var spm;
             }
         }
         rowFilterChange() {
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
             this.scatterPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
                 plot.drawRegressionPlots(spm.ScatterPlot.DOMAIN, plotSelection);
@@ -5052,6 +5111,10 @@ var spm;
                 console.log("Unknown correlation color scale: " + corrPlotCsId);
             }
         }
+        setCutoffs(spCutoffsList) {
+            this.spData.setCutoffs(spCutoffsList);
+            this.fixBrush();
+        }
         setKeptColumns(keptColumns) {
             const thisPlot = this;
             if (Array.isArray(keptColumns)) {
@@ -5091,6 +5154,7 @@ var spm;
                 categorical: categorical,
                 inputColumns: inputColumns,
                 keptColumns: keptColumns,
+                cutoffs: this.spData.getXYCutoffs(),
                 zAxisDim: zAxisDim,
                 distribType: this.distribType,
                 regressionType: this.regressionType,
@@ -5435,12 +5499,16 @@ var spm;
             this.cutRows = [];
             this.highlightedPoint = null;
             this.dispatch = d3.dispatch(SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
+            this.rowFilterMap = new Map();
             this.rowLabels = config.rowLabels;
             const thisData = this;
             SpData.checkData(config);
             SpData.checkCategorical(config);
             SpData.checkColumnLabels(config);
             SpData.checkInputColumns(config);
+            if (!SpData.checkCutoffs(config.cutoffs)) {
+                config.cutoffs = null;
+            }
             // Init 'sampleData'
             this.sampleData = [];
             config.data.forEach(function (r) {
@@ -5466,6 +5534,12 @@ var spm;
                 });
                 thisData.sampleData.push(curRow);
             });
+            // Init cutoffs
+            if (Array.isArray(config.cutoffs)) {
+                config.cutoffs.forEach(spCutoffs => {
+                    this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
+                });
+            }
             // Build 'Column' instances and init jitter values
             const allDimensions = d3.keys(this.sampleData[0]);
             const nanColumns = allDimensions.map(dim => this.sampleData.every(row => isNaN(row[dim])));
@@ -5534,15 +5608,97 @@ var spm;
                 }
             }
         }
-        initFromRowFilter(scatterPlotList) {
+        static checkCutoffs(cutoffs) {
+            if (cutoffs) {
+                if (Array.isArray(cutoffs)) {
+                    for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
+                        const spCutoffs = cutoffs[spcIndex];
+                        if (typeof spCutoffs.xDim === "undefined") {
+                            console.log(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
+                            return false;
+                        }
+                        if (typeof spCutoffs.yDim === "undefined") {
+                            console.log(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
+                            return false;
+                        }
+                        if (typeof spCutoffs.xyCutoffs === "undefined") {
+                            console.log(`spCutoffs ${spcIndex} has no 'xyCutoffs' attribute`);
+                            return false;
+                        }
+                        if (!SpData.checkXYCutoffs(spCutoffs.xyCutoffs, spcIndex)) {
+                            return false;
+                        }
+                    }
+                }
+                else {
+                    console.log("'cutoffs' must be an array");
+                    return false;
+                }
+            }
+            return true;
+        }
+        static checkXYCutoffs(xyCutoffs, spcIndex) {
+            if (Array.isArray(xyCutoffs)) {
+                for (let i = 0; i < xyCutoffs.length; i++) {
+                    const xyCutoff = xyCutoffs[i];
+                    if (Array.isArray(xyCutoff)) {
+                        if (!SpData.checkXYCutoff(xyCutoff, spcIndex)) {
+                            return false;
+                        }
+                    }
+                    else {
+                        console.log("cutoff with a non array 'xyCutoff' found");
+                        return false;
+                    }
+                }
+            }
+            else {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoffs' (not an array)`);
+                return false;
+            }
+            return true;
+        }
+        static checkXYCutoff(xyCutoff, spcIndex) {
+            if (xyCutoff.length === 2) {
+                for (let xyi = 0; xyi < xyCutoff.length; xyi++) {
+                    const cutoff = xyCutoff[xyi];
+                    if (Array.isArray(cutoff)) {
+                        if (!SpData.checkCutoff(cutoff, spcIndex, xyi)) {
+                            xyCutoff[xyi] = null;
+                        }
+                    }
+                    else if (cutoff) {
+                        console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (not an array of length 2)`);
+                        return false;
+                    }
+                }
+            }
+            else {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoff' (length is not 2)`);
+                return false;
+            }
+            return true;
+        }
+        static checkCutoff(cutoff, spcIndex, xyi) {
+            if (cutoff.length !== 2) {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
+                return false;
+            }
+            else if (+cutoff[0] >= +cutoff[1]) {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
+                return false;
+            }
+            return true;
+        }
+        updateCutRowsMask() {
             const thisData = this;
             if (this.cutRows.length !== this.sampleData.length) {
                 this.cutRows = new Array(this.sampleData.length);
             }
+            const rowFilterList = [...this.rowFilterMap.values()].reduce((accu, xmap) => accu.concat([...xmap.values()]), []);
             this.sampleData.forEach(function (row, i) {
-                const isKept = scatterPlotList.every(function (scatterPlot) {
-                    return scatterPlot.xRowFilter.isKeptRow(row)
-                        && scatterPlot.yRowFilter.isKeptRow(row);
+                const isKept = rowFilterList.every(function (rowFilter) {
+                    return rowFilter.isKeptRow(row);
                 });
                 thisData.cutRows[i] = isKept;
             });
@@ -5568,6 +5724,85 @@ var spm;
         on(type, callback) {
             // @ts-ignore
             this.dispatch.on(type, callback);
+        }
+        setCutoffs(spCutoffsList) {
+            if (spCutoffsList) {
+                if (SpData.checkCutoffs(spCutoffsList)) {
+                    spCutoffsList.forEach(spCutoffs => {
+                        this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
+                    });
+                    this.rowFilterChange();
+                }
+            }
+            else {
+                this.rowFilterChange();
+            }
+        }
+        getRowFilter(xDim, yDim) {
+            let xMap = this.rowFilterMap.get(xDim);
+            if (!xMap) {
+                xMap = new Map;
+                this.rowFilterMap.set(xDim, xMap);
+            }
+            let rowFilter = xMap.get(yDim);
+            if (!rowFilter) {
+                rowFilter = new spm.RowFilter(xDim, yDim);
+                xMap.set(yDim, rowFilter);
+            }
+            return rowFilter;
+        }
+        setXYCutoffs(xDim, yDim, xyCutoffs) {
+            if (xyCutoffs) {
+                xyCutoffs.forEach(xyCutoff => {
+                    const [xMin, xMax] = d3.extent(this.sampleData, function (row) { return +row[xDim]; });
+                    if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
+                        if (xyCutoff[0]) {
+                            if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
+                                xyCutoff[0][0] = xMin;
+                            }
+                            if (xyCutoff[0][1] > xMax || xyCutoff[0][1] < xMin) {
+                                xyCutoff[0][1] = xMax;
+                            }
+                        }
+                        else {
+                            xyCutoff[0] = [xMin, xMax];
+                        }
+                    }
+                    else {
+                        console.error("Wrong domain for ", xDim);
+                    }
+                    const [yMin, yMax] = d3.extent(this.sampleData, function (row) { return +row[yDim]; });
+                    if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
+                        if (xyCutoff[1]) {
+                            if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
+                                xyCutoff[1][0] = yMin;
+                            }
+                            if (xyCutoff[1][1] > yMax || xyCutoff[1][1] < yMin) {
+                                xyCutoff[1][1] = yMax;
+                            }
+                        }
+                        else {
+                            xyCutoff[1] = [yMin, yMax];
+                        }
+                    }
+                    else {
+                        console.error("Wrong domain for ", yDim);
+                    }
+                });
+            }
+            this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
+        }
+        getXYCutoffs() {
+            const rowFilterList = [...this.rowFilterMap.values()].reduce((accu, xmap) => accu.concat([...xmap.values()]), []);
+            return rowFilterList
+                .filter(rowFilter => rowFilter.xyCutoffs !== null)
+                .map(rowFilter => {
+                return {
+                    xDim: rowFilter.xDim,
+                    yDim: rowFilter.yDim,
+                    xyCutoffs: rowFilter.xyCutoffs
+                };
+            });
         }
     }
     SpData.ROW_FILTER_EVENT = "rowFilterEvent";

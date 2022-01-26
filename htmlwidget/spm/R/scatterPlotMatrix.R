@@ -12,6 +12,12 @@
 #' @param keptColumns 
 #'   List of boolean (one for each data column), \code{FALSE} if column has to be ignored; 
 #'   \code{NULL} is allowed, meaning all columns are available.
+#' @param cutoffs 
+#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff'; 
+#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis); 
+#'   a 'cutoff' is a list containing two values (min and max values)
+#'   or \code{NULL} if there is no cutoff to apply for this axis;
+#'   \code{NULL} is allowed, meaning there is no cutoff to apply.
 #' @param zAxisDim 
 #'   Name of the column represented by z axis (used to determine the color to attribute to a point); 
 #'   \code{NULL} is allowed, meaning there is no coloring to apply.
@@ -126,6 +132,7 @@ scatterPlotMatrix <- function(
   data, 
   categorical = NULL, 
   inputColumns = NULL, 
+  cutoffs = NULL,
   keptColumns = NULL, 
   zAxisDim = NULL, 
   distribType = 2, 
@@ -151,6 +158,7 @@ scatterPlotMatrix <- function(
       rowLabels = rownames(data),
       categorical = categorical,
       inputColumns = inputColumns,
+      cutoffs = cutoffs,
       keptColumns = keptColumns,
       zAxisDim = zAxisDim,
       distribType = distribType,
@@ -223,9 +231,11 @@ checkSpmArgs <- function(args) {
                         checkDistribType(
                           checkZAxisDim(
                             checkInputColumns(
-                              checkKeptColumns(
-                                checkCategorical(
-                                  checkData(args)
+                              checkCutoffs(
+                                checkKeptColumns(
+                                  checkCategorical(
+                                    checkData(args)
+                                  )
                                 )
                               )
                             )
@@ -333,6 +343,25 @@ checkInputColumns <- function(args) {
           message(paste("inputColumns", i, "must be of logical type"))
           args[["inputColumns"]][i] <- TRUE
         }
+      }
+    }
+  }
+  return(args)
+}
+
+checkCutoffs <- function(args) {
+  if (!is.null(args$cutoffs) && !is.list(args$cutoffs)) {
+    message("'cutoffs' must be a list")
+    args["cutoffs"] <- list(NULL)
+  }
+  if (!is.null(args$cutoffs)) {
+    expectedNames <- c("xDim", "yDim", "xyCutoffs")
+    for (i in seq_len(length(args$cutoffs))) {
+      ## if cutoffs are provided for current column
+      if (!setequal(intersect(expectedNames, names(args$cutoffs[[i]])), expectedNames)) {
+        message(paste("cutoff", i, "doesn't contains expected fields:", toString(expectedNames)))
+        args["cutoffs"] <- list(NULL)
+        break
       }
     }
   }
@@ -756,6 +785,62 @@ setContinuousColorScale <- function(id, continuousCsId) {
 #' @export
 setCategoricalColorScale <- function(id, categoricalCsId) {
   method <- "setCategoricalColorScale"
+  callJS()
+}
+
+#' Cutoffs values
+#'
+#' Tells which cutoffs to use for each pair of columns.
+#'
+#' It's possible to filter some points by defining cutoffs to apply to columns.
+#'
+#' @param id 
+#'   output variable to read from (id which references the requested plot)
+#' @param cutoffs 
+#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff'; 
+#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis); 
+#'   a 'cutoff' is a list containing two values (min and max values)
+#'   or \code{NULL} if there is no cutoff to apply for this axis;
+#'   \code{NULL} is allowed, meaning there is no cutoff to apply.
+#'
+#' @return 
+#'   No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive()) {
+#'    library(shiny)
+#'    library(scatterPlotMatrix)
+#'
+#'    ui <- fluidPage(
+#'      checkboxInput("setosaCB", "Setosa", TRUE),
+#'      checkboxInput("versicolorCB", "Versicolor", TRUE),
+#'      checkboxInput("viginicaCB", "Viginica", TRUE),
+#'      scatterPlotMatrixOutput("spMatrix")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(
+#'          data = iris,
+#'          zAxisDim = "Species"
+#'        )
+#'      })
+#'
+#'      observe({
+#'        speciesCBs = c(input$setosaCB, input$versicolorCB, input$viginicaCB)
+#'        toKeepIndexes <- Filter(function(i) speciesCBs[i], 1:length(speciesCBs))
+#'        xyCutoffs <- sapply(toKeepIndexes, function(i) {
+#'          list(list(NULL, c(i - 1.1, i - 0.9)))
+#'        })
+#'        scatterPlotMatrix::setCutoffs("spMatrix", list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)))
+#'      })
+#'    }
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+setCutoffs <- function(id, cutoffs) {
+  method <- "setCutoffs"
   callJS()
 }
 

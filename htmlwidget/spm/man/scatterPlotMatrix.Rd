@@ -8,6 +8,7 @@ scatterPlotMatrix(
   data,
   categorical = NULL,
   inputColumns = NULL,
+  cutoffs = NULL,
   keptColumns = NULL,
   zAxisDim = NULL,
   distribType = 2,
@@ -36,6 +37,12 @@ or \code{NULL} if column corresponds to continuous data;
 
 \item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; 
 \code{NULL} is allowed, meaning all columns are inputs.}
+
+\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff'; 
+a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis); 
+a 'cutoff' is a list containing two values (min and max values)
+or \code{NULL} if there is no cutoff to apply for this axis;
+\code{NULL} is allowed, meaning there is no cutoff to apply.}
 
 \item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored; 
 \code{NULL} is allowed, meaning all columns are available.}

@@ -144,6 +144,44 @@ describe("options", {
         })
     })
 
+    # **************************
+    # 'cutoffs' argument
+    # **************************
+    describe("cutoffs", {
+        it("should keep unchanged a valid value", {
+            cutoffs <- list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = list(list(c(4, 8), c(-0.1, 0.1)), list(c(4, 8), c(1.9, 2.1)))))
+            expect_equal(
+                scatterPlotMatrix(iris, cutoffs = cutoffs)$x$cutoffs, 
+                cutoffs
+            )
+        })
+
+        it("should fix invalid type and print a message", {
+            cutoffs <- 1
+            expect_message(
+                out <- scatterPlotMatrix(iris, cutoffs = cutoffs), 
+                "'cutoffs' must be a list"
+            )
+            expect_equal(
+                out$x$cutoffs, 
+                NULL
+            )
+        })
+        
+        it("should fix invalid spCutoffs and print a message", {
+            cutoffs <- list(list(wrong=""))
+            expect_message(
+                out <- scatterPlotMatrix(iris, cutoffs = cutoffs), 
+                "cutoff 1 doesn't contains expected fields"
+            )
+            expect_equal(
+                out$x$cutoffs, 
+                NULL
+            )
+        })
+        
+    })
+        
     # ***********************
     # 'inputColumns' argument
     # ***********************

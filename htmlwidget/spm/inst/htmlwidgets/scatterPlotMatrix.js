@@ -22,7 +22,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setKeptColumns", "changeMouseMode", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "setKeptColumns", "changeMouseMode", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
                             var el = document.getElementById(message.id);
                             if (el) {
@@ -55,6 +55,7 @@ HTMLWidgets.widget({
                     rowLabels: config.rowLabels,
                     categorical: config.categorical,
                     inputColumns: config.inputColumns,
+                    cutoffs: config.cutoffs,
                     keptColumns: config.keptColumns,
                     zAxisDim: config.zAxisDim,
                     distribType: config.distribType,
@@ -93,6 +94,10 @@ HTMLWidgets.widget({
 
             setCategoricalColorScale: function(params) {
                 scatterPlotMatrix.setCategoricalColorScale(params.categoricalCsId);
+            },
+
+            setCutoffs: function(params) {
+                scatterPlotMatrix.setCutoffs(params.cutoffs);
             },
 
             setKeptColumns: function(params) {

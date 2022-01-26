@@ -439,6 +439,7 @@ server <- function(input, output, session) {
       data = dataForDownload,
       categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
+      cutoffs = input$ConfigForDownload$cutoffs,
       keptColumns = input$ConfigForDownload$keptColumns,
       zAxisDim = input$ConfigForDownload$zAxisDim,
       distribType = as.numeric(input$ConfigForDownload$distribType),

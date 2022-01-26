@@ -170,7 +170,7 @@ namespace spm {
             this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
 
             this.spData = new SpData(config);
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
             this.spData.on(SpData.ROW_FILTER_EVENT, MultipleScatterPlot.prototype.rowFilterChange.bind(this));
     
             for (let j = 0; j < MultipleScatterPlot.grid.nRow; j++) {
@@ -241,7 +241,7 @@ namespace spm {
         }
     
         private rowFilterChange() {
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
     
             this.scatterPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
@@ -773,6 +773,11 @@ namespace spm {
             }
         }
     
+        setCutoffs(spCutoffsList: SpCutoffs[] | null) {
+            this.spData.setCutoffs(spCutoffsList);
+            this.fixBrush();
+        }
+        
         getPlotConfig(): MspConfig {
             const allDimensions = d3.keys(this.spData.sampleData[0]);
             return {
@@ -784,6 +789,7 @@ namespace spm {
                 ),
                 inputColumns: allDimensions.map(dim => this.spData.columns[dim] && this.spData.columns[dim].ioType === Column.INPUT),
                 keptColumns: allDimensions.map(dim => this.spData.dimensions.includes(dim)),
+                cutoffs: this.spData.getXYCutoffs(),
                 xAxisDim: this.scatterPlotList.map(sp => sp.xColumn.dim),
                 yAxisDim: this.scatterPlotList.map(sp => sp.yColumn.dim),
                 zAxisDim: this.scatterPlotList.map(sp => sp.zColumn ? sp.zColumn.dim : null),

@@ -27,6 +27,8 @@ namespace spm {
 
         dispatch = d3.dispatch<EventTarget>(SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
 
+        rowFilterMap: Map<string, Map<string, RowFilter>> = new Map();
+
         // eslint-disable-next-line max-lines-per-function
         constructor(config: SpmConfig | MspConfig) {
             this.rowLabels = config.rowLabels;
@@ -37,6 +39,10 @@ namespace spm {
             SpData.checkCategorical(config);
             SpData.checkColumnLabels(config);
             SpData.checkInputColumns(config);
+
+            if (!SpData.checkCutoffs(config.cutoffs)) {
+                config.cutoffs = null;
+            }
 
             // Init 'sampleData'
             this.sampleData = [];
@@ -63,6 +69,13 @@ namespace spm {
                 });
                 thisData.sampleData.push(curRow);
             });
+
+            // Init cutoffs
+            if (Array.isArray(config.cutoffs)) {
+                config.cutoffs.forEach(spCutoffs => {
+                    this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
+                });
+            }
 
             // Build 'Column' instances and init jitter values
             const allDimensions = d3.keys(this.sampleData[0]);
@@ -149,16 +162,105 @@ namespace spm {
             }
         }
 
-        initFromRowFilter(scatterPlotList: ScatterPlot[]) {
+        private static checkCutoffs(cutoffs: SpCutoffs[] | null | undefined) {
+            if (cutoffs) {
+                if (Array.isArray(cutoffs)) {
+                    for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
+                        const spCutoffs = cutoffs[spcIndex];
+                        if (typeof spCutoffs.xDim === "undefined") {
+                            console.log(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
+                            return false;
+                        }
+                        if (typeof spCutoffs.yDim === "undefined") {
+                            console.log(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
+                            return false;
+                        }
+                        if (typeof spCutoffs.xyCutoffs === "undefined") {
+                            console.log(`spCutoffs ${spcIndex} has no 'xyCutoffs' attribute`);
+                            return false;
+                        }
+                        if (!SpData.checkXYCutoffs(spCutoffs.xyCutoffs, spcIndex)) {
+                            return false;
+                        }
+                    }
+                }
+                else {
+                    console.log("'cutoffs' must be an array");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static checkXYCutoffs(xyCutoffs: XYCutoff[], spcIndex: number) {
+            if (Array.isArray(xyCutoffs)) {
+                for (let i = 0; i < xyCutoffs.length; i++) {
+                    const xyCutoff = xyCutoffs[i];
+                    if (Array.isArray(xyCutoff)) {
+                        if (!SpData.checkXYCutoff(xyCutoff, spcIndex)) {
+                            return false
+                        }
+                    }
+                    else {
+                        console.log("cutoff with a non array 'xyCutoff' found");
+                        return false
+                    }
+                }
+            }
+            else {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoffs' (not an array)`);
+                return false;
+            }
+            return true;
+        }
+
+        private static checkXYCutoff(xyCutoff: XYCutoff, spcIndex: number) {
+            if (xyCutoff.length === 2) {
+                for (let xyi = 0; xyi < xyCutoff.length; xyi++) {
+                    const cutoff = xyCutoff[xyi];
+                    if (Array.isArray(cutoff)) {
+                        if (!SpData.checkCutoff(cutoff, spcIndex, xyi)) {
+                            xyCutoff[xyi] = null;
+                        }
+                    }
+                    else if (cutoff) {
+                        console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (not an array of length 2)`);
+                        return false;
+                    }
+                }
+            }
+            else {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoff' (length is not 2)`);
+                return false;
+            }
+            return true;
+        }
+
+        private static checkCutoff(cutoff: Cutoff, spcIndex: number, xyi: number) {
+            if (cutoff.length !== 2) {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
+                return false;
+            }
+            else if (+cutoff[0] >= +cutoff[1]) {
+                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
+                return false;
+            }
+            return true;
+        }
+
+        updateCutRowsMask() {
             const thisData = this;
 
             if (this.cutRows.length !== this.sampleData.length) {
                 this.cutRows = new Array(this.sampleData.length);
             }
+            const rowFilterList = [...this.rowFilterMap.values()].reduce(
+                (accu, xmap) => accu.concat([...xmap.values()]), 
+                [] as RowFilter[]
+            );
             this.sampleData.forEach(function(row, i) {
-                const isKept = scatterPlotList.every(function(scatterPlot) {
-                    return scatterPlot.xRowFilter.isKeptRow(row) 
-                        && scatterPlot.yRowFilter.isKeptRow(row);
+                const isKept = rowFilterList.every(function(rowFilter) {
+                    return rowFilter.isKeptRow(row);
                 });
                 thisData.cutRows[i] = isKept;
             });
@@ -192,6 +294,94 @@ namespace spm {
         ) {
             // @ts-ignore
             this.dispatch.on(type, callback);
+        }
+
+        setCutoffs(spCutoffsList: SpCutoffs[] | null) {
+            if (spCutoffsList) {
+                if (SpData.checkCutoffs(spCutoffsList)) {
+                    spCutoffsList.forEach(spCutoffs => {
+                        this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
+                    });
+                    this.rowFilterChange();
+                }
+            }
+            else {
+                this.rowFilterChange();
+            }
+        }
+        
+        getRowFilter(xDim: string, yDim: string) {
+            let xMap = this.rowFilterMap.get(xDim);
+            if (!xMap) {
+                xMap = new Map;
+                this.rowFilterMap.set(xDim, xMap);
+            }
+
+            let rowFilter = xMap.get(yDim);
+            if (!rowFilter) {
+                rowFilter = new RowFilter(xDim, yDim);
+                xMap.set(yDim, rowFilter);
+            }
+            return rowFilter;
+        }
+
+        setXYCutoffs(xDim: string, yDim: string, xyCutoffs: XYCutoff[] | null) {
+            if (xyCutoffs) {
+                xyCutoffs.forEach(xyCutoff => {
+                    const [xMin, xMax] = d3.extent(this.sampleData, function (row) { return +row[xDim]; })
+                    if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
+                        if (xyCutoff[0]) {
+                            if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
+                                xyCutoff[0][0] = xMin;
+                            }
+                            if (xyCutoff[0][1] > xMax || xyCutoff[0][1] < xMin) {
+                                xyCutoff[0][1] = xMax;
+                            }
+                        }
+                        else {
+                            xyCutoff[0] = [xMin, xMax];
+                        }
+                    }
+                    else {
+                        console.error("Wrong domain for ", xDim);
+                    }
+
+                    const [yMin, yMax] = d3.extent(this.sampleData, function (row) { return +row[yDim]; })
+                    if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
+                        if (xyCutoff[1]) {
+                            if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
+                                xyCutoff[1][0] = yMin;
+                            }
+                            if (xyCutoff[1][1] > yMax || xyCutoff[1][1] < yMin) {
+                                xyCutoff[1][1] = yMax;
+                            }
+                        }
+                        else {
+                            xyCutoff[1] = [yMin, yMax];
+                        }
+                    }
+                    else {
+                        console.error("Wrong domain for ", yDim);
+                    }
+                });
+            }
+            this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
+        }
+
+        getXYCutoffs() {
+            const rowFilterList = [...this.rowFilterMap.values()].reduce(
+                (accu, xmap) => accu.concat([...xmap.values()]), 
+                [] as RowFilter[]
+            );
+            return rowFilterList
+                .filter(rowFilter => rowFilter.xyCutoffs !== null)
+                .map(rowFilter => {
+                    return {
+                        xDim: rowFilter.xDim, 
+                        yDim: rowFilter.yDim, 
+                        xyCutoffs: rowFilter.xyCutoffs
+                    } as SpCutoffs;
+                });
         }
     }
 }

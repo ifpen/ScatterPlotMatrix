@@ -258,7 +258,7 @@ namespace spm {
     
             this.spData = new SpData(config);
             this.initVisibleDimensions();
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
             this.spData.on(SpData.ROW_FILTER_EVENT, ScatterPlotMatrix.prototype.rowFilterChange.bind(this));
         }
     
@@ -293,7 +293,7 @@ namespace spm {
         }
     
         private rowFilterChange() {
-            this.spData.initFromRowFilter(this.scatterPlotList);
+            this.spData.updateCutRowsMask();
     
             this.scatterPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
@@ -1146,6 +1146,11 @@ namespace spm {
             }
         }
     
+        setCutoffs(spCutoffsList: SpCutoffs[] | null) {
+            this.spData.setCutoffs(spCutoffsList);
+            this.fixBrush();
+        }
+        
         setKeptColumns(keptColumns: boolean[] | Record<string, boolean>) {
             const thisPlot = this;
             if (Array.isArray(keptColumns)) {
@@ -1197,6 +1202,7 @@ namespace spm {
                 categorical: categorical,
                 inputColumns: inputColumns,
                 keptColumns: keptColumns,
+                cutoffs: this.spData.getXYCutoffs(),
                 zAxisDim: zAxisDim,
                 distribType: this.distribType,
                 regressionType: this.regressionType,

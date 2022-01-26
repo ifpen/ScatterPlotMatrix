@@ -101,6 +101,17 @@ scatterPlotMatrix(iris, zAxisDim = "Species", regressionType = 1)
 
 ![`regressionType`](./snapshots/scatterPlotMatrix/regressionType.png)
 
+## `cutoffs` argument
+
+```{r}
+cutoffs <- list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = list(list(c(4, 8), c(-0.1, 0.1)), list(c(4, 8), c(1.9, 2.1)))))
+scatterPlotMatrix(iris, zAxisDim = "Species", cutoffs = cutoffs)
+```
+
+Traces which are not kept by cutoffs are greyed; only kept traces are used for histograms.
+
+![`cutoffs`](./snapshots/scatterPlotMatrix/cutoffs.png)
+
 ## `rotateTitle` argument
 
 ``` R

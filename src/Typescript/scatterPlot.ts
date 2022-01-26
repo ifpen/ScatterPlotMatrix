@@ -87,7 +87,7 @@ namespace spm {
 
         catColorScale: d3.ScaleOrdinal<number, string>;
 
-        brush: d3.BrushBehavior<ScatterPlot> | null = null;
+        zoomBrush: d3.BrushBehavior<ScatterPlot> | null = null;
 
         dblClickTimeout: NodeJS.Timeout | null = null;
 
@@ -100,10 +100,8 @@ namespace spm {
         horViolinPlots: DistributionPlot[] = [];
 
         verViolinPlots: DistributionPlot[] = [];
-
-        xRowFilter: RowFilter;
         
-        yRowFilter: RowFilter;
+        multiBrush: MultiBrush | null;
 
         pickingReady: boolean = false;
         
@@ -125,9 +123,8 @@ namespace spm {
             this.distribVisibility = config.distribVisibility;
             this.distribType = config.distribType;
             this.axisVisibility = config.axisVisibility;
-
-            this.xRowFilter = new RowFilter(this.xColumn);
-            this.yRowFilter = new RowFilter(this.yColumn);
+            
+            this.multiBrush = null;
             this.contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.continuousCsId]);
             this.catColorScale = SpConst.CATEGORIAL_CS[this.categoricalCsId];
         }
@@ -144,7 +141,6 @@ namespace spm {
             this.xDistribPlot = null;
             this.horViolinPlots = [];
             this.verViolinPlots = [];
-            this.xRowFilter = new RowFilter(this.xColumn);
         }
 
         setYColumn(column: Column) {
@@ -152,7 +148,6 @@ namespace spm {
             this.yDistribPlot = null;
             this.horViolinPlots = [];
             this.verViolinPlots = [];
-            this.yRowFilter = new RowFilter(this.yColumn);
         }
 
         setZColumn(column: Column | null) {
@@ -771,215 +766,219 @@ namespace spm {
                 });
         }
 
+        setContCutoff(brushSelections: BrushSelection[], _brushEnd: boolean) {
+            const xyCutoffs = brushSelections
+                .map(brushSelection => [
+                    [brushSelection[0][0], brushSelection[1][0]].map(this.xScale.invert).sort((a, b) => a - b),
+                    [brushSelection[0][1], brushSelection[1][1]].map(this.yScale.invert).sort((a, b) => a - b)
+                ]) as XYCutoff[];
+
+            if (xyCutoffs === null || xyCutoffs.length === 0) {
+                this.spData.setXYCutoffs(this.xColumn.dim, this.yColumn.dim, null);
+            } else {
+                this.spData.setXYCutoffs(this.xColumn.dim, this.yColumn.dim, xyCutoffs);
+            }
+
+            this.spData.rowFilterChange();
+            // this.sendCutoffEvent(dim, brushEnd);
+        }
+
         fixBrush() {
             const plotSelection = this.plotSelection();
 
-            if (this.mouseMode === SpConst.tooltipMouse.key) {
-                plotSelection.selectAll(".selection").style("display", "none");
-                plotSelection.selectAll(".handle").style("display", "none");
-                plotSelection.selectAll(".overlay").style("pointer-events", "auto");
+            const multiBrushGroup = d3.select(this.bindto + " ." + MultiBrush.multiBrushClass(this.index))
+            if (this.mouseMode === SpConst.filterMouse.key) {
+                multiBrushGroup.selectAll(".selection").style("display", null);
+                multiBrushGroup.selectAll(".handle").style("display", null);
+                multiBrushGroup.selectAll(".overlay").style("pointer-events", "all");
             }
             else {
-                plotSelection.selectAll(".selection").style("display", null);
-                plotSelection.selectAll(".handle").style("display", null);
-                plotSelection.selectAll(".overlay").style("pointer-events", "all");
+                multiBrushGroup.selectAll(".selection").style("display", "none");
+                multiBrushGroup.selectAll(".handle").style("display", "none");
+                multiBrushGroup.selectAll(".overlay").style("pointer-events", "auto");
             }
+
+            const zoomBrushGroup = d3.select(this.bindto + " ." + this.zoomBrushClass())
+            if (this.mouseMode === SpConst.zoomMouse.key) {
+                zoomBrushGroup.selectAll(".selection").style("display", null);
+                zoomBrushGroup.selectAll(".handle").style("display", null);
+                zoomBrushGroup.selectAll(".overlay").style("pointer-events", "all");
+            }
+            else {
+                zoomBrushGroup.selectAll(".selection").style("display", "none");
+                zoomBrushGroup.selectAll(".handle").style("display", "none");
+                zoomBrushGroup.selectAll(".overlay").style("pointer-events", "auto");
+            }
+
             if (this.mouseMode === SpConst.filterMouse.key) {
                 this.drawBrush(ScatterPlot.RANGE, plotSelection);
             }
         }
 
-        drawBrush(
+        private drawBrush(
             updateType: UpdateType,
             plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>
         ) {
             const thisPlot = this;
 
-            const spArea = plotSelection.select<SVGGElement>(".spArea");
-
-            if (updateType & ScatterPlot.INIT || !this.brush) {
-                this.brush = d3.brush<ScatterPlot>()
-                    // When the brush moves (such as on mousemove), brush is dragged or a brush corner is moved
-                    .on("brush", () => {
-                        const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
-                        thisPlot.brushmove(brushZone);
+            if (updateType & ScatterPlot.INIT) {
+                plotSelection.select<SVGGElement>(".spArea").append("g")
+                    .attr("class", function() {
+                        return MultiBrush.multiBrushClass(thisPlot.index);
                     })
-                    // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
-                    .on("end", () => { 
-                        const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
-                        thisPlot.brushend(brushZone);
-                    });
+                plotSelection.select<SVGGElement>(".spArea").append("g")
+                    .attr("class", function() {
+                        return thisPlot.zoomBrushClass();
+                    })
 
-                // Set brushable area
-                const xExtent = [
-                    thisPlot.xScale.range()[0],
-                    thisPlot.yScale.range()[1]
-                ] as [number, number];
-                const yExtent = [
-                    thisPlot.xScale.range()[1],
-                    thisPlot.yScale.range()[0]
-                ] as [number, number];
-
-                this.brush.extent([xExtent, yExtent]);
-                
-                // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
-                spArea.call(this.brush);
+                this.initZoomBrush();
             }
-            if (thisPlot.mouseMode === SpConst.filterMouse.key 
-                && this.xRowFilter.contCutoffs
-                && this.yRowFilter.contCutoffs) {
-                // Restore the brush selection
-                const xSelection = this.xRowFilter.contCutoffs[0]
-                    .map(thisPlot.xScale)
-                    .map(ScatterPlot.undef2Nan)
-                    .sort((a, b) => a - b);
-                const ySelection = this.yRowFilter.contCutoffs[0]
-                    .map(thisPlot.yScale)
-                    .map(ScatterPlot.undef2Nan)
-                    .sort((a, b) => a - b);
-                spArea.call(this.brush.move, [[xSelection[0], ySelection[0]], [xSelection[1], ySelection[1]]]);
+
+            if (thisPlot.mouseMode === SpConst.filterMouse.key) {
+                if (
+                    this.multiBrush === null ||
+                    d3.select(this.bindto).select("." + MultiBrush.multiBrushClass(this.index))
+                        .selectAll(".brush")
+                        .size() === 0
+                ) {
+                    this.multiBrush = new MultiBrush(this);
+                }
+                this.multiBrush.initFrom(this.spData.getRowFilter(this.xColumn.dim, this.yColumn.dim).xyCutoffs);
             }
         }
 
-        // Highlight the selected points.
-        brushmove(brushZone: [[number, number], [number, number]] | null) {
-            if (this.mouseMode !== SpConst.filterMouse.key) {
-                return;
-            }
+        private initZoomBrush() {
+            const thisPlot = this;
 
-            if (brushZone === null) {
-                this.xRowFilter.contCutoffs = null;
-                this.yRowFilter.contCutoffs = null;
-            }
-            else {
-                this.xRowFilter.contCutoffs = [[brushZone[0][0], brushZone[1][0]]]
-                    .map(interval => interval.map(this.xScale.invert))
-                    .map(interval => {
-                        return interval.sort(function(a, b) {
-                            return a - b;
-                        });
-                    }) as ContCutoff[];
-                this.yRowFilter.contCutoffs = [[brushZone[1][1], brushZone[0][1]]]
-                    .map(interval => interval.map(this.yScale.invert))
-                    .map(interval => {
-                        return interval.sort(function(a, b) {
-                            return a - b;
-                        });
-                    }) as ContCutoff[];
-            }
-            this.spData.rowFilterChange();
+            this.zoomBrush = d3.brush<ScatterPlot>()
+                // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
+                .on("end", () => { 
+                    const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
+                    thisPlot.applyZoom(brushZone);
+                });
+
+            // Set brushable area
+            const xExtent = [
+                thisPlot.xScale.range()[0],
+                thisPlot.yScale.range()[1]
+            ] as [number, number];
+            const yExtent = [
+                thisPlot.xScale.range()[1],
+                thisPlot.yScale.range()[0]
+            ] as [number, number];
+
+            this.zoomBrush.extent([xExtent, yExtent]);
+            
+            // Create the SVG elements necessary to display the brush selection and to receive input events for interaction
+            d3.select<SVGGElement, any>(this.bindto + " ." + this.zoomBrushClass()).call(this.zoomBrush);
         }
 
         // eslint-disable-next-line max-lines-per-function
-        brushend(brushZone: [[number, number], [number, number]] | null) {
-            if (!this.brush) {
+        private applyZoom(brushZone: [[number, number], [number, number]] | null) {
+            if (!this.zoomBrush) {
                 return;
             }
             const thisPlot = this;
 
-            if (this.mouseMode === SpConst.filterMouse.key) {
-                // If the brush is empty, select all points.
-                if (brushZone === null) {
-                    this.brushmove(null);
-                }
+            // zoom on selected zone, or unzoom when a double-click is detected
+            if (!brushZone && !this.dblClickTimeout) {
+                this.dblClickTimeout = setTimeout(function () { 
+                    thisPlot.dblClickTimeout = null; 
+                }, SpConst.dblClickDelay);
+                return;
             }
-            else if (this.mouseMode === SpConst.zoomMouse.key) {
-                // zoom on selected zone, or unzoom when a double-click is detected
-                if (!brushZone && !this.dblClickTimeout) {
-                    this.dblClickTimeout = setTimeout(function () { 
-                        thisPlot.dblClickTimeout = null; 
-                    }, SpConst.dblClickDelay);
-                    return;
-                }
-                const plotSelection = this.plotSelection();
+            const plotSelection = this.plotSelection();
 
-                if (brushZone) {
-                    this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
-                    this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
+            if (brushZone) {
+                this.xScale.domain([brushZone[0][0], brushZone[1][0]].map(this.xScale.invert));
+                this.yScale.domain([brushZone[1][1], brushZone[0][1]].map(this.yScale.invert));
 
-                    // Remove the brush selection
-                    plotSelection.select<SVGGElement>(".spArea").call(this.brush.clear);
-                } else {
-                    this.xScale.domain(this.xColumn.domain());
-                    this.yScale.domain(this.yColumn.domain());
-                }
-                if (this.xColumn.categories === null) {
-                    this.xScale.nice();
-                }
-                if (this.yColumn.categories === null) {
-                    this.yScale.nice();
-                }
-
-                // Zoom for axes
-                this.drawXAxis(ScatterPlot.DOMAIN, plotSelection);
-                this.drawYAxis(ScatterPlot.DOMAIN, plotSelection);
-
-                // Zoom for jitter zone
-                this.drawJitterZones(ScatterPlot.DOMAIN, plotSelection);
-
-                // Zoom for brush
-                this.drawBrush(ScatterPlot.DOMAIN, plotSelection);
-
-                // Zoom for regression plot
-                if (this.regressionPlot) {
-                    this.regressionPlot.update(ScatterPlot.DOMAIN, plotSelection);
-                }
-
-                this.drawCanvas(false, plotSelection);
-
-                // Zoom for distribution plots
-                if (this.xDistribPlot && this.distribVisibility) {
-                    this.xDistribPlot.valuesScale.domain(this.xScale.domain());
-                    this.xDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
-                }
-                    
-                if (this.yDistribPlot && this.distribVisibility) {
-                    this.yDistribPlot.valuesScale.domain(this.yScale.domain());
-                    this.yDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
-                }
-
-                // Vertical violin plots
-                if (this.xColumn.categories) {
-                    const xCategories = this.xColumn.categories;
-                    const fullXScale = d3.scaleLinear()
-                        .range(this.xScale.range())
-                        .domain(this.xColumn.domain());
-
-                    plotSelection.selectAll<SVGGElement, DistributionPlot>(".ver.violinGroup").each(function(violinPlot, i) {
-                        const violinRange = ScatterPlot.verViolinRange(fullXScale, i, xCategories.length);
-                        if (brushZone) {
-                            const range = violinRange.map(fullXScale.invert).map(thisPlot.xScale).map(ScatterPlot.undef2Nan);
-                            violinPlot.distribScaleRange(range);
-                        }
-                        else {
-                            violinPlot.distribScaleRange(violinRange);
-                        }
-                        violinPlot.valuesScale.domain(thisPlot.yScale.domain());
-                        violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
-                    });
-                }
-
-                // Horizontal violin plots
-                if (this.yColumn.categories) {
-                    const yCategories = this.yColumn.categories;
-                    const fullYScale = d3.scaleLinear()
-                        .range(this.yScale.range())
-                        .domain(this.yColumn.domain());
-
-                    plotSelection.selectAll<SVGGElement, DistributionPlot>(".hor.violinGroup").each(function(violinPlot, i) {
-                        const violinRange = ScatterPlot.horViolinRange(fullYScale, i, yCategories.length);
-                        if (brushZone) {
-                            const range = violinRange.map(fullYScale.invert).map(thisPlot.yScale).map(ScatterPlot.undef2Nan);
-                            violinPlot.distribScaleRange(range);
-                        }
-                        else {
-                            violinPlot.distribScaleRange(violinRange);
-                        }
-                        violinPlot.valuesScale.domain(thisPlot.xScale.domain());
-                        violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
-                    });
-                }
+                // Remove the brush selection
+                d3.select<SVGGElement, any>(this.bindto + " ." + this.zoomBrushClass()).call(this.zoomBrush.clear);
+            } else {
+                this.xScale.domain(this.xColumn.domain());
+                this.yScale.domain(this.yColumn.domain());
             }
+            if (this.xColumn.categories === null) {
+                this.xScale.nice();
+            }
+            if (this.yColumn.categories === null) {
+                this.yScale.nice();
+            }
+
+            // Zoom for axes
+            this.drawXAxis(ScatterPlot.DOMAIN, plotSelection);
+            this.drawYAxis(ScatterPlot.DOMAIN, plotSelection);
+
+            // Zoom for jitter zone
+            this.drawJitterZones(ScatterPlot.DOMAIN, plotSelection);
+
+            // Zoom for brush
+            this.drawBrush(ScatterPlot.DOMAIN, plotSelection);
+
+            // Zoom for regression plot
+            if (this.regressionPlot) {
+                this.regressionPlot.update(ScatterPlot.DOMAIN, plotSelection);
+            }
+
+            this.drawCanvas(false, plotSelection);
+
+            // Zoom for distribution plots
+            if (this.xDistribPlot && this.distribVisibility) {
+                this.xDistribPlot.valuesScale.domain(this.xScale.domain());
+                this.xDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
+            }
+                
+            if (this.yDistribPlot && this.distribVisibility) {
+                this.yDistribPlot.valuesScale.domain(this.yScale.domain());
+                this.yDistribPlot.update(ScatterPlot.DOMAIN, plotSelection.select(".distribGroup"));
+            }
+
+            // Vertical violin plots
+            if (this.xColumn.categories) {
+                const xCategories = this.xColumn.categories;
+                const fullXScale = d3.scaleLinear()
+                    .range(this.xScale.range())
+                    .domain(this.xColumn.domain());
+
+                plotSelection.selectAll<SVGGElement, DistributionPlot>(".ver.violinGroup").each(function(violinPlot, i) {
+                    const violinRange = ScatterPlot.verViolinRange(fullXScale, i, xCategories.length);
+                    if (brushZone) {
+                        const range = violinRange.map(fullXScale.invert).map(thisPlot.xScale).map(ScatterPlot.undef2Nan);
+                        violinPlot.distribScaleRange(range);
+                    }
+                    else {
+                        violinPlot.distribScaleRange(violinRange);
+                    }
+                    violinPlot.valuesScale.domain(thisPlot.yScale.domain());
+                    violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
+                });
+            }
+
+            // Horizontal violin plots
+            if (this.yColumn.categories) {
+                const yCategories = this.yColumn.categories;
+                const fullYScale = d3.scaleLinear()
+                    .range(this.yScale.range())
+                    .domain(this.yColumn.domain());
+
+                plotSelection.selectAll<SVGGElement, DistributionPlot>(".hor.violinGroup").each(function(violinPlot, i) {
+                    const violinRange = ScatterPlot.horViolinRange(fullYScale, i, yCategories.length);
+                    if (brushZone) {
+                        const range = violinRange.map(fullYScale.invert).map(thisPlot.yScale).map(ScatterPlot.undef2Nan);
+                        violinPlot.distribScaleRange(range);
+                    }
+                    else {
+                        violinPlot.distribScaleRange(violinRange);
+                    }
+                    violinPlot.valuesScale.domain(thisPlot.xScale.domain());
+                    violinPlot.update(ScatterPlot.DOMAIN, d3.select(this));
+                });
+            }
+        }
+
+        private zoomBrushClass() {
+            return "zoombrush_plot" + this.index;
         }
 
         distribRepChange(newType: number) {

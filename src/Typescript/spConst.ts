@@ -85,6 +85,7 @@ namespace spm {
         categorical: ((string | number)[] | null | undefined)[] | null | undefined;
         inputColumns: boolean[] | null | undefined;
         keptColumns: boolean[] | null | undefined;
+        cutoffs: SpCutoffs[] | null | undefined;
         zAxisDim: string | null | undefined;
         distribType: number | null | undefined;
         corrPlotType: string | null | undefined;
@@ -105,6 +106,7 @@ namespace spm {
         categorical: ((string | number)[] | null | undefined)[] | null | undefined;
         inputColumns: boolean[] | null | undefined;
         keptColumns: boolean[] | null | undefined;
+        cutoffs: SpCutoffs[] | null | undefined;
         xAxisDim: string[] | string | null | undefined;
         yAxisDim: string[] | string | null | undefined;
         zAxisDim: (string | null)[] | string | null | undefined;
@@ -149,7 +151,24 @@ namespace spm {
 
     export type UpdateType = number;
 
-    export type ContCutoff = [number, number];
+    /** [min, max] */
+    export type Cutoff = [number, number];
 
-    export type CatCutoff = number | string;
+    /** [xCutoff, yCutoff] */
+    export type XYCutoff = [Cutoff | null, Cutoff | null];
+
+    export type SpCutoffs = {
+        xDim: string
+        yDim: string
+        xyCutoffs: XYCutoff[]
+    }
+
+    /** [[left, top][right, bottom]] */
+    export type BrushSelection = [[number, number], [number, number]];
+
+    export type BrushDef = {
+        id: number;
+        brush: d3.BrushBehavior<unknown>;
+        initialXYCutoff: XYCutoff | undefined;
+    };
 }

@@ -22,7 +22,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
                             var el = document.getElementById(message.id);
                             if (el) {
@@ -56,6 +56,7 @@ HTMLWidgets.widget({
                     categorical: config.categorical,
                     inputColumns: config.inputColumns,
                     keptColumns: config.keptColumns,
+                    cutoffs: config.cutoffs,
                     xAxisDim: config.xAxisDim,
                     yAxisDim: config.yAxisDim,
                     zAxisDim: config.zAxisDim,
@@ -91,6 +92,10 @@ HTMLWidgets.widget({
                 multipleScatterPlot.setCategoricalColorScale(params.categoricalCsId);
             },
             
+            setCutoffs: function(params) {
+                multipleScatterPlot.setCutoffs(params.cutoffs);
+            },
+
             changeMouseMode: function(params) {
                 multipleScatterPlot.changeMouseMode(params.interactionType);
             },
