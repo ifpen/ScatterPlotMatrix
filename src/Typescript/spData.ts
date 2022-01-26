@@ -121,12 +121,12 @@ namespace spm {
             if (config.categorical) {
                 if (Array.isArray(config.categorical)) {
                     if (config.categorical.length !== config.data.columns.length) {
-                        console.log("Length of 'categorical' must be equal to the number of columns of 'data'");
+                        console.error("Length of 'categorical' must be equal to the number of columns of 'data'");
                         config.categorical = null;
                     }
                 }
                 else {
-                    console.log("'categorical' must be an array");
+                    console.error("'categorical' must be an array");
                     config.categorical = null;
                 }
             }
@@ -136,12 +136,12 @@ namespace spm {
             if (config.columnLabels) {
                 if (Array.isArray(config.columnLabels)) {
                     if (config.columnLabels.length !== config.data.columns.length) {
-                        console.log("Length of 'columnLabels' must be equal to the number of columns of 'data'");
+                        console.error("Length of 'columnLabels' must be equal to the number of columns of 'data'");
                         config.columnLabels = null;
                     }
                 }
                 else {
-                    console.log("'columnLabels' must be an array");
+                    console.error("'columnLabels' must be an array");
                     config.columnLabels = null;
                 }
             }
@@ -151,12 +151,12 @@ namespace spm {
             if (config.inputColumns) {
                 if (Array.isArray(config.inputColumns)) {
                     if (config.inputColumns.length !== config.data.columns.length) {
-                        console.log("Length of 'inputColumns' must be equal to the number of columns of 'data'");
+                        console.error("Length of 'inputColumns' must be equal to the number of columns of 'data'");
                         config.inputColumns = null;
                     }
                 }
                 else {
-                    console.log("'inputColumns' must be an array");
+                    console.error("'inputColumns' must be an array");
                     config.inputColumns = null;
                 }
             }
@@ -168,15 +168,15 @@ namespace spm {
                     for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
                         const spCutoffs = cutoffs[spcIndex];
                         if (typeof spCutoffs.xDim === "undefined") {
-                            console.log(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
+                            console.error(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
                             return false;
                         }
                         if (typeof spCutoffs.yDim === "undefined") {
-                            console.log(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
+                            console.error(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
                             return false;
                         }
                         if (typeof spCutoffs.xyCutoffs === "undefined") {
-                            console.log(`spCutoffs ${spcIndex} has no 'xyCutoffs' attribute`);
+                            console.error(`spCutoffs ${spcIndex} has no 'xyCutoffs' attribute`);
                             return false;
                         }
                         if (!SpData.checkXYCutoffs(spCutoffs.xyCutoffs, spcIndex)) {
@@ -185,7 +185,7 @@ namespace spm {
                     }
                 }
                 else {
-                    console.log("'cutoffs' must be an array");
+                    console.error("'cutoffs' must be an array");
                     return false;
                 }
             }
@@ -202,13 +202,13 @@ namespace spm {
                         }
                     }
                     else {
-                        console.log("cutoff with a non array 'xyCutoff' found");
+                        console.error("cutoff with a non array 'xyCutoff' found");
                         return false
                     }
                 }
             }
             else {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoffs' (not an array)`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'xyCutoffs' (not an array)`);
                 return false;
             }
             return true;
@@ -224,13 +224,13 @@ namespace spm {
                         }
                     }
                     else if (cutoff) {
-                        console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (not an array of length 2)`);
+                        console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' (not an array of length 2)`);
                         return false;
                     }
                 }
             }
             else {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoff' (length is not 2)`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'xyCutoff' (length is not 2)`);
                 return false;
             }
             return true;
@@ -238,11 +238,11 @@ namespace spm {
 
         private static checkCutoff(cutoff: Cutoff, spcIndex: number, xyi: number) {
             if (cutoff.length !== 2) {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
                 return false;
             }
             else if (+cutoff[0] >= +cutoff[1]) {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
                 return false;
             }
             return true;

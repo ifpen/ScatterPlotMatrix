@@ -610,7 +610,7 @@ namespace spm {
         ) {
             const zColumn = this.zColumn;
             if (zColumn === null || !zColumn.categories) {
-                console.log("'drawCategoricalCsl' called, but Z column is not categorial");
+                console.error("'drawCategoricalCsl' called, but Z column is not categorial");
                 return;
             }
 

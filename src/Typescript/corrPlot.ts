@@ -507,7 +507,7 @@ namespace spm {
         private updateTooltipWithCatCorrelation(corrValues: CorrValues) {
             const zColumn = this.zColumn;
             if (!zColumn || !zColumn.categories) {
-                console.log("'mouseoverCircleCat' called, but Z column is not categorial");
+                console.error("'mouseoverCircleCat' called, but Z column is not categorial");
                 return;
             }
             const thisPlot = this;

@@ -151,7 +151,7 @@ namespace spm {
             if (xAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    console.log("Dim of X axis not found => selectedIndex cannot be updated");
+                    console.error("Dim of X axis not found => selectedIndex cannot be updated");
                 }
                 else {
                     xAxisSelectNode.selectedIndex = selectedIndex;
@@ -165,7 +165,7 @@ namespace spm {
             if (yAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    console.log("Dim of Y axis not found => selectedIndex cannot be updated");
+                    console.error("Dim of Y axis not found => selectedIndex cannot be updated");
                 }
                 else {
                     yAxisSelectNode.selectedIndex = selectedIndex;
@@ -178,7 +178,7 @@ namespace spm {
             if (zAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    console.log("Dim of Z axis not found => selectedIndex cannot be updated");
+                    console.error("Dim of Z axis not found => selectedIndex cannot be updated");
                 }
                 else {
                     zAxisSelectNode.selectedIndex = selectedIndex;
@@ -188,7 +188,7 @@ namespace spm {
 
         setXAxis(dim: string) {
             if (!this.msp.spData.columns[dim]) {
-                console.log("setXAxis called with unknown dim:", dim);
+                console.error("setXAxis called with unknown dim:", dim);
                 return;
             }
             const thisPad = this;
@@ -206,7 +206,7 @@ namespace spm {
         
         setYAxis(dim: string) {
             if (!this.msp.spData.columns[dim]) {
-                console.log("setYAxis called with unknown dim:", dim);
+                console.error("setYAxis called with unknown dim:", dim);
                 return;
             }
             const thisPad = this;
@@ -224,7 +224,7 @@ namespace spm {
         
         setZAxis(dim: string | null) {
             if (dim !== null && !this.msp.spData.columns[dim]) {
-                console.log("setZAxis called with unknown dim:", dim);
+                console.error("setZAxis called with unknown dim:", dim);
                 return;
             }
             const zColumn = dim === null 

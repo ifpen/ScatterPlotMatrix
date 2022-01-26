@@ -201,7 +201,7 @@ namespace spm {
                 this.continuousCsId = config.continuousCS;
             }
             else {
-                console.log("Unknown continuous color scale: " + config.continuousCS);
+                console.error("Unknown continuous color scale: " + config.continuousCS);
             }
     
             if (!config.categoricalCS) {
@@ -211,7 +211,7 @@ namespace spm {
                 this.categoricalCsId = config.categoricalCS;
             }
             else {
-                console.log("Unknown categorical color scale: " + config.categoricalCS);
+                console.error("Unknown categorical color scale: " + config.categoricalCS);
             }
     
             if (!config.distribType) {
@@ -221,7 +221,7 @@ namespace spm {
                 this.distribType = config.distribType;
             }
             else {
-                console.log("Unknown distribType: " + config.distribType);
+                console.error("Unknown distribType: " + config.distribType);
             }
             
             if (!config.regressionType) {
@@ -231,7 +231,7 @@ namespace spm {
                 this.regressionType = config.regressionType;
             }
             else {
-                console.log("Unknown regressionType: " + config.regressionType);
+                console.error("Unknown regressionType: " + config.regressionType);
             }
 
             if (!config.corrPlotType) {
@@ -241,7 +241,7 @@ namespace spm {
                 this.corrPlotType = config.corrPlotType;
             }
             else {
-                console.log("Unknown correlation plot type: " + config.corrPlotType);
+                console.error("Unknown correlation plot type: " + config.corrPlotType);
             }
     
             if (!config.corrPlotCS) {
@@ -251,7 +251,7 @@ namespace spm {
                 this.corrPlotCsId = config.corrPlotCS;
             }
             else {
-                console.log("Unknown correlation color scale: " + config.corrPlotCS);
+                console.error("Unknown correlation color scale: " + config.corrPlotCS);
             }
     
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
@@ -999,7 +999,7 @@ namespace spm {
         // eslint-disable-next-line max-lines-per-function
         setZAxis(dim: string | null | undefined, dontRedraw?: boolean) {
             if (dim && !this.spData.columns[dim]) {
-                console.log("setZAxis called with unknown dim:", dim);
+                console.error("setZAxis called with unknown dim:", dim);
                 return;
             }
             const thisMPlot = this;
@@ -1049,7 +1049,7 @@ namespace spm {
                 if (zAxisSelectNode) {
                     const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
                     if (selectedIndex === -1) {
-                        console.log("Dim of Z axis not found => selectedIndex cannot be updated");
+                        console.error("Dim of Z axis not found => selectedIndex cannot be updated");
                     }
                     else {
                         zAxisSelectNode.selectedIndex = selectedIndex;
@@ -1069,7 +1069,7 @@ namespace spm {
                 });
             }
             else {
-                console.log("Invalid distribution type code: " + distribType);
+                console.error("Invalid distribution type code: " + distribType);
             }
         }
     
@@ -1081,7 +1081,7 @@ namespace spm {
                 });
             }
             else {
-                console.log("Invalid regression type code: " + regressionType);
+                console.error("Invalid regression type code: " + regressionType);
             }
         }
     
@@ -1097,7 +1097,7 @@ namespace spm {
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown continuous color scale: " + continuousCsId);
+                console.error("Unknown continuous color scale: " + continuousCsId);
             }
         }
     
@@ -1116,7 +1116,7 @@ namespace spm {
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown categorical color scale: " + categoricalCsId);
+                console.error("Unknown categorical color scale: " + categoricalCsId);
             }
         }
 
@@ -1129,7 +1129,7 @@ namespace spm {
                 });
             }
             else {
-                console.log("Unknown correlation plot type: " + corrPlotType);
+                console.error("Unknown correlation plot type: " + corrPlotType);
             }
         }
     
@@ -1142,7 +1142,7 @@ namespace spm {
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown correlation color scale: " + corrPlotCsId);
+                console.error("Unknown correlation color scale: " + corrPlotCsId);
             }
         }
     

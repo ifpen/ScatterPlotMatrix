@@ -134,7 +134,7 @@ namespace spm {
                 this.continuousCsId = config.continuousCS;
             }
             else {
-                console.log("Unknown continuous color scale: " + config.continuousCS);
+                console.error("Unknown continuous color scale: " + config.continuousCS);
             }
     
             if (!config.categoricalCS) {
@@ -144,7 +144,7 @@ namespace spm {
                 this.categoricalCsId = config.categoricalCS;
             }
             else {
-                console.log("Unknown categorical color scale: " + config.categoricalCS);
+                console.error("Unknown categorical color scale: " + config.categoricalCS);
             }
     
             if (!config.distribType) {
@@ -154,7 +154,7 @@ namespace spm {
                 this.distribType = config.distribType;
             }
             else {
-                console.log("Unknown distribType: " + config.distribType);
+                console.error("Unknown distribType: " + config.distribType);
             }
             
             if (!config.regressionType) {
@@ -164,7 +164,7 @@ namespace spm {
                 this.regressionType = config.regressionType;
             }
             else {
-                console.log("Unknown regressionType: " + config.regressionType);
+                console.error("Unknown regressionType: " + config.regressionType);
             }
 
             this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
@@ -220,19 +220,19 @@ namespace spm {
         private checkAxesConfig(configDim: (string | null)[] | string | null | undefined, configLabel: string) {
             if (typeof configDim === "string" && 
                 typeof this.spData.columns[configDim] === "undefined") {
-                console.log(`Unknown '${configLabel}':${configDim}`);
+                console.error(`Unknown '${configLabel}':${configDim}`);
                 return false;
             }
             if (Array.isArray(configDim)) {
                 if (configDim.length !== 9) {
-                    console.log(`'${configLabel}' is an array but its length is not 9`);
+                    console.error(`'${configLabel}' is an array but its length is not 9`);
                     return false;
                 }
                 for (let i = 0; i < 9; i++) {
                     const axisDim = configDim[i];
                     if (typeof axisDim === "string" && 
                         typeof this.spData.columns[axisDim] === "undefined") {
-                        console.log(`Unknown '${configLabel}[${i}]':${axisDim}`);
+                        console.error(`Unknown '${configLabel}[${i}]':${axisDim}`);
                         return false;
                     }
                 }
@@ -731,7 +731,7 @@ namespace spm {
                 });
             }
             else {
-                console.log("Invalid distribution type code: " + distribType);
+                console.error("Invalid distribution type code: " + distribType);
             }
         }
     
@@ -743,7 +743,7 @@ namespace spm {
                 });
             }
             else {
-                console.log("Invalid regression type code: " + regressionType);
+                console.error("Invalid regression type code: " + regressionType);
             }
         }
     
@@ -756,7 +756,7 @@ namespace spm {
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown continuous color scale: " + continuousCsId);
+                console.error("Unknown continuous color scale: " + continuousCsId);
             }
         }
     
@@ -769,7 +769,7 @@ namespace spm {
                 this.updatePlots(ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown categorical color scale: " + categoricalCsId);
+                console.error("Unknown categorical color scale: " + categoricalCsId);
             }
         }
     

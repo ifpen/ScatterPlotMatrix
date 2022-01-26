@@ -691,7 +691,7 @@ var spm;
         updateTooltipWithCatCorrelation(corrValues) {
             const zColumn = this.zColumn;
             if (!zColumn || !zColumn.categories) {
-                console.log("'mouseoverCircleCat' called, but Z column is not categorial");
+                console.error("'mouseoverCircleCat' called, but Z column is not categorial");
                 return;
             }
             const thisPlot = this;
@@ -1895,7 +1895,7 @@ var spm;
                         d3.select(this).call(d3.brush().move, [tlCorner, brCorner]);
                     }
                     else {
-                        console.log(`Plot (${thisMB.plot.xColumn.dim}, ${thisMB.plot.yColumn.dim}), brush ${brushIndex}, unexpected initialXYCutoff: ${brushDef.initialXYCutoff}`);
+                        console.error(`Plot (${thisMB.plot.xColumn.dim}, ${thisMB.plot.yColumn.dim}), brush ${brushIndex}, unexpected initialXYCutoff: ${brushDef.initialXYCutoff}`);
                     }
                 }
             });
@@ -2053,7 +2053,7 @@ var spm;
                 this.continuousCsId = config.continuousCS;
             }
             else {
-                console.log("Unknown continuous color scale: " + config.continuousCS);
+                console.error("Unknown continuous color scale: " + config.continuousCS);
             }
             if (!config.categoricalCS) {
                 this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
@@ -2062,7 +2062,7 @@ var spm;
                 this.categoricalCsId = config.categoricalCS;
             }
             else {
-                console.log("Unknown categorical color scale: " + config.categoricalCS);
+                console.error("Unknown categorical color scale: " + config.categoricalCS);
             }
             if (!config.distribType) {
                 this.distribType = 2;
@@ -2071,7 +2071,7 @@ var spm;
                 this.distribType = config.distribType;
             }
             else {
-                console.log("Unknown distribType: " + config.distribType);
+                console.error("Unknown distribType: " + config.distribType);
             }
             if (!config.regressionType) {
                 this.regressionType = 0;
@@ -2080,7 +2080,7 @@ var spm;
                 this.regressionType = config.regressionType;
             }
             else {
-                console.log("Unknown regressionType: " + config.regressionType);
+                console.error("Unknown regressionType: " + config.regressionType);
             }
             this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
             this.spData = new spm.SpData(config);
@@ -2129,19 +2129,19 @@ var spm;
         checkAxesConfig(configDim, configLabel) {
             if (typeof configDim === "string" &&
                 typeof this.spData.columns[configDim] === "undefined") {
-                console.log(`Unknown '${configLabel}':${configDim}`);
+                console.error(`Unknown '${configLabel}':${configDim}`);
                 return false;
             }
             if (Array.isArray(configDim)) {
                 if (configDim.length !== 9) {
-                    console.log(`'${configLabel}' is an array but its length is not 9`);
+                    console.error(`'${configLabel}' is an array but its length is not 9`);
                     return false;
                 }
                 for (let i = 0; i < 9; i++) {
                     const axisDim = configDim[i];
                     if (typeof axisDim === "string" &&
                         typeof this.spData.columns[axisDim] === "undefined") {
-                        console.log(`Unknown '${configLabel}[${i}]':${axisDim}`);
+                        console.error(`Unknown '${configLabel}[${i}]':${axisDim}`);
                         return false;
                     }
                 }
@@ -2561,7 +2561,7 @@ var spm;
                 });
             }
             else {
-                console.log("Invalid distribution type code: " + distribType);
+                console.error("Invalid distribution type code: " + distribType);
             }
         }
         setRegressionType(regressionType) {
@@ -2572,7 +2572,7 @@ var spm;
                 });
             }
             else {
-                console.log("Invalid regression type code: " + regressionType);
+                console.error("Invalid regression type code: " + regressionType);
             }
         }
         setContinuousColorScale(continuousCsId) {
@@ -2584,7 +2584,7 @@ var spm;
                 this.updatePlots(spm.ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown continuous color scale: " + continuousCsId);
+                console.error("Unknown continuous color scale: " + continuousCsId);
             }
         }
         setCategoricalColorScale(categoricalCsId) {
@@ -2596,7 +2596,7 @@ var spm;
                 this.updatePlots(spm.ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown categorical color scale: " + categoricalCsId);
+                console.error("Unknown categorical color scale: " + categoricalCsId);
             }
         }
         setCutoffs(spCutoffsList) {
@@ -3711,7 +3711,7 @@ var spm;
         drawCategoricalCsl(plotSelection) {
             const zColumn = this.zColumn;
             if (zColumn === null || !zColumn.categories) {
-                console.log("'drawCategoricalCsl' called, but Z column is not categorial");
+                console.error("'drawCategoricalCsl' called, but Z column is not categorial");
                 return;
             }
             const thisPlot = this;
@@ -4293,7 +4293,7 @@ var spm;
                 this.continuousCsId = config.continuousCS;
             }
             else {
-                console.log("Unknown continuous color scale: " + config.continuousCS);
+                console.error("Unknown continuous color scale: " + config.continuousCS);
             }
             if (!config.categoricalCS) {
                 this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
@@ -4302,7 +4302,7 @@ var spm;
                 this.categoricalCsId = config.categoricalCS;
             }
             else {
-                console.log("Unknown categorical color scale: " + config.categoricalCS);
+                console.error("Unknown categorical color scale: " + config.categoricalCS);
             }
             if (!config.distribType) {
                 this.distribType = 2;
@@ -4311,7 +4311,7 @@ var spm;
                 this.distribType = config.distribType;
             }
             else {
-                console.log("Unknown distribType: " + config.distribType);
+                console.error("Unknown distribType: " + config.distribType);
             }
             if (!config.regressionType) {
                 this.regressionType = 0;
@@ -4320,7 +4320,7 @@ var spm;
                 this.regressionType = config.regressionType;
             }
             else {
-                console.log("Unknown regressionType: " + config.regressionType);
+                console.error("Unknown regressionType: " + config.regressionType);
             }
             if (!config.corrPlotType) {
                 this.corrPlotType = spm.CorrPlot.CIRCLES_REP;
@@ -4329,7 +4329,7 @@ var spm;
                 this.corrPlotType = config.corrPlotType;
             }
             else {
-                console.log("Unknown correlation plot type: " + config.corrPlotType);
+                console.error("Unknown correlation plot type: " + config.corrPlotType);
             }
             if (!config.corrPlotCS) {
                 this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[3];
@@ -4338,7 +4338,7 @@ var spm;
                 this.corrPlotCsId = config.corrPlotCS;
             }
             else {
-                console.log("Unknown correlation color scale: " + config.corrPlotCS);
+                console.error("Unknown correlation color scale: " + config.corrPlotCS);
             }
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
             this.spData = new spm.SpData(config);
@@ -4975,7 +4975,7 @@ var spm;
         // eslint-disable-next-line max-lines-per-function
         setZAxis(dim, dontRedraw) {
             if (dim && !this.spData.columns[dim]) {
-                console.log("setZAxis called with unknown dim:", dim);
+                console.error("setZAxis called with unknown dim:", dim);
                 return;
             }
             const thisMPlot = this;
@@ -5021,7 +5021,7 @@ var spm;
                 if (zAxisSelectNode) {
                     const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
                     if (selectedIndex === -1) {
-                        console.log("Dim of Z axis not found => selectedIndex cannot be updated");
+                        console.error("Dim of Z axis not found => selectedIndex cannot be updated");
                     }
                     else {
                         zAxisSelectNode.selectedIndex = selectedIndex;
@@ -5040,7 +5040,7 @@ var spm;
                 });
             }
             else {
-                console.log("Invalid distribution type code: " + distribType);
+                console.error("Invalid distribution type code: " + distribType);
             }
         }
         setRegressionType(regressionType) {
@@ -5051,7 +5051,7 @@ var spm;
                 });
             }
             else {
-                console.log("Invalid regression type code: " + regressionType);
+                console.error("Invalid regression type code: " + regressionType);
             }
         }
         setContinuousColorScale(continuousCsId) {
@@ -5066,7 +5066,7 @@ var spm;
                 this.updatePlots(spm.ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown continuous color scale: " + continuousCsId);
+                console.error("Unknown continuous color scale: " + continuousCsId);
             }
         }
         setCategoricalColorScale(categoricalCsId) {
@@ -5084,7 +5084,7 @@ var spm;
                 this.updatePlots(spm.ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown categorical color scale: " + categoricalCsId);
+                console.error("Unknown categorical color scale: " + categoricalCsId);
             }
         }
         setCorrPlotType(corrPlotType) {
@@ -5096,7 +5096,7 @@ var spm;
                 });
             }
             else {
-                console.log("Unknown correlation plot type: " + corrPlotType);
+                console.error("Unknown correlation plot type: " + corrPlotType);
             }
         }
         setCorrPlotCS(corrPlotCsId) {
@@ -5108,7 +5108,7 @@ var spm;
                 this.updatePlots(spm.ScatterPlot.PALETTE);
             }
             else {
-                console.log("Unknown correlation color scale: " + corrPlotCsId);
+                console.error("Unknown correlation color scale: " + corrPlotCsId);
             }
         }
         setCutoffs(spCutoffsList) {
@@ -5305,7 +5305,7 @@ var spm;
             if (xAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    console.log("Dim of X axis not found => selectedIndex cannot be updated");
+                    console.error("Dim of X axis not found => selectedIndex cannot be updated");
                 }
                 else {
                     xAxisSelectNode.selectedIndex = selectedIndex;
@@ -5317,7 +5317,7 @@ var spm;
             if (yAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    console.log("Dim of Y axis not found => selectedIndex cannot be updated");
+                    console.error("Dim of Y axis not found => selectedIndex cannot be updated");
                 }
                 else {
                     yAxisSelectNode.selectedIndex = selectedIndex;
@@ -5329,7 +5329,7 @@ var spm;
             if (zAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    console.log("Dim of Z axis not found => selectedIndex cannot be updated");
+                    console.error("Dim of Z axis not found => selectedIndex cannot be updated");
                 }
                 else {
                     zAxisSelectNode.selectedIndex = selectedIndex;
@@ -5338,7 +5338,7 @@ var spm;
         }
         setXAxis(dim) {
             if (!this.msp.spData.columns[dim]) {
-                console.log("setXAxis called with unknown dim:", dim);
+                console.error("setXAxis called with unknown dim:", dim);
                 return;
             }
             const thisPad = this;
@@ -5353,7 +5353,7 @@ var spm;
         }
         setYAxis(dim) {
             if (!this.msp.spData.columns[dim]) {
-                console.log("setYAxis called with unknown dim:", dim);
+                console.error("setYAxis called with unknown dim:", dim);
                 return;
             }
             const thisPad = this;
@@ -5368,7 +5368,7 @@ var spm;
         }
         setZAxis(dim) {
             if (dim !== null && !this.msp.spData.columns[dim]) {
-                console.log("setZAxis called with unknown dim:", dim);
+                console.error("setZAxis called with unknown dim:", dim);
                 return;
             }
             const zColumn = dim === null
@@ -5570,12 +5570,12 @@ var spm;
             if (config.categorical) {
                 if (Array.isArray(config.categorical)) {
                     if (config.categorical.length !== config.data.columns.length) {
-                        console.log("Length of 'categorical' must be equal to the number of columns of 'data'");
+                        console.error("Length of 'categorical' must be equal to the number of columns of 'data'");
                         config.categorical = null;
                     }
                 }
                 else {
-                    console.log("'categorical' must be an array");
+                    console.error("'categorical' must be an array");
                     config.categorical = null;
                 }
             }
@@ -5584,12 +5584,12 @@ var spm;
             if (config.columnLabels) {
                 if (Array.isArray(config.columnLabels)) {
                     if (config.columnLabels.length !== config.data.columns.length) {
-                        console.log("Length of 'columnLabels' must be equal to the number of columns of 'data'");
+                        console.error("Length of 'columnLabels' must be equal to the number of columns of 'data'");
                         config.columnLabels = null;
                     }
                 }
                 else {
-                    console.log("'columnLabels' must be an array");
+                    console.error("'columnLabels' must be an array");
                     config.columnLabels = null;
                 }
             }
@@ -5598,12 +5598,12 @@ var spm;
             if (config.inputColumns) {
                 if (Array.isArray(config.inputColumns)) {
                     if (config.inputColumns.length !== config.data.columns.length) {
-                        console.log("Length of 'inputColumns' must be equal to the number of columns of 'data'");
+                        console.error("Length of 'inputColumns' must be equal to the number of columns of 'data'");
                         config.inputColumns = null;
                     }
                 }
                 else {
-                    console.log("'inputColumns' must be an array");
+                    console.error("'inputColumns' must be an array");
                     config.inputColumns = null;
                 }
             }
@@ -5614,15 +5614,15 @@ var spm;
                     for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
                         const spCutoffs = cutoffs[spcIndex];
                         if (typeof spCutoffs.xDim === "undefined") {
-                            console.log(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
+                            console.error(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
                             return false;
                         }
                         if (typeof spCutoffs.yDim === "undefined") {
-                            console.log(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
+                            console.error(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
                             return false;
                         }
                         if (typeof spCutoffs.xyCutoffs === "undefined") {
-                            console.log(`spCutoffs ${spcIndex} has no 'xyCutoffs' attribute`);
+                            console.error(`spCutoffs ${spcIndex} has no 'xyCutoffs' attribute`);
                             return false;
                         }
                         if (!SpData.checkXYCutoffs(spCutoffs.xyCutoffs, spcIndex)) {
@@ -5631,7 +5631,7 @@ var spm;
                     }
                 }
                 else {
-                    console.log("'cutoffs' must be an array");
+                    console.error("'cutoffs' must be an array");
                     return false;
                 }
             }
@@ -5647,13 +5647,13 @@ var spm;
                         }
                     }
                     else {
-                        console.log("cutoff with a non array 'xyCutoff' found");
+                        console.error("cutoff with a non array 'xyCutoff' found");
                         return false;
                     }
                 }
             }
             else {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoffs' (not an array)`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'xyCutoffs' (not an array)`);
                 return false;
             }
             return true;
@@ -5668,24 +5668,24 @@ var spm;
                         }
                     }
                     else if (cutoff) {
-                        console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (not an array of length 2)`);
+                        console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' (not an array of length 2)`);
                         return false;
                     }
                 }
             }
             else {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'xyCutoff' (length is not 2)`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'xyCutoff' (length is not 2)`);
                 return false;
             }
             return true;
         }
         static checkCutoff(cutoff, spcIndex, xyi) {
             if (cutoff.length !== 2) {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
                 return false;
             }
             else if (+cutoff[0] >= +cutoff[1]) {
-                console.log(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
+                console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
                 return false;
             }
             return true;

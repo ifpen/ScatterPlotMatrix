@@ -91,7 +91,7 @@ namespace spm {
                             d3.select(this).call(d3.brush().move, [tlCorner, brCorner]);
                         }
                         else {
-                            console.log(`Plot (${thisMB.plot.xColumn.dim}, ${thisMB.plot.yColumn.dim}), brush ${brushIndex}, unexpected initialXYCutoff: ${brushDef.initialXYCutoff}`);
+                            console.error(`Plot (${thisMB.plot.xColumn.dim}, ${thisMB.plot.yColumn.dim}), brush ${brushIndex}, unexpected initialXYCutoff: ${brushDef.initialXYCutoff}`);
                         }
                     }
                 });
