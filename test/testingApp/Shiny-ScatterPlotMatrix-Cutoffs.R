@@ -116,13 +116,14 @@ server <- function(input, output, session) {
       cutoffs = isolate(cutoffs()),
       zAxisDim = "allCategorical",
       distribType = 1,
-      #keptColumns = c(FALSE, TRUE, FALSE, TRUE, FALSE),
+      keptColumns = c(FALSE, TRUE, FALSE, TRUE, FALSE),
       corrPlotType = "Text",
       controlWidgets = TRUE
     )
   })
   
   observe({
+    scatterPlotMatrix::setZAxis("spMatrix", "allCategorical")
     scatterPlotMatrix::setCutoffs("spMatrix", cutoffs())
   })
 }
