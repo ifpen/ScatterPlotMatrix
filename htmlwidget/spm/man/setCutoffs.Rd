@@ -50,7 +50,9 @@ It's possible to filter some points by defining cutoffs to apply to columns.
        xyCutoffs <- sapply(toKeepIndexes, function(i) {
          list(list(NULL, c(i - 1.1, i - 0.9)))
        })
-       scatterPlotMatrix::setCutoffs("spMatrix", list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)))
+       scatterPlotMatrix::setCutoffs("spMatrix", list(
+         list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)
+       ))
      })
    }
    shinyApp(ui, server)

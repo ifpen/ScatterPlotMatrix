@@ -145,20 +145,26 @@ htmlwidget for d3.js multiple scatter plot
    xAxisDim <- rep(colnames(mtcars), len = 9)
    yAxisDim <- rep(colnames(mtcars), each = 2, len = 9)
    zAxisDim <- "cyl"
-   multipleScatterPlot(mtcars, categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+   multipleScatterPlot(mtcars, 
+     categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim
+   )
    # 'cyl' and four last columns have a box representation for its categories
 
    xAxisDim <- rep(colnames(iris), len = 9)
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
    zAxisDim <- "Species"
-   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1)
+   multipleScatterPlot(iris, 
+     xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1
+   )
    # Distribution plots are of type 'density plot' (instead of histogram)
 
    xAxisDim <- rep(colnames(iris), len = 9)
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
    zAxisDim <- "Sepal.Length"
    columnLabels <- gsub("\\\\.", "<br>", colnames(iris))
-   multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels)
+   multipleScatterPlot(iris, 
+     xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels
+   )
    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
 
    xAxisDim <- rep(colnames(iris), len = 9)
@@ -178,7 +184,8 @@ htmlwidget for d3.js multiple scatter plot
        radius = 4
      )
    ))
-   # Points of plot are different: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+   # Points of plots are different: 
+   # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
  }
 
 }

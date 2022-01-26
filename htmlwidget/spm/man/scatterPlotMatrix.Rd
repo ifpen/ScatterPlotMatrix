@@ -152,7 +152,8 @@ htmlwidget for d3.js scatter plot matrix
        radius = 4
      )
    ))
-   # Points of plot are different: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+   # Points of plots are different: 
+   # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
 
  }
 

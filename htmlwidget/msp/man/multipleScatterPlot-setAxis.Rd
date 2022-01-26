@@ -72,7 +72,9 @@ Tells which dim is to display on X, Y or Z axis.
      })
        
      observe({
-       multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+       multipleScatterPlot::setZAxis("multipleSP", 
+         if (input$zAxisUsedCB) input$zAxisSelect else NULL
+       )
      })
    }
 

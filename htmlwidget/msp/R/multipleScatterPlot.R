@@ -111,20 +111,26 @@
 #'    xAxisDim <- rep(colnames(mtcars), len = 9)
 #'    yAxisDim <- rep(colnames(mtcars), each = 2, len = 9)
 #'    zAxisDim <- "cyl"
-#'    multipleScatterPlot(mtcars, categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
+#'    multipleScatterPlot(mtcars, 
+#'      categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim
+#'    )
 #'    # 'cyl' and four last columns have a box representation for its categories
 #'
 #'    xAxisDim <- rep(colnames(iris), len = 9)
 #'    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
 #'    zAxisDim <- "Species"
-#'    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1)
+#'    multipleScatterPlot(iris, 
+#'      xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1
+#'    )
 #'    # Distribution plots are of type 'density plot' (instead of histogram)
 #'
 #'    xAxisDim <- rep(colnames(iris), len = 9)
 #'    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
 #'    zAxisDim <- "Sepal.Length"
 #'    columnLabels <- gsub("\\.", "<br>", colnames(iris))
-#'    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels)
+#'    multipleScatterPlot(iris, 
+#'      xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels
+#'    )
 #'    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
 #'
 #'    xAxisDim <- rep(colnames(iris), len = 9)
@@ -144,7 +150,8 @@
 #'        radius = 4
 #'      )
 #'    ))
-#'    # Points of plot are different: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+#'    # Points of plots are different: 
+#'    # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
 #'  }
 #'
 #' @importFrom htmlwidgets createWidget sizingPolicy shinyWidgetOutput shinyRenderWidget
@@ -391,7 +398,7 @@ checkCutoffs <- function(args) {
     for (i in seq_len(length(args$cutoffs))) {
       ## if cutoffs are provided for current column
       if (!setequal(intersect(expectedNames, names(args$cutoffs[[i]])), expectedNames)) {
-        message(paste("cutoffs", i, "doesn't contains expected fields:", toString(expectedNames)))
+        message(paste("cutoff", i, "doesn't contains expected fields:", toString(expectedNames)))
         args["cutoffs"] <- list(NULL)
         break
       }
@@ -402,7 +409,7 @@ checkCutoffs <- function(args) {
 
 checkXAxisDim <- function(args) {
   colNames <- colnames(args$data)
-  if (!is.null(args$xAxisDim) && is.na(match(args$xAxisDim, colNames))) {
+  if (!is.null(args$xAxisDim) && Reduce("|", is.na(match(args$xAxisDim, colNames)))) {
     message(paste("xAxisDim:", toString(args$xAxisDim), "must reference valid column dimensions:", toString(colNames)))
     args["xAxisDim"] <- list(NULL)
   }
@@ -411,7 +418,7 @@ checkXAxisDim <- function(args) {
   
 checkYAxisDim <- function(args) {
   colNames <- colnames(args$data)
-  if (!is.null(args$yAxisDim) && is.na(match(args$yAxisDim, colNames))) {
+  if (!is.null(args$yAxisDim) && Reduce("|", is.na(match(args$yAxisDim, colNames)))) {
     message(paste("yAxisDim:", toString(args$yAxisDim), "must reference valid column dimensions:", toString(colNames)))
     args["yAxisDim"] <- list(NULL)
   }
@@ -423,7 +430,7 @@ checkZAxisDim <- function(args) {
     return(args)
   }
   colNames <- colnames(args$data)
-  if (!is.null(args$zAxisDim) && is.na(match(args$zAxisDim, colNames))) {
+  if (!is.null(args$zAxisDim) && Reduce("|", is.na(match(args$zAxisDim, colNames)))) {
     message(paste("zAxisDim:", toString(args$zAxisDim), "must reference valid column dimensions:", toString(colNames)))
     args["zAxisDim"] <- list(NULL)
   }
@@ -800,7 +807,9 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'        xyCutoffs <- sapply(toKeepIndexes, function(i) {
 #'          list(list(NULL, c(i - 1.1, i - 0.9)))
 #'        })
-#'        multipleScatterPlot::setCutoffs("multipleSP", list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)))
+#'        multipleScatterPlot::setCutoffs("multipleSP", list(
+#'          list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)
+#'        ))
 #'      })
 #'    }
 #'    shinyApp(ui, server)
@@ -955,7 +964,9 @@ changeLegendVisibility <- function(id, visible) {
 #'      })
 #'        
 #'      observe({
-#'        multipleScatterPlot::setZAxis("multipleSP", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+#'        multipleScatterPlot::setZAxis("multipleSP", 
+#'          if (input$zAxisUsedCB) input$zAxisSelect else NULL
+#'        )
 #'      })
 #'    }
 #'

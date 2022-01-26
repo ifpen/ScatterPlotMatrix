@@ -1,4 +1,4 @@
 library(testthat)
-library(multiplescatterPlot)
+library(multipleScatterPlot)
 
-test_check("multiplescatterPlot")
+test_check("multipleScatterPlot")

@@ -121,7 +121,8 @@
 #'        radius = 4
 #'      )
 #'    ))
-#'    # Points of plot are different: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+#'    # Points of plots are different: 
+#'    # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
 #'
 #'  }
 #'
@@ -832,7 +833,9 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'        xyCutoffs <- sapply(toKeepIndexes, function(i) {
 #'          list(list(NULL, c(i - 1.1, i - 0.9)))
 #'        })
-#'        scatterPlotMatrix::setCutoffs("spMatrix", list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)))
+#'        scatterPlotMatrix::setCutoffs("spMatrix", list(
+#'          list(xDim="Sepal.Length", yDim="Species", xyCutoffs = xyCutoffs)
+#'        ))
 #'      })
 #'    }
 #'    shinyApp(ui, server)
