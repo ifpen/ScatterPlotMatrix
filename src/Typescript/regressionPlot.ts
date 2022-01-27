@@ -130,19 +130,9 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("stroke-width", this.scatterPlot.style.scatterPlotProperties.regression.strokeWidth)
-                .style("visibility", "hidden")
-                .attr("stroke", (_data, i) => {
-                    if (!(filtering & RegressionPlot.CUT_FILTER)) {
-                        return null;
-                    }
-                    if (filtering & RegressionPlot.SUB_FILTER) {
-                        return thisPlot.subColorScale(i);
-                    }
-                    return thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                        ? this.scatterPlot.style.scatterPlotProperties.regression.noCatColor
-                        : this.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
-                })
+                .attr("stroke-width", this.scatterPlot.style.plotProperties.regression.strokeWidth)
+                .attr("stroke", (_data, i) => this.strokeColor(i, filtering))
+                .attr("fill", "none")
                 .attr("x1", data => thisPlot.linearRegressionX1(data, filtering))
                 .attr("x2", data => thisPlot.linearRegressionX2(data, filtering))
                 .attr("y1", data => thisPlot.linearRegressionY1(data, filtering))
@@ -150,9 +140,26 @@ namespace spm {
                 .on("mouseover", function(regressionData: RegressionData, i: number) {
                     thisPlot.mouseoverLinear(this, regressionData, i, filtering);
                 })
-                .on("mouseout", function() {
-                    thisPlot.mouseout(d3.select(this));
+                .on("mouseout", function(_data, i) {
+                    if (thisPlot.scatterPlot.mouseMode === SpConst.tooltipMouse.key) {
+                        d3.select(thisPlot.scatterPlot.bindto + " .mspTooltip").style("display", "none");
+                        d3.select(this).attr("stroke", () => thisPlot.strokeColor(i, filtering));
+                    }
                 });
+        }
+
+        private strokeColor(catIndex: number, filtering: Filtering, k?: number) {
+            if (!(filtering & RegressionPlot.CUT_FILTER)) {
+                return null;
+            }
+            let color = this.scatterPlot.zColumn === null || this.scatterPlot.zColumn.categories === null
+                ? this.scatterPlot.style.plotProperties.noCatColor
+                : this.scatterPlot.style.plotProperties.allCatColor;
+            if (filtering & RegressionPlot.SUB_FILTER) {
+                color = this.subColorScale(catIndex);
+            }
+            const d3Color = d3.color(color);
+            return d3Color ? d3Color.darker(k).toString() : color;
         }
 
         private linearRegressionX1(
@@ -196,7 +203,7 @@ namespace spm {
             if (this.scatterPlot.mouseMode !== SpConst.tooltipMouse.key) {
                 return;
             }
-            d3.select(line).style("visibility", "visible");
+            d3.select(line).attr("stroke", () => this.strokeColor(i, filtering, 2));
 
             const rSquared = (data.cutLinearRegression) 
                 ? ExpFormat.format(data.cutLinearRegression.rSquared)
@@ -246,18 +253,6 @@ namespace spm {
             return [xRect - xParent + wRect, yRect - yParent + hRect];
         }
 
-        private mouseout(
-            lineSelection: d3.Selection<SVGLineElement, any, d3.BaseType, unknown> | d3.Selection<SVGPathElement, any, d3.BaseType, unknown>
-        ) {
-            if (this.scatterPlot.mouseMode !== SpConst.tooltipMouse.key) {
-                return;
-            }
-            lineSelection.style("visibility", "hidden");
-
-            d3.select(this.scatterPlot.bindto + " .mspTooltip").style("display", "none");
-        }
-
-        // eslint-disable-next-line max-lines-per-function
         private updateLoessPlot(
             regrGroup: d3.Selection<SVGGElement, any, d3.BaseType, unknown>,
             filtering: Filtering
@@ -284,19 +279,9 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("stroke-width", this.scatterPlot.style.scatterPlotProperties.regression.strokeWidth)
-                .style("visibility", "hidden")
-                .attr("stroke", (_data, i) => {
-                    if (!(filtering & RegressionPlot.CUT_FILTER)) {
-                        return null;
-                    }
-                    if (filtering & RegressionPlot.SUB_FILTER) {
-                        return thisPlot.subColorScale(i);
-                    }
-                    return thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                        ? this.scatterPlot.style.scatterPlotProperties.regression.noCatColor
-                        : this.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
-                })
+                .attr("stroke-width", this.scatterPlot.style.plotProperties.regression.strokeWidth)
+                .attr("stroke", (_data, i) => this.strokeColor(i, filtering))
+                .attr("fill", "none")
                 .attr("d", function(data: RegressionData) {
                     const loessRegression = RegressionPlot.loessRegression(data, filtering);
                     const lineGenerator = d3.line()
@@ -308,8 +293,11 @@ namespace spm {
                 .on("mouseover", function(regressionData: RegressionData, i: number) {
                     thisPlot.mouseoverLoess(this, regressionData, i, filtering);
                 })
-                .on("mouseout", function() {
-                    thisPlot.mouseout(d3.select(this));
+                .on("mouseout", function(_data, i) {
+                    if (thisPlot.scatterPlot.mouseMode === SpConst.tooltipMouse.key) {
+                        d3.select(thisPlot.scatterPlot.bindto + " .mspTooltip").style("display", "none");
+                        d3.select(this).attr("stroke", () => thisPlot.strokeColor(i, filtering));
+                    }
                 });
         }
 
@@ -332,8 +320,7 @@ namespace spm {
             if (this.scatterPlot.mouseMode !== SpConst.tooltipMouse.key) {
                 return;
             }
-            const pathSelection = d3.select(path);
-            pathSelection.style("visibility", "visible");
+            d3.select(path).attr("stroke", () => this.strokeColor(i, filtering, 2));
 
             const tooltipLocation = this.tooltipLocation(path);
                 
@@ -411,82 +398,5 @@ namespace spm {
             };
         }
 
-        public drawCanvas() {
-            if (this.useLinearRep()) {
-                this.drawPlotCanvas(RegressionPlot.LINEAR_REP, RegressionPlot.SUB_FILTER);
-                this.drawPlotCanvas(RegressionPlot.LINEAR_REP, RegressionPlot.SUB_FILTER | RegressionPlot.CUT_FILTER);
-
-                this.drawPlotCanvas(RegressionPlot.LINEAR_REP, RegressionPlot.CUT_FILTER);
-                this.drawPlotCanvas(RegressionPlot.LINEAR_REP, RegressionPlot.NO_FILTER);
-            }
-
-            if (this.useLoessRep()) {
-                this.drawPlotCanvas(RegressionPlot.LOESS_REP, RegressionPlot.SUB_FILTER);
-                this.drawPlotCanvas(RegressionPlot.LOESS_REP, RegressionPlot.SUB_FILTER | RegressionPlot.CUT_FILTER);
-
-                this.drawPlotCanvas(RegressionPlot.LOESS_REP, RegressionPlot.CUT_FILTER);
-                this.drawPlotCanvas(RegressionPlot.LOESS_REP, RegressionPlot.NO_FILTER);
-            }
-        }
-
-        // eslint-disable-next-line max-lines-per-function
-        private drawPlotCanvas(repType: RepType, filtering: Filtering) {
-            if (!this.plotVisibility(filtering)) {
-                return;
-            }
-
-            const canvasSelector = this.scatterPlot.canvasSelector(false);
-            const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
-            if (!canvasNode) {
-                console.error("canvasNode is null")
-                return;
-            }
-
-            const context2d = canvasNode.getContext("2d");
-            if (!context2d) {
-                console.error("context2d is null")
-                return;
-            }
-
-            const thisPlot = this;
-
-            const xScaleRange = this.scatterPlot.xScale.range();
-            const yScaleRange = this.scatterPlot.yScale.range();
-            const xPlot = -xScaleRange[0];
-            const yPlot = -yScaleRange[1];
-            
-            context2d.globalAlpha = 0.5;  
-
-            const lineGenerator = d3.line()
-                .curve(d3.curveBasis)
-                .x(d => xPlot + thisPlot.xScale(d[0]))
-                .y(d => yPlot + thisPlot.yScale(d[1]))
-                .context(context2d);
-
-            const dataList = filtering & RegressionPlot.SUB_FILTER ? this.subRegrList : [this.mainRegr];
-
-            dataList.forEach(function(regressionData: RegressionData, i: number) {
-                    context2d.beginPath();
-
-                    const regression = repType === RegressionPlot.LINEAR_REP 
-                        ? RegressionPlot.linearRegression(regressionData, filtering)
-                        : RegressionPlot.loessRegression(regressionData, filtering);
-                    lineGenerator(regression);
-
-                    context2d.lineWidth = 3;
-                    if (!(filtering & RegressionPlot.CUT_FILTER)) {
-                        console.warn("!(filtering & RegressionPlot.CUT_FILTER)");
-                    }
-                    if (filtering & RegressionPlot.SUB_FILTER) {
-                        context2d.strokeStyle = thisPlot.subColorScale(i);
-                    }
-                    else {
-                        context2d.strokeStyle = thisPlot.scatterPlot.zColumn === null || thisPlot.scatterPlot.zColumn.categories === null
-                            ? thisPlot.scatterPlot.style.scatterPlotProperties.regression.noCatColor
-                            : thisPlot.scatterPlot.style.scatterPlotProperties.regression.allCatColor;
-                    }
-                    context2d.stroke();
-                });
-        }
     }
 }

@@ -38,6 +38,8 @@ namespace spm {
 
         zColumn: Column | null = null;
 
+        style: Style;
+
         constructor(spData: SpData, column: Column, dpConfig: DpConfig) {
             this.bindto = dpConfig.bindto;
             this.spData = spData;
@@ -45,6 +47,7 @@ namespace spm {
             this.distribType = dpConfig.distribType;
             this.column = column;
             this.orientation = dpConfig.orientation;
+            this.style = dpConfig.style;
 
             this.valuesScale.domain(this.column.domain());
             if (this.column.categories === null) {
@@ -207,7 +210,7 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("fill", (_data, dataIndex) => this.fillCollor(dataIndex, filtering))
+                .attr("fill", (_data, dataIndex) => this.fillColor(dataIndex, filtering))
                 .attr("d", function(data: DistributionData) {
                     let density = filtering & DistributionPlot.CUT_FILTER ? data.cutDensity : data.uncutDensity;
                     if (!density) {
@@ -256,7 +259,7 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("fill", (_data, dataIndex) => this.fillCollor(dataIndex, filtering))
+                .attr("fill", (_data, dataIndex) => this.fillColor(dataIndex, filtering))
                 .attr("d", function(data: DistributionData) {
                     let density = filtering & DistributionPlot.CUT_FILTER ? data.cutDensity : data.uncutDensity;
                     if (!density) {
@@ -293,10 +296,7 @@ namespace spm {
                         if (thisPlot.mouseMode !== SpConst.tooltipMouse.key) {
                             return;
                         }
-                        const fill = d3.color(thisPlot.fillCollor(dataIndex, filtering));
-                        if (fill) {
-                            d3.select(this).attr("fill", fill.darker(3).toString());
-                        }
+                        d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering, 3));
                         thisPlot.pdfDisplay(filtering, dataIndex, false);
                 
                         const tooltipLocation = thisPlot.tooltipLocation(this)
@@ -342,12 +342,11 @@ namespace spm {
                     
                     })
                     .on("mouseout", function(_data, dataIndex) {
-                        if (thisPlot.mouseMode !== SpConst.tooltipMouse.key) {
-                            return;
-                        }
-                        d3.select(this).attr("fill", thisPlot.fillCollor(dataIndex, filtering));
-                        thisPlot.pdfDisplay(filtering, dataIndex, true);
-                        d3.select(thisPlot.bindto + " .mspTooltip").style("display", "none");
+                        if (thisPlot.mouseMode === SpConst.tooltipMouse.key) {
+                            d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering));
+                            thisPlot.pdfDisplay(filtering, dataIndex, true);
+                            d3.select(thisPlot.bindto + " .mspTooltip").style("display", "none");
+                            }
                     });
             }
             else {
@@ -446,7 +445,7 @@ namespace spm {
                 const binRect = binsSelection.selectAll("rect")
                     .data(bins).enter()
                     .append("rect")
-                    .attr("fill", thisPlot.fillCollor(dataIndex, filtering))
+                    .attr("fill", thisPlot.fillColor(dataIndex, filtering))
                     .attr("x", function(bin) { 
                         if (typeof bin.x0 === "undefined") {
                             console.error("bin.x0 is undefined");
@@ -528,7 +527,7 @@ namespace spm {
                 const binRect = binsSelection.selectAll("rect")
                     .data(bins).enter()
                     .append("rect")
-                    .attr("fill", thisPlot.fillCollor(dataIndex, filtering))
+                    .attr("fill", thisPlot.fillColor(dataIndex, filtering))
                     .attr("y", function(bin) { 
                         if (typeof bin.x0 === "undefined" || typeof bin.x1 === "undefined") {
                             console.error("bin.x0 or bin.x1 are undefined");
@@ -585,10 +584,7 @@ namespace spm {
                         if (thisPlot.mouseMode !== SpConst.tooltipMouse.key) {
                             return;
                         }
-                        const fill = d3.color(thisPlot.fillCollor(dataIndex, filtering));
-                        if (fill) {
-                            d3.select(this).attr("fill", fill.darker(3).toString());
-                        }
+                        d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering, 3));
                 
                         const x0 = (typeof bin.x0 === "undefined") ? "undefined" : ExpFormat.format(bin.x0);
                         const x1 = (typeof bin.x1 === "undefined") ? "undefined" : ExpFormat.format(bin.x1)
@@ -644,11 +640,10 @@ namespace spm {
                             .html(`<span class="binLength">=> number of points</span>: <span class="binLengthValue">${bin.length}</span> ${cutInfo}`);
                     })
                     .on("mouseout", function() {
-                        if (thisPlot.mouseMode !== SpConst.tooltipMouse.key) {
-                            return;
+                        if (thisPlot.mouseMode === SpConst.tooltipMouse.key) {
+                            d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering));
+                            d3.select(thisPlot.bindto + " .mspTooltip").style("display", "none");
                         }
-                        d3.select(this).attr("fill", thisPlot.fillCollor(dataIndex, filtering));
-                        d3.select(thisPlot.bindto + " .mspTooltip").style("display", "none");
                     });
             }
             else {
@@ -656,8 +651,15 @@ namespace spm {
             }
         }
 
-        private fillCollor(dataIndex: number, filtering: Filtering) {
-            return filtering & DistributionPlot.SUB_FILTER ? this.subColorScale(dataIndex) : "#43665e";
+        private fillColor(dataIndex: number, filtering: Filtering, k?: number) {
+            let color = this.zColumn === null || this.zColumn.categories === null
+                ? this.style.plotProperties.noCatColor
+                : this.style.plotProperties.allCatColor;
+            if (filtering & RegressionPlot.SUB_FILTER) {
+                color = this.subColorScale(dataIndex);
+            }
+            const d3Color = d3.color(color);
+            return d3Color ? d3Color.darker(k).toString() : color;
         }
 
         computePlot(
@@ -722,5 +724,6 @@ namespace spm {
         mouseMode: string;
         categoricalCsId: string;
         distribType: number;
+        style: Style
     };
 }

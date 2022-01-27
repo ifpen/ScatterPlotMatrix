@@ -72,7 +72,7 @@ HTMLWidgets.widget({
                     selectionPadId: config.selectionPadId,
                     controlWidgets: controlWidgets,
                     cssRules: config.cssRules,
-                    scatterPlotProperties: config.scatterPlotProperties
+                    plotProperties: config.plotProperties
                 });
             }, // End 'renderValue'
 

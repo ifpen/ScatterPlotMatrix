@@ -22,7 +22,7 @@ scatterPlotMatrix(
   eventInputId = NULL,
   controlWidgets = FALSE,
   cssRules = NULL,
-  scatterPlotProperties = NULL,
+  plotProperties = NULL,
   width = NULL,
   height = NULL,
   elementId = NULL
@@ -91,19 +91,16 @@ default value is \code{FALSE}.}
 Must be a named list of the form list(selector = declarations), 
 where selector is a valid CSS selector and declarations is a string or vector of declarations.}
 
-\item{scatterPlotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points). 
+\item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points). 
 Default value is \code{NULL} which is equivalent to:
   list(
-      globalAlpha = 0.3,
+      noCatColor = "#43665e",
+      allCatColor = "#555",
+      globalAlpha = 0.5,
       point = list(
-        noCatColor = "#69b3a2",
-        radius = 2,
-        fadedColor = "#cccccc",
-        hlColor: "#000000"
+        radius = 2
       ),
       regression = list(
-        noCatColor = "#43665e",
-        allCatColor = "#69b3a2",
         strokeWidth = 4
       )
     )}
@@ -145,10 +142,10 @@ htmlwidget for d3.js scatter plot matrix
    ))
    # Background of plot is pink and text of axes ticks is red and greater
 
-   scatterPlotMatrix(iris, scatterPlotProperties = list(
+   scatterPlotMatrix(iris, plotProperties = list(
+     noCatColor = "DarkCyan",
      globalAlpha = 0.3,
      point = list(
-       noCatColor = "DarkCyan",
        radius = 4
      )
    ))

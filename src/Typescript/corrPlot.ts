@@ -38,6 +38,8 @@ namespace spm {
 
         repType = CorrPlot.CIRCLES_REP;
 
+        style: Style;
+
         constructor(spData: SpData, config: PlotConfig) {
             this.spData = spData;
 
@@ -52,6 +54,7 @@ namespace spm {
             this.categoricalCsId = config.categoricalCsId;
             this.axisVisibility = config.axisVisibility;
             this.repType = config.corrPlotType;
+            this.style = config.style;
 
             this.catColorScale = SpConst.CATEGORIAL_CS[this.categoricalCsId];
         }
@@ -220,7 +223,7 @@ namespace spm {
                 .filter(d => d.data.clazz !== "Root" && d.data.clazz !== "Remaining" )
                 .attr("fill", function (d) {
                     if (d.data.clazz === "All") {
-                        return "grey";
+                        return thisPlot.style.plotProperties.allCatColor;
                     }
                     return thisPlot.catColorScale(d.data.catIndex);
                 });
@@ -489,10 +492,8 @@ namespace spm {
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
 
-            const color = "grey";
-
             subTipDiv.append("div")
-                .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
+                .html(`<span class='swatch' style='background:${this.style.plotProperties.allCatColor}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
 
             const zColumn = this.zColumn;
             if (zColumn !== null && zColumn.categories) {

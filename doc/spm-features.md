@@ -149,13 +149,13 @@ You can learn how to examine and edit css at [MDN Web Docs](https://developer.mo
 
 ![`cssRules`](./snapshots/scatterPlotMatrix/cssRules.png)
 
-## `scatterPlotProperties` argument
+## `plotProperties` argument
 
 ``` R
-scatterPlotMatrix(iris, scatterPlotProperties = list(
+scatterPlotMatrix(iris, plotProperties = list(
+  noCatColor = "DarkCyan", # Color used when categories coloring is not active
   globalAlpha = 0.3, # Opacity value used for points et regressions representation
   point = list(
-    noCatColor = "DarkCyan", # Color used when categories coloring is not active
     radius = 4 # Radius used to draw points as circles
   )
 ))
@@ -163,5 +163,5 @@ scatterPlotMatrix(iris, scatterPlotProperties = list(
 # Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
 ```
 
-![`scatterPlotProperties`](./snapshots/scatterPlotMatrix/scatterPlotProperties.png)
+![`plotProperties`](./snapshots/scatterPlotMatrix/plotProperties.png)
 

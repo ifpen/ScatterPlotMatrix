@@ -105,9 +105,9 @@ namespace spm {
 
         pickingReady: boolean = false;
         
-        constructor(spData: SpData, style: Style, config: PlotConfig) {
+        constructor(spData: SpData, config: PlotConfig) {
             this.spData = spData;
-            this.style = style;
+            this.style = config.style;
 
             this.bindto = config.bindto;
             this.index = config.index;
@@ -304,7 +304,8 @@ namespace spm {
                     orientation: DistributionPlot.HOR,
                     mouseMode: this.mouseMode,
                     categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType
+                    distribType: this.distribType,
+                    style: this.style
                 });
                 this.xDistribPlot.generate(distribGroup, "#x-clip");
             }
@@ -327,7 +328,8 @@ namespace spm {
                     orientation: DistributionPlot.VER,
                     mouseMode: this.mouseMode,
                     categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType
+                    distribType: this.distribType,
+                    style: this.style
                 });
                 this.yDistribPlot.generate(distribGroup, "#y-clip");
             }
@@ -365,7 +367,8 @@ namespace spm {
                     orientation: DistributionPlot.VER,
                     mouseMode: this.mouseMode,
                     categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType
+                    distribType: this.distribType,
+                    style: this.style
                 }));
             }
 
@@ -409,7 +412,8 @@ namespace spm {
                     orientation: DistributionPlot.HOR,
                     mouseMode: this.mouseMode,
                     categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType
+                    distribType: this.distribType,
+                    style: this.style
                 }));
             }
 
@@ -1090,9 +1094,6 @@ namespace spm {
             context2d.clearRect(0, 0, this.width, this.height);
 
             new PointsPlot(this).drawCanvas(picking, plotSelection);
-            if (this.regressionPlot && !picking) {
-                this.regressionPlot.drawCanvas();
-            }
         }
 
         private canvasMousemove(coords: [number, number]) {

@@ -111,7 +111,7 @@ namespace spm {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
-            this.style.initWith(config.cssRules, config.scatterPlotProperties);
+            this.style.initWith(config.cssRules, config.plotProperties);
             this.visibleDimsCount = 8;
             this.brushSlidersLinked = true;
             this.initData(config);
@@ -316,7 +316,7 @@ namespace spm {
         }
         
         private pushNewSP(i: number, j: number) {
-            const scatterPlot = new ScatterPlot(this.spData, this.style, { 
+            const scatterPlot = new ScatterPlot(this.spData, { 
                 bindto: this.bindto,
                 index: i + this.visibleDimsCount * j,
                 row: j, 
@@ -334,7 +334,8 @@ namespace spm {
                     xValues: j === this.visibleDimsCount - 1,
                     yTitle: false,
                     yValues: i === 0
-                }
+                },
+                style: this.style
             })
             scatterPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xVisibleDimIndex0 + i]]);
             scatterPlot.setYColumn(this.spData.columns[this.spData.dimensions[this.yVisibleDimIndex0 + j]]);
@@ -361,7 +362,8 @@ namespace spm {
                     xValues: j === this.visibleDimsCount - 1,
                     yTitle: false,
                     yValues: i === 0
-                }
+                },
+                style: this.style
             });
             diagPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xVisibleDimIndex0 + i]]);
             diagPlot.setZColumn(this.getZColumn());
@@ -387,7 +389,8 @@ namespace spm {
                     xValues: true,
                     yTitle: true,
                     yValues: true
-                }
+                },
+                style: this.style
             })
             corrPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xVisibleDimIndex0 + i]]);
             corrPlot.setYColumn(this.spData.columns[this.spData.dimensions[this.yVisibleDimIndex0 + j]]);
@@ -1214,7 +1217,7 @@ namespace spm {
                 categoricalCS: this.categoricalCsId,
                 controlWidgets: controlWidgets,
                 cssRules: this.style.cssRules,
-                scatterPlotProperties: this.style.scatterPlotProperties
+                plotProperties: this.style.plotProperties
             };
         }
     }

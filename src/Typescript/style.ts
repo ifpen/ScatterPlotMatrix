@@ -6,29 +6,21 @@ namespace spm {
         
         cssRules: Record<string, string | string[]> | null | undefined;
 
-        scatterPlotProperties: ScatterPlotProperties = {
+        plotProperties: PlotProperties = {
+            /** Color used when categories coloring is not active */
+            noCatColor: "#43665e",
+
+            /** Color used when categories coloring is active */
+            allCatColor: "#555",
+
             /** Opacity value used for points et regressions representation */
             globalAlpha: 0.5,
+
             point: {
-                /** Color used when a point is faded (because filtered by cutoffs) */
-                fadedColor: "#cccccc",
-            
-                /** Color used when a point is to hightlight (mouse hover) */
-                hlColor: "#000000",
-            
                 /** Radius used to draw points as circles */
                 radius: 2,
-            
-                /** Color used when categories coloring is not active */
-                noCatColor: "#69b3a2"
             },
             regression: {
-                /** Color used when categories coloring is not active */
-                noCatColor: "#43665e",
-
-                /** Color used when categories coloring is active */
-                allCatColor: "#69b3a2",
-
                 /** Width of path stroke */
                 strokeWidth: 4
             }
@@ -40,93 +32,66 @@ namespace spm {
 
         public initWith(
             cssRules: Record<string, string | string[]> | null | undefined,
-            scatterPlotProperties: ScatterPlotProperties
+            plotProperties: PlotProperties
         ) {
             this.cssRules = cssRules;
 
-            if (scatterPlotProperties) {
-                if (typeof scatterPlotProperties.globalAlpha !== "undefined") {
-                    if (Style.isValidAlpha(scatterPlotProperties.globalAlpha)) {
-                        this.scatterPlotProperties.globalAlpha = +scatterPlotProperties.globalAlpha;
+            if (plotProperties) {
+                if (typeof plotProperties.globalAlpha !== "undefined") {
+                    if (Style.isValidAlpha(plotProperties.globalAlpha)) {
+                        this.plotProperties.globalAlpha = +plotProperties.globalAlpha;
                     }
                     else {
-                        console.error(`scatterPlotProperties.point.globalAlpha ${scatterPlotProperties.globalAlpha} is invalid`);
+                        console.error(`plotProperties.globalAlpha ${plotProperties.globalAlpha} is invalid`);
+                    }
+                }
+
+                if (typeof plotProperties.noCatColor !== "undefined") {
+                    if (Style.isValidColor(plotProperties.noCatColor)) {
+                        this.plotProperties.noCatColor = plotProperties.noCatColor;
+                    }
+                    else {
+                        console.error(`plotProperties.noCatColor ${plotProperties.noCatColor} is invalid`);
+                    }
+                }
+
+                if (typeof plotProperties.allCatColor !== "undefined") {
+                    if (Style.isValidColor(plotProperties.allCatColor)) {
+                        this.plotProperties.allCatColor = plotProperties.allCatColor;
+                    }
+                    else {
+                        console.error(`plotProperties.allCatColor ${plotProperties.allCatColor} is invalid`);
                     }
                 }
             }
 
-            if (scatterPlotProperties && scatterPlotProperties.point) {
-                this.initPointPlotPropertiesWith(scatterPlotProperties.point);
+            if (plotProperties && plotProperties.point) {
+                this.initPointPlotPropertiesWith(plotProperties.point);
             }
 
-            if (scatterPlotProperties && scatterPlotProperties.regression) {
-                this.initRegressionPlotPropertiesWith(scatterPlotProperties.regression);
+            if (plotProperties && plotProperties.regression) {
+                this.initRegressionPlotPropertiesWith(plotProperties.regression);
             }
         }
 
         public initPointPlotPropertiesWith(pointPlotProperties: PointPlotProperties) {
-            if (typeof pointPlotProperties.fadedColor !== "undefined") {
-                if (Style.isValidColor(pointPlotProperties.fadedColor)) {
-                    this.scatterPlotProperties.point.fadedColor = pointPlotProperties.fadedColor;
-                }
-                else {
-                    console.error(`scatterPlotProperties.point.fadedColor ${pointPlotProperties.fadedColor} is invalid`);
-                }
-            }
-
-            if (typeof pointPlotProperties.hlColor !== "undefined") {
-                if (Style.isValidColor(pointPlotProperties.hlColor)) {
-                    this.scatterPlotProperties.point.hlColor = pointPlotProperties.hlColor;
-                }
-                else {
-                    console.error(`scatterPlotProperties.point.hlColor ${pointPlotProperties.hlColor} is invalid`);
-                }
-            }
-
             if (typeof pointPlotProperties.radius !== "undefined") {
                 if (Style.isPositiveNumber(pointPlotProperties.radius)) {
-                    this.scatterPlotProperties.point.radius = +pointPlotProperties.radius;
+                    this.plotProperties.point.radius = +pointPlotProperties.radius;
                 }
                 else {
-                    console.error(`scatterPlotProperties.point.radius ${pointPlotProperties.radius} is invalid`);
-                }
-            }
-
-            if (typeof pointPlotProperties.noCatColor !== "undefined") {
-                if (Style.isValidColor(pointPlotProperties.noCatColor)) {
-                    this.scatterPlotProperties.point.noCatColor = pointPlotProperties.noCatColor;
-                }
-                else {
-                    console.error(`scatterPlotProperties.point.noCatColor ${pointPlotProperties.noCatColor} is invalid`);
+                    console.error(`plotProperties.point.radius ${pointPlotProperties.radius} is invalid`);
                 }
             }
         }
 
         private initRegressionPlotPropertiesWith(regressionPlotProperties: RegressionPlotProperties) {
-            if (typeof regressionPlotProperties.noCatColor !== "undefined") {
-                if (Style.isValidColor(regressionPlotProperties.noCatColor)) {
-                    this.scatterPlotProperties.regression.noCatColor = regressionPlotProperties.noCatColor;
-                }
-                else {
-                    console.error(`scatterPlotProperties.regression.noCatColor ${regressionPlotProperties.noCatColor} is invalid`);
-                }
-            }
-
-            if (typeof regressionPlotProperties.allCatColor !== "undefined") {
-                if (Style.isValidColor(regressionPlotProperties.allCatColor)) {
-                    this.scatterPlotProperties.regression.allCatColor = regressionPlotProperties.allCatColor;
-                }
-                else {
-                    console.error(`scatterPlotProperties.regression.allCatColor ${regressionPlotProperties.allCatColor} is invalid`);
-                }
-            }
-
             if (typeof regressionPlotProperties.strokeWidth !== "undefined") {
                 if (Style.isPositiveNumber(regressionPlotProperties.strokeWidth)) {
-                    this.scatterPlotProperties.regression.strokeWidth = +regressionPlotProperties.strokeWidth;
+                    this.plotProperties.regression.strokeWidth = +regressionPlotProperties.strokeWidth;
                 }
                 else {
-                    console.error(`scatterPlotProperties.regression.strokeWidth ${regressionPlotProperties.strokeWidth} is invalid`);
+                    console.error(`plotProperties.regression.strokeWidth ${regressionPlotProperties.strokeWidth} is invalid`);
                 }
             }
         }
@@ -179,19 +144,16 @@ namespace spm {
     }
 
     export type PointPlotProperties = {
-        fadedColor: string;
-        hlColor: string;
         radius: number;
-        noCatColor: string;
     };
 
     export type RegressionPlotProperties = {
-        noCatColor: string;
-        allCatColor: string;
         strokeWidth: number;
     };
 
-    export type ScatterPlotProperties = {
+    export type PlotProperties = {
+        noCatColor: string;
+        allCatColor: string;
         globalAlpha: number;
         point: spm.PointPlotProperties;
         regression: spm.RegressionPlotProperties;

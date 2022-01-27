@@ -97,7 +97,7 @@ namespace spm {
         categoricalCS: string | null | undefined;
         controlWidgets: boolean | null | undefined;
         cssRules: Record<string, string | string[]> | null | undefined;
-        scatterPlotProperties: ScatterPlotProperties;
+        plotProperties: PlotProperties;
     };
 
     export type MspConfig = {
@@ -121,7 +121,7 @@ namespace spm {
         selectionPadId: string | null | undefined;
         controlWidgets: boolean | null | undefined;
         cssRules: Record<string, string | string[]> | null | undefined;
-        scatterPlotProperties: ScatterPlotProperties;
+        plotProperties: PlotProperties;
     };
 
     export type Row = Record<string, number>;
@@ -144,7 +144,8 @@ namespace spm {
             xValues: boolean; 
             yTitle: boolean; 
             yValues: boolean;
-        }
+        },
+        style: Style
     }
 
     export type Orientation = string;

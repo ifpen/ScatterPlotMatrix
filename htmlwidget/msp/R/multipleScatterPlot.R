@@ -73,20 +73,17 @@
 #'   CSS rules to add. 
 #'   Must be a named list of the form list(selector = declarations), 
 #'   where selector is a valid CSS selector and declarations is a string or vector of declarations.
-#' @param scatterPlotProperties 
+#' @param plotProperties 
 #'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 #'   Default value is \code{NULL} which is equivalent to:
 #'     list(
-#'         globalAlpha = 0.3,
+#'         noCatColor = "#43665e",
+#'         allCatColor = "#555",
+#'         globalAlpha = 0.5,
 #'         point = list(
-#'           noCatColor = "#69b3a2",
-#'           radius = 2,
-#'           fadedColor = "#cccccc",
-#'           hlColor: "#000000"
+#'           radius = 2
 #'         ),
 #'         regression = list(
-#'           noCatColor = "#43665e",
-#'           allCatColor = "#69b3a2",
 #'           strokeWidth = 4
 #'         )
 #'       )
@@ -143,10 +140,10 @@
 #'
 #'    xAxisDim <- rep(colnames(iris), len = 9)
 #'    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
-#'    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, scatterPlotProperties = list(
+#'    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, plotProperties = list(
+#'      noCatColor = "DarkCyan",
 #'      globalAlpha = 0.3,
 #'      point = list(
-#'        noCatColor = "DarkCyan",
 #'        radius = 4
 #'      )
 #'    ))
@@ -178,7 +175,7 @@ multipleScatterPlot <- function(
   selectionPadId = NULL,
   controlWidgets = FALSE, 
   cssRules = NULL, 
-  scatterPlotProperties = NULL, 
+  plotProperties = NULL, 
   width = NULL, 
   height = NULL,
   elementId = NULL
@@ -207,7 +204,7 @@ multipleScatterPlot <- function(
       selectionPadId = selectionPadId,
       controlWidgets = controlWidgets,
       cssRules = cssRules,
-      scatterPlotProperties = scatterPlotProperties
+      plotProperties = plotProperties
     )
   )
 
@@ -259,7 +256,7 @@ checkMspArgs <- function(args) {
   return (
     checkEventInputId(
       checkVisiblePlots(
-        checkScatterPlotProperties(
+        checkPlotProperties(
           checkCategoricalCS(
             checkContinuousCS(
               checkColumnLabels(
@@ -518,19 +515,19 @@ checkCategoricalCS <- function(args) {
   return(args)
 }
 
-checkScatterPlotProperties <- function(args) {
-  if (!is.null(args$scatterPlotProperties) && !is.list(args$scatterPlotProperties)) {
-    message("'scatterPlotProperties' must be a list")
-    args["scatterPlotProperties"] <- list(NULL)
+checkPlotProperties <- function(args) {
+  if (!is.null(args$plotProperties) && !is.list(args$plotProperties)) {
+    message("'plotProperties' must be a list")
+    args["plotProperties"] <- list(NULL)
   }
-  if (!is.null(args$scatterPlotProperties)) {
-    validKeys <- c("globalAlpha", "point", "regression")
-    unknownKeys <- setdiff(names(args$scatterPlotProperties), validKeys)
+  if (!is.null(args$plotProperties)) {
+    validKeys <- c("noCatColor", "allCatColor", "globalAlpha", "point", "regression")
+    unknownKeys <- setdiff(names(args$plotProperties), validKeys)
     if (length(unknownKeys) != 0) {
-      message("'scatterPlotProperties' must be a list")
-      message(paste0("scatterPlotProperties constains invalid properties: ", toString(unknownKeys), 
+      message("'plotProperties' must be a list")
+      message(paste0("plotProperties constains invalid properties: ", toString(unknownKeys), 
         ". Valid properties are:", toString(validKeys)))
-      args["scatterPlotProperties"] <- list(NULL)
+      args["plotProperties"] <- list(NULL)
     }
   }
   return(args)

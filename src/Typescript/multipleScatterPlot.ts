@@ -90,7 +90,7 @@ namespace spm {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
-            this.style.initWith(config.cssRules, config.scatterPlotProperties);
+            this.style.initWith(config.cssRules, config.plotProperties);
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             
@@ -259,8 +259,7 @@ namespace spm {
         
         private pushNewSP(i: number, j: number) {
             const scatterPlot = new ScatterPlot(
-                this.spData, 
-                this.style, { 
+                this.spData, { 
                     bindto: this.bindto,
                     index: i + MultipleScatterPlot.grid.nCol * j,
                     row: j, 
@@ -278,7 +277,8 @@ namespace spm {
                         xValues: true,
                         yTitle: true,
                         yValues: true
-                    }
+                    },
+                    style: this.style
                 }
             );
             this.scatterPlotList.push(scatterPlot);
@@ -807,7 +807,7 @@ namespace spm {
                 selectionPadId: "",
                 controlWidgets: d3.select(this.bindto + " .mspDiv").classed("withWidgets"),
                 cssRules: this.style.cssRules,
-                scatterPlotProperties: this.style.scatterPlotProperties
+                plotProperties: this.style.plotProperties
             };
         }
     }

@@ -76,6 +76,8 @@ namespace spm {
 
         distribPlot: DistributionPlot | null = null;
 
+        style: Style;
+
         constructor(spData: SpData, config: PlotConfig) {
             this.spData = spData;
 
@@ -93,6 +95,7 @@ namespace spm {
 
             this.contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.continuousCsId]);
             this.catColorScale = SpConst.CATEGORIAL_CS[this.categoricalCsId];
+            this.style = config.style;
         }
 
         setXColumn(column: Column) {
@@ -165,7 +168,8 @@ namespace spm {
                     orientation: DistributionPlot.HOR,
                     mouseMode: this.mouseMode,
                     categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType
+                    distribType: this.distribType,
+                    style: this.style
                 });
                 this.distribPlot.generate(distribGroup, "#tile-clip");
             }
