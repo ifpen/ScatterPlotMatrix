@@ -109,9 +109,9 @@ where selector is a valid CSS selector and declarations is a string or vector of
 Default value is \code{NULL} which is equivalent to:
   list(
       noCatColor = "#43665e",
-      allCatColor = "#555",
-      globalAlpha = 0.5,
+      watermarkColor = "#ddd",
       point = list(
+        alpha = 0.5,
         radius = 2
       ),
       regression = list(
@@ -176,8 +176,8 @@ htmlwidget for d3.js multiple scatter plot
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, plotProperties = list(
      noCatColor = "DarkCyan",
-     globalAlpha = 0.3,
      point = list(
+       alpha = 0.3,
        radius = 4
      )
    ))

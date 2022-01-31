@@ -340,13 +340,13 @@ server <- function(input, output, session) {
       eventInputId = "myPlotEvent",
       controlWidgets = NULL,
       cssRules = list(
-        ".jitterZone" = "fill: pink"
+        ".jitterZone" = "fill: white"
       ),
       plotProperties = list(
         noCatColor = "DarkCyan",
-        allCatColor = "#555",
-        globalAlpha = 0.3,
+        watermarkColor = "mistyrose",
         point = list(
+          alpha = 0.3,
           radius = 4
         ),
         regression = list(

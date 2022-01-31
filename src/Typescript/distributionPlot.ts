@@ -69,8 +69,8 @@ namespace spm {
                 distribPlot.attr("clip-path", "url("+ clipSelector + ")")
             }
 
-            const cut = distribPlot.append("g").attr("class", "cut");
             const uncut = distribPlot.append("g").attr("class", "uncut");
+            const cut = distribPlot.append("g").attr("class", "cut");
             
             // About density plots
             cut.append("g").attr("class", "pdfGroup");
@@ -652,12 +652,12 @@ namespace spm {
         }
 
         private fillColor(dataIndex: number, filtering: Filtering, k?: number) {
-            let color = this.zColumn === null || this.zColumn.categories === null
-                ? this.style.plotProperties.noCatColor
-                : this.style.plotProperties.allCatColor;
-            if (filtering & RegressionPlot.SUB_FILTER) {
-                color = this.subColorScale(dataIndex);
+            if (!(filtering & RegressionPlot.CUT_FILTER)) {
+                return this.style.plotProperties.watermarkColor;
             }
+            const color = (filtering & RegressionPlot.SUB_FILTER)
+                ? this.subColorScale(dataIndex)
+                : this.style.plotProperties.noCatColor;                
             const d3Color = d3.color(color);
             return d3Color ? d3Color.darker(k).toString() : color;
         }

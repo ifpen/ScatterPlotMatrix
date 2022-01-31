@@ -71,6 +71,15 @@ namespace spm {
             return this.scatterPlot.style.plotProperties.noCatColor;
         }
 
+        private addAlpha(color: string) {
+            const d3Color = d3.color(color);
+            if (d3Color) {
+                d3Color.opacity = this.scatterPlot.style.plotProperties.point.alpha;
+                return d3Color.toString();
+            }
+            return color;
+        }
+
         public drawCanvas(
             picking: boolean,
             plotSelection?: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>
@@ -107,12 +116,6 @@ namespace spm {
             const xPlot = -xScaleRange[0];
             const yPlot = -yScaleRange[1];
             
-            context2d.globalAlpha = thisPlot.scatterPlot.style.plotProperties.globalAlpha;
-
-            let color = thisPlot.scatterPlot.style.plotProperties.allCatColor;
-            const d3Color = d3.color(thisPlot.scatterPlot.style.plotProperties.allCatColor);
-            color = d3Color ? d3Color.brighter(2).toString() : color;
-
             this.scatterPlot.spData.sampleData
                 .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
@@ -122,7 +125,7 @@ namespace spm {
 
                     context2d.beginPath();
                     context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                    context2d.fillStyle = color;
+                    context2d.fillStyle = thisPlot.scatterPlot.style.plotProperties.watermarkColor;
                     context2d.fill();
                 });
 
@@ -135,7 +138,7 @@ namespace spm {
 
                     context2d.beginPath();
                     context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                    context2d.fillStyle = thisPlot.pointColor(row);
+                    context2d.fillStyle = thisPlot.addAlpha(thisPlot.pointColor(row));
                     context2d.fill();
                 });
 

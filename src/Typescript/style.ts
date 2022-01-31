@@ -7,18 +7,18 @@ namespace spm {
         cssRules: Record<string, string | string[]> | null | undefined;
 
         plotProperties: PlotProperties = {
-            /** Color used when categories coloring is not active */
+            /** Color used when categories coloring is not applied */
             noCatColor: "#43665e",
 
-            /** Color used when categories coloring is active */
-            allCatColor: "#555",
-
-            /** Opacity value used for points et regressions representation */
-            globalAlpha: 0.5,
+            /** Color used to show in background full plots, without with cutoffs */
+            watermarkColor: "#ddd",
 
             point: {
                 /** Radius used to draw points as circles */
                 radius: 2,
+
+                /** Opacity value used for points */
+                alpha: 0.5
             },
             regression: {
                 /** Width of path stroke */
@@ -37,15 +37,6 @@ namespace spm {
             this.cssRules = cssRules;
 
             if (plotProperties) {
-                if (typeof plotProperties.globalAlpha !== "undefined") {
-                    if (Style.isValidAlpha(plotProperties.globalAlpha)) {
-                        this.plotProperties.globalAlpha = +plotProperties.globalAlpha;
-                    }
-                    else {
-                        console.error(`plotProperties.globalAlpha ${plotProperties.globalAlpha} is invalid`);
-                    }
-                }
-
                 if (typeof plotProperties.noCatColor !== "undefined") {
                     if (Style.isValidColor(plotProperties.noCatColor)) {
                         this.plotProperties.noCatColor = plotProperties.noCatColor;
@@ -55,12 +46,12 @@ namespace spm {
                     }
                 }
 
-                if (typeof plotProperties.allCatColor !== "undefined") {
-                    if (Style.isValidColor(plotProperties.allCatColor)) {
-                        this.plotProperties.allCatColor = plotProperties.allCatColor;
+                if (typeof plotProperties.watermarkColor !== "undefined") {
+                    if (Style.isValidColor(plotProperties.watermarkColor)) {
+                        this.plotProperties.watermarkColor = plotProperties.watermarkColor;
                     }
                     else {
-                        console.error(`plotProperties.allCatColor ${plotProperties.allCatColor} is invalid`);
+                        console.error(`plotProperties.watermarkColor ${plotProperties.watermarkColor} is invalid`);
                     }
                 }
             }
@@ -75,7 +66,16 @@ namespace spm {
         }
 
         public initPointPlotPropertiesWith(pointPlotProperties: PointPlotProperties) {
-            if (typeof pointPlotProperties.radius !== "undefined") {
+        if (typeof pointPlotProperties.alpha !== "undefined") {
+            if (Style.isValidAlpha(pointPlotProperties.alpha)) {
+                this.plotProperties.point.alpha = +pointPlotProperties.alpha;
+            }
+            else {
+                console.error(`plotProperties.alpha ${pointPlotProperties.alpha} is invalid`);
+            }
+        }
+
+        if (typeof pointPlotProperties.radius !== "undefined") {
                 if (Style.isPositiveNumber(pointPlotProperties.radius)) {
                     this.plotProperties.point.radius = +pointPlotProperties.radius;
                 }
@@ -145,6 +145,7 @@ namespace spm {
 
     export type PointPlotProperties = {
         radius: number;
+        alpha: number;
     };
 
     export type RegressionPlotProperties = {
@@ -153,8 +154,7 @@ namespace spm {
 
     export type PlotProperties = {
         noCatColor: string;
-        allCatColor: string;
-        globalAlpha: number;
+        watermarkColor: string;
         point: spm.PointPlotProperties;
         regression: spm.RegressionPlotProperties;
     };

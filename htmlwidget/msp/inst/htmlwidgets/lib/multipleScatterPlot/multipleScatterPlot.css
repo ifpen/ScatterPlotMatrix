@@ -197,9 +197,7 @@
 
 .mspDiv .distribGroup path,
 .mspDiv .violinGroup path {
-  stroke: black;
-  stroke-width: 1;
-  stroke-linejoin: round;
+  stroke: none;
 }
 
 .mspDiv .regressionPlots path {
@@ -220,16 +218,6 @@
 .mspDiv .hor .cut path,
 .mspDiv .hor .cut rect {
     opacity: 0.8;
-}
-
-.mspDiv .ver .uncut path,
-.mspDiv .ver .uncut rect {
-    opacity: 0.2;
-}
-
-.mspDiv .hor .uncut path,
-.mspDiv .hor .uncut rect {
-    opacity: 0.3;
 }
 
 .mspDiv .jitterZone {

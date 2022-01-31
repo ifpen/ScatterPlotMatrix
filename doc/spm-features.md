@@ -154,8 +154,8 @@ You can learn how to examine and edit css at [MDN Web Docs](https://developer.mo
 ``` R
 scatterPlotMatrix(iris, plotProperties = list(
   noCatColor = "DarkCyan", # Color used when categories coloring is not active
-  globalAlpha = 0.3, # Opacity value used for points et regressions representation
   point = list(
+    alpha = 0.3, # Opacity value used for points
     radius = 4 # Radius used to draw points as circles
   )
 ))

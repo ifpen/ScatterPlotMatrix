@@ -400,9 +400,9 @@ server <- function(input, output, session) {
       ),
       plotProperties = list(
         noCatColor = "DarkCyan",
-        allCatColor = "#555",
-        globalAlpha = 0.3,
+        watermarkColor = "#555",
         point = list(
+          alpha = 0.3,
           radius = 4
         ),
         regression = list(

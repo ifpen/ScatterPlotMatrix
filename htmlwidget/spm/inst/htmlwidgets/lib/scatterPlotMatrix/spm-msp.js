@@ -464,7 +464,7 @@ var spm;
                 .filter(d => d.data.clazz !== "Root" && d.data.clazz !== "Remaining")
                 .attr("fill", function (d) {
                 if (d.data.clazz === "All") {
-                    return thisPlot.style.plotProperties.allCatColor;
+                    return thisPlot.style.plotProperties.noCatColor;
                 }
                 return thisPlot.catColorScale(d.data.catIndex);
             });
@@ -679,7 +679,7 @@ var spm;
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
             subTipDiv.append("div")
-                .html(`<span class='swatch' style='background:${this.style.plotProperties.allCatColor}'>&nbsp;</span> <span class='strongValue'>${spm.ExpFormat.format(corrValues.value)}</span>`);
+                .html(`<span class='swatch' style='background:${this.style.plotProperties.noCatColor}'>&nbsp;</span> <span class='strongValue'>${spm.ExpFormat.format(corrValues.value)}</span>`);
             const zColumn = this.zColumn;
             if (zColumn !== null && zColumn.categories) {
                 subTipDiv.append("div")
@@ -1260,8 +1260,8 @@ var spm;
             if (clipSelector) {
                 distribPlot.attr("clip-path", "url(" + clipSelector + ")");
             }
-            const cut = distribPlot.append("g").attr("class", "cut");
             const uncut = distribPlot.append("g").attr("class", "uncut");
+            const cut = distribPlot.append("g").attr("class", "cut");
             // About density plots
             cut.append("g").attr("class", "pdfGroup");
             cut.append("g").attr("class", "subPdfGroup");
@@ -1726,12 +1726,12 @@ var spm;
             }
         }
         fillColor(dataIndex, filtering, k) {
-            let color = this.zColumn === null || this.zColumn.categories === null
-                ? this.style.plotProperties.noCatColor
-                : this.style.plotProperties.allCatColor;
-            if (filtering & spm.RegressionPlot.SUB_FILTER) {
-                color = this.subColorScale(dataIndex);
+            if (!(filtering & spm.RegressionPlot.CUT_FILTER)) {
+                return this.style.plotProperties.watermarkColor;
             }
+            const color = (filtering & spm.RegressionPlot.SUB_FILTER)
+                ? this.subColorScale(dataIndex)
+                : this.style.plotProperties.noCatColor;
             const d3Color = d3.color(color);
             return d3Color ? d3Color.darker(k).toString() : color;
         }
@@ -2707,6 +2707,14 @@ var spm;
             }
             return this.scatterPlot.style.plotProperties.noCatColor;
         }
+        addAlpha(color) {
+            const d3Color = d3.color(color);
+            if (d3Color) {
+                d3Color.opacity = this.scatterPlot.style.plotProperties.point.alpha;
+                return d3Color.toString();
+            }
+            return color;
+        }
         drawCanvas(picking, plotSelection) {
             if (picking) {
                 this.drawPCanvas();
@@ -2733,10 +2741,6 @@ var spm;
             const yScaleRange = this.scatterPlot.yScale.range();
             const xPlot = -xScaleRange[0];
             const yPlot = -yScaleRange[1];
-            context2d.globalAlpha = thisPlot.scatterPlot.style.plotProperties.globalAlpha;
-            let color = thisPlot.scatterPlot.style.plotProperties.allCatColor;
-            const d3Color = d3.color(thisPlot.scatterPlot.style.plotProperties.allCatColor);
-            color = d3Color ? d3Color.brighter(2).toString() : color;
             this.scatterPlot.spData.sampleData
                 .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
@@ -2745,7 +2749,7 @@ var spm;
                 const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = color;
+                context2d.fillStyle = thisPlot.scatterPlot.style.plotProperties.watermarkColor;
                 context2d.fill();
             });
             this.scatterPlot.spData.sampleData
@@ -2756,7 +2760,7 @@ var spm;
                 const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = thisPlot.pointColor(row);
+                context2d.fillStyle = thisPlot.addAlpha(thisPlot.pointColor(row));
                 context2d.fill();
             });
             const selection = this.scatterPlot.plotSelection(plotSelection)
@@ -2904,8 +2908,8 @@ var spm;
         }
         generate(plotSelection) {
             const regrPlot = plotSelection.append("g").attr("class", "regressionPlots");
-            const cut = regrPlot.append("g").attr("class", "cut");
             const uncut = regrPlot.append("g").attr("class", "uncut");
+            const cut = regrPlot.append("g").attr("class", "cut");
             // About linear regression
             cut.append("g").attr("class", "linearGroup");
             cut.append("g").attr("class", "subLinearGroup");
@@ -2995,12 +2999,9 @@ var spm;
             if (!(filtering & RegressionPlot.CUT_FILTER)) {
                 return null;
             }
-            let color = this.scatterPlot.zColumn === null || this.scatterPlot.zColumn.categories === null
-                ? this.scatterPlot.style.plotProperties.noCatColor
-                : this.scatterPlot.style.plotProperties.allCatColor;
-            if (filtering & RegressionPlot.SUB_FILTER) {
-                color = this.subColorScale(catIndex);
-            }
+            const color = (filtering & RegressionPlot.SUB_FILTER)
+                ? this.subColorScale(catIndex)
+                : this.scatterPlot.style.plotProperties.noCatColor;
             const d3Color = d3.color(color);
             return d3Color ? d3Color.darker(k).toString() : color;
         }
@@ -5754,15 +5755,15 @@ var spm;
     class Style {
         constructor(bindto) {
             this.plotProperties = {
-                /** Color used when categories coloring is not active */
+                /** Color used when categories coloring is not applied */
                 noCatColor: "#43665e",
-                /** Color used when categories coloring is active */
-                allCatColor: "#555",
-                /** Opacity value used for points et regressions representation */
-                globalAlpha: 0.5,
+                /** Color used to show in background full plots, without with cutoffs */
+                watermarkColor: "#ddd",
                 point: {
                     /** Radius used to draw points as circles */
                     radius: 2,
+                    /** Opacity value used for points */
+                    alpha: 0.5
                 },
                 regression: {
                     /** Width of path stroke */
@@ -5774,14 +5775,6 @@ var spm;
         initWith(cssRules, plotProperties) {
             this.cssRules = cssRules;
             if (plotProperties) {
-                if (typeof plotProperties.globalAlpha !== "undefined") {
-                    if (Style.isValidAlpha(plotProperties.globalAlpha)) {
-                        this.plotProperties.globalAlpha = +plotProperties.globalAlpha;
-                    }
-                    else {
-                        console.error(`plotProperties.globalAlpha ${plotProperties.globalAlpha} is invalid`);
-                    }
-                }
                 if (typeof plotProperties.noCatColor !== "undefined") {
                     if (Style.isValidColor(plotProperties.noCatColor)) {
                         this.plotProperties.noCatColor = plotProperties.noCatColor;
@@ -5790,12 +5783,12 @@ var spm;
                         console.error(`plotProperties.noCatColor ${plotProperties.noCatColor} is invalid`);
                     }
                 }
-                if (typeof plotProperties.allCatColor !== "undefined") {
-                    if (Style.isValidColor(plotProperties.allCatColor)) {
-                        this.plotProperties.allCatColor = plotProperties.allCatColor;
+                if (typeof plotProperties.watermarkColor !== "undefined") {
+                    if (Style.isValidColor(plotProperties.watermarkColor)) {
+                        this.plotProperties.watermarkColor = plotProperties.watermarkColor;
                     }
                     else {
-                        console.error(`plotProperties.allCatColor ${plotProperties.allCatColor} is invalid`);
+                        console.error(`plotProperties.watermarkColor ${plotProperties.watermarkColor} is invalid`);
                     }
                 }
             }
@@ -5807,6 +5800,14 @@ var spm;
             }
         }
         initPointPlotPropertiesWith(pointPlotProperties) {
+            if (typeof pointPlotProperties.alpha !== "undefined") {
+                if (Style.isValidAlpha(pointPlotProperties.alpha)) {
+                    this.plotProperties.point.alpha = +pointPlotProperties.alpha;
+                }
+                else {
+                    console.error(`plotProperties.alpha ${pointPlotProperties.alpha} is invalid`);
+                }
+            }
             if (typeof pointPlotProperties.radius !== "undefined") {
                 if (Style.isPositiveNumber(pointPlotProperties.radius)) {
                     this.plotProperties.point.radius = +pointPlotProperties.radius;

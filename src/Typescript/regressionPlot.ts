@@ -30,8 +30,8 @@ namespace spm {
         generate(plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>) {
             const regrPlot = plotSelection.append("g").attr("class", "regressionPlots");
 
-            const cut = regrPlot.append("g").attr("class", "cut");
             const uncut = regrPlot.append("g").attr("class", "uncut");
+            const cut = regrPlot.append("g").attr("class", "cut");
             
             // About linear regression
             cut.append("g").attr("class", "linearGroup");
@@ -152,12 +152,9 @@ namespace spm {
             if (!(filtering & RegressionPlot.CUT_FILTER)) {
                 return null;
             }
-            let color = this.scatterPlot.zColumn === null || this.scatterPlot.zColumn.categories === null
-                ? this.scatterPlot.style.plotProperties.noCatColor
-                : this.scatterPlot.style.plotProperties.allCatColor;
-            if (filtering & RegressionPlot.SUB_FILTER) {
-                color = this.subColorScale(catIndex);
-            }
+            const color = (filtering & RegressionPlot.SUB_FILTER)
+                ? this.subColorScale(catIndex)
+                : this.scatterPlot.style.plotProperties.noCatColor;
             const d3Color = d3.color(color);
             return d3Color ? d3Color.darker(k).toString() : color;
         }

@@ -223,7 +223,7 @@ namespace spm {
                 .filter(d => d.data.clazz !== "Root" && d.data.clazz !== "Remaining" )
                 .attr("fill", function (d) {
                     if (d.data.clazz === "All") {
-                        return thisPlot.style.plotProperties.allCatColor;
+                        return thisPlot.style.plotProperties.noCatColor;
                     }
                     return thisPlot.catColorScale(d.data.catIndex);
                 });
@@ -493,7 +493,7 @@ namespace spm {
                 .attr("class", "subTipDiv");
 
             subTipDiv.append("div")
-                .html(`<span class='swatch' style='background:${this.style.plotProperties.allCatColor}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
+                .html(`<span class='swatch' style='background:${this.style.plotProperties.noCatColor}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
 
             const zColumn = this.zColumn;
             if (zColumn !== null && zColumn.categories) {

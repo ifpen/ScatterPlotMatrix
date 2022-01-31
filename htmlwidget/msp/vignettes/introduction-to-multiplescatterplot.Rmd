@@ -189,10 +189,10 @@ You can learn how to examine and edit css at [MDN Web Docs](https://developer.mo
 xAxisDim <- rep(colnames(iris), len = 9) # columns to associate to each X axis
 yAxisDim <- rep(colnames(iris), each = 2, len = 9) # columns to associate to each Y axis
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, plotProperties = list(
-  noCatColor = "DarkCyan",
-  globalAlpha = 0.3, # Opacity value used for points et regressions representation
+  noCatColor = "DarkCyan", # Color used when categories coloring is not applied
   point = list(
-    radius = 4
+    alpha = 0.3, # Opacity value used for points
+    radius = 4 # Radius used to draw points as circles
   )
 ))
 ```

@@ -67,9 +67,9 @@
 #'   Default value is \code{NULL} which is equivalent to:
 #'     list(
 #'         noCatColor = "#43665e",
-#'         allCatColor = "#555",
-#'         globalAlpha = 0.5,
+#'         watermarkColor = "#ddd",
 #'         point = list(
+#'           alpha = 0.5,
 #'           radius = 2
 #'         ),
 #'         regression = list(
@@ -113,8 +113,8 @@
 #'
 #'    scatterPlotMatrix(iris, plotProperties = list(
 #'      noCatColor = "DarkCyan",
-#'      globalAlpha = 0.3,
 #'      point = list(
+#'        alpha = 0.3,
 #'        radius = 4
 #'      )
 #'    ))
@@ -484,7 +484,7 @@ checkScatterPlotProperties <- function(args) {
     args["plotProperties"] <- list(NULL)
   }
   if (!is.null(args$plotProperties)) {
-    validKeys <- c("noCatColor", "allCatColor", "globalAlpha", "point", "regression")
+    validKeys <- c("noCatColor", "watermarkColor", "point", "regression")
     unknownKeys <- setdiff(names(args$plotProperties), validKeys)
     if (length(unknownKeys) != 0) {
       message("'plotProperties' must be a list")
