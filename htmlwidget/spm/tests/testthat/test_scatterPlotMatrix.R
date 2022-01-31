@@ -341,7 +341,7 @@ describe("options", {
     # 'corrPlotType' argument
     # ***********************
     describe("corrPlotType", {
-        corrPlotTypes <- c("Circles", "Text")
+        corrPlotTypes <- c("Circles", "Text", "AbsText")
         for (type in corrPlotTypes) {
             it(paste("should keep unchanged a valid value", type), {
                 expect_equal(

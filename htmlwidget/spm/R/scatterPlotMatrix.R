@@ -27,7 +27,9 @@
 #'   Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param corrPlotType 
 #'   String indicating the type of correlation plots to use;
-#'   supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; 
+#'   supported values: \code{Circles} to use a circle tree map, 
+#'   \code{Text} to display values of correlation as simple text labels; 
+#'   \code{AbsText} to display absolute values of correlation as simple text labels; 
 #'   default value is \code{Circles}.
 #' @param corrPlotCS 
 #'   Name of the color Scale to use for correlation plot when plot type is 'Text';
@@ -404,7 +406,7 @@ checkRegressionType <- function(args) {
 }
 
 checkCorrPlotType <- function(args) {
-  corrPlotTypes <- c("Circles", "Text")
+  corrPlotTypes <- c("Circles", "Text", "AbsText")
   if (is.na(match(args$corrPlotType, corrPlotTypes))) {
     message(paste("corrPlotType:", args$corrPlotType, "must be a valid correlation plot type, it must be one of:", toString(corrPlotTypes)))
     args$corrPlotType <- corrPlotTypes[1]
@@ -606,7 +608,7 @@ setRegressionType <- function(id, regressionType) {
 #'      selectInput(
 #'        "corrPlotTypeSelect", 
 #'        "Correlation Plot Type:", 
-#'        choices = list("Circles" = "Circles", "Text" = "Text"), 
+#'        choices = list("Circles" = "Circles", "Text" = "Text", "AbsText" = "AbsText"), 
 #'        selected = "Circles"
 #'      ),
 #'      p("The selector controls the type of correlation to use"),

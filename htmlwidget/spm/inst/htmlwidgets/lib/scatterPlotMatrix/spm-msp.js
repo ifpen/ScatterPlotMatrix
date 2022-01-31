@@ -477,13 +477,18 @@ var spm;
                 ? (this.height / Math.max(8, corrValues.length)) + "px"
                 : (this.height / 5) + "px";
             const contColorScale = d3.scaleSequential(spm.SpConst.CONTINUOUS_CS[this.corrCsId])
-                .domain([-1, 1]);
+                .domain(thisPlot.repType === CorrPlot.TEXT_REP ? [-1, 1] : [0, 1]);
             const text = areaSelection.selectAll("text").data(corrValues).enter()
                 .append("text")
                 .attr("class", "corrNumber")
                 .attr("font-size", fontSize)
                 .attr("dominant-baseline", "middle")
-                .style("fill", cv => { var _a; return (_a = contColorScale(cv.value)) !== null && _a !== void 0 ? _a : spm.SpConst.CONTINUOUS_CS[this.corrCsId](0); })
+                .style("fill", function (cv) {
+                const color = contColorScale(thisPlot.repType === CorrPlot.TEXT_REP
+                    ? cv.value
+                    : Math.abs(cv.value));
+                return color !== null && color !== void 0 ? color : spm.SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
+            })
                 .on("mouseover", function (cv) {
                 thisPlot.mouseoverText(this, cv);
             })
@@ -784,6 +789,7 @@ var spm;
     }
     CorrPlot.CIRCLES_REP = "Circles";
     CorrPlot.TEXT_REP = "Text";
+    CorrPlot.ABS_TEXT_REP = "AbsText";
     CorrPlot.padding = { r: 10, t: 10 };
     spm.CorrPlot = CorrPlot;
 })(spm || (spm = {}));
@@ -4106,6 +4112,7 @@ var spm;
             // RegressionPlot.LINEAR_REP;
             this.corrPlotType = 
             // CorrPlot.TEXT;
+            // CorrPlot.ABS_TEXT_REP;
             spm.CorrPlot.CIRCLES_REP;
             this.continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
             this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
@@ -4261,7 +4268,7 @@ var spm;
             if (!config.corrPlotType) {
                 this.corrPlotType = spm.CorrPlot.CIRCLES_REP;
             }
-            else if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP].includes(config.corrPlotType)) {
+            else if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP].includes(config.corrPlotType)) {
                 this.corrPlotType = config.corrPlotType;
             }
             else {
@@ -4877,7 +4884,7 @@ var spm;
         }
         appendCorrTypeSelect() {
             const thisMPlot = this;
-            const corrPlotTypes = [spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP];
+            const corrPlotTypes = [spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP];
             d3.select(this.bindto + " .corrTypeSelect").append("select")
                 .on("change", function () {
                 const corrPlotType = corrPlotTypes[this.selectedIndex];
@@ -5027,7 +5034,7 @@ var spm;
             }
         }
         setCorrPlotType(corrPlotType) {
-            if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP].includes(corrPlotType)) {
+            if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP].includes(corrPlotType)) {
                 this.corrPlotType = corrPlotType;
                 this.corrPlotList.forEach(plot => {
                     plot.repType = corrPlotType;

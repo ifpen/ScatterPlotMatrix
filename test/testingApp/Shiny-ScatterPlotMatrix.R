@@ -92,7 +92,7 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'corrPlotType' argument"),
-          selectInput("corrPlotTypeSelect", "Correlation Plot Type:", choices = list("Circles" = "Circles", "Text" = "Text"), selected = "Circles")
+          selectInput("corrPlotTypeSelect", "Correlation Plot Type:", choices = list("Circles" = "Circles", "Text" = "Text", "AbsText" = "AbsText"), selected = "Circles")
         )
       ),
       column(

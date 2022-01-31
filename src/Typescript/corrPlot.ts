@@ -5,6 +5,8 @@ namespace spm {
 
         static readonly TEXT_REP: string = "Text";
 
+        static readonly ABS_TEXT_REP: string = "AbsText";
+
         static readonly padding = { r: 10, t: 10 };
         // static readonly padding = { l: 30, r: 10, b: 30, t: 10 };
 
@@ -241,14 +243,20 @@ namespace spm {
                 ? (this.height / Math.max(8, corrValues.length)) + "px"
                 : (this.height / 5) + "px";
             const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.corrCsId])
-                .domain([-1, 1]);
+                .domain(thisPlot.repType === CorrPlot.TEXT_REP ? [-1, 1] : [0, 1]);
 
             const text = areaSelection.selectAll<SVGTextElement, CorrValues>("text").data(corrValues).enter()
                 .append("text")
                 .attr("class", "corrNumber")
                 .attr("font-size", fontSize)
                 .attr("dominant-baseline", "middle")
-                .style("fill", cv => contColorScale(cv.value) ?? SpConst.CONTINUOUS_CS[this.corrCsId](0))
+                .style("fill", function(cv: CorrValues) {
+                    const color = contColorScale(thisPlot.repType === CorrPlot.TEXT_REP
+                            ? cv.value
+                            : Math.abs(cv.value)
+                    );
+                    return color ?? SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
+                })
                 .on("mouseover", function(cv: CorrValues) {
                     thisPlot.mouseoverText(this, cv);
                 })

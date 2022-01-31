@@ -55,7 +55,9 @@ or \code{NULL} if there is no cutoff to apply for this axis;
 \item{regressionType}{Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 
 \item{corrPlotType}{String indicating the type of correlation plots to use;
-supported values: \code{Circles} to use a circle tree map, \code{Text} to use simple text labels; 
+supported values: \code{Circles} to use a circle tree map, 
+\code{Text} to display values of correlation as simple text labels; 
+\code{AbsText} to display absolute values of correlation as simple text labels; 
 default value is \code{Circles}.}
 
 \item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text';
