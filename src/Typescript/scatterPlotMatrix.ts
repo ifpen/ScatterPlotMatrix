@@ -1053,7 +1053,13 @@ namespace spm {
                 if (zAxisSelectNode) {
                     const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
                     if (selectedIndex === -1) {
-                        console.error("Dim of Z axis not found => selectedIndex cannot be updated");
+                        const allDimensions = d3.keys(this.spData.sampleData[0]);
+                        if (allDimensions.indexOf(this.zColumn.dim) === -1) {
+                            console.error("Dim of Z axis not found => selectedIndex cannot be updated");
+                        }
+                        else {
+                            console.warn("Dim of Z axis not found => selectedIndex cannot be updated");
+                        }
                     }
                     else {
                         zAxisSelectNode.selectedIndex = selectedIndex;
