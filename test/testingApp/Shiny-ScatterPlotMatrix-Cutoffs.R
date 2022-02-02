@@ -8,35 +8,35 @@ ui <- fluidPage(
     fluidRow(
       column(
         1,
-        h4("Col2")
+        h4("Col1")
       ),
       column(
         1,
-        checkboxInput("Col2Cat1_1", "Cat1-1", TRUE)
+        checkboxInput("Col1Cat1_1", "Cat1-1", TRUE)
       ),
       column(
         1,
-        checkboxInput("Col2Cat1_2", "Cat1-2", TRUE)
+        checkboxInput("Col1Cat1_2", "Cat1-2", TRUE)
       ),
       column(
         1,
-        h4("Col4")
+        h4("Col3")
       ),
       column(
         1,
-        checkboxInput("Col4Cat2_1", "Cat2-1", TRUE)
+        checkboxInput("Col3Cat2_1", "Cat2-1", TRUE)
       ),
       column(
         1,
-        checkboxInput("Col4Cat2_2", "Cat2-2", TRUE)
+        checkboxInput("Col3Cat2_2", "Cat2-2", TRUE)
       ),
       column(
         1,
-        checkboxInput("Col4Cat2_3", "Cat2-3", TRUE)
+        checkboxInput("Col3Cat2_3", "Cat2-3", TRUE)
       ),
       column(
         1,
-        checkboxInput("Col4Cat2_4", "Cat2-4", TRUE)
+        checkboxInput("Col3Cat2_4", "Cat2-4", TRUE)
       )
     )
   ),
@@ -81,40 +81,69 @@ server <- function(input, output, session) {
     toreturn
   })
 
-  cutoffs <- reactive({
-    args <- fakeData()
-    allCat <- combinationsCategories()
-    toKeep <- sapply(allCat, function(cat) {
-      splittedCat <- unlist(strsplit(cat, "[|]"))
-      col2Filter <- (input$Col2Cat1_1 && "Cat1-1" == splittedCat[1] || input$Col2Cat1_2 && "Cat1-2" == splittedCat[1])
-      col4Filter <- (input$Col4Cat2_1 && "Cat2-1" == splittedCat[2] || input$Col4Cat2_2 && "Cat2-2" == splittedCat[2] || input$Col4Cat2_3 && "Cat2-3" == splittedCat[2] || input$Col4Cat2_4 && "Cat2-4" == splittedCat[2])
-      return (col2Filter && col4Filter)
+  categoricalVariables <- reactive({
+    c("Col1", "Col3")
+  })
+
+  categoricalSelection <- reactive({
+    uiMap <- list()
+
+    uiMap["Col1Cat1_1"] <- "Col1|Cat1-1"
+    uiMap["Col1Cat1_2"] <- "Col1|Cat1-2"
+
+    uiMap["Col3Cat2_1"] <- "Col3|Cat2-1"
+    uiMap["Col3Cat2_2"] <- "Col3|Cat2-2"
+    uiMap["Col3Cat2_3"] <- "Col3|Cat2-3"
+    uiMap["Col3Cat2_4"] <- "Col3|Cat2-4"
+
+    uiNamesToKeep <- Filter(function(name) reactiveValuesToList(input)[name], names(uiMap))
+    categoriesToKeep <- sapply(uiNamesToKeep, function(name) {
+      uiMap[[name]]
     })
-    toKeepIndexes <- Filter(function(i) toKeep[[i]], 1:length(allCat))
+    as.vector(categoriesToKeep)
+  })
+
+  cutoffs <- reactive({
+    groupCategories <- groupColumnCategories()
+    toKeepIndexes <- Filter(
+      function(i) {
+        splittedCat <- unlist(strsplit(groupCategories[[i]], "[|]"))
+        toSearch <- sapply(1:length(splittedCat), function(catIndex) {
+          paste(categoricalVariables()[catIndex], splittedCat[catIndex], sep = "|")
+        })
+        setequal(intersect(categoricalSelection(), toSearch), toSearch)
+      }, 
+      1:length(groupCategories)
+    )
     xyCutoffs <- sapply(toKeepIndexes, function(i) {
       list(list(NULL, c(i - 1 - 1/8, i - 1 + 1/8)))
     })
-    list(list(xDim="Col2", yDim="allCategorical", xyCutoffs = xyCutoffs))
+    list(list(xDim="Col2", yDim="group", xyCutoffs = xyCutoffs))
   })
 
-  combinationsCategories <- reactive({
-    c("Cat1-1|Cat2-1", "Cat1-1|Cat2-2", "Cat1-1|Cat2-3", "Cat1-1|Cat2-4", "Cat1-2|Cat2-1", "Cat1-2|Cat2-2", "Cat1-2|Cat2-3", "Cat1-2|Cat2-4")
+  groupColumn <- reactive({
+    args <- fakeData()
+    do.call(paste, c(args$data[categoricalVariables()], sep = "|"))
+  })
+
+  groupColumnCategories <- reactive({
+    as.list(levels(as.factor(groupColumn())))
   })
 
   output$spMatrix <- renderScatterPlotMatrix({
     args <- fakeData()
 
     # Add a categorical column containing concatanation of all categorical columns
-    args$data$allCategorical = paste(args$data$Col1, args$data$Col3, sep = "|")
+    args$data$group = groupColumn()
 
-    # Add catagories definition of the new column 'allCategorical'
-    newCategorical <- c(args$categorical, list(combinationsCategories()))
+    # Add catagories definition of the new column 'group'
+    newCategorical <- c(args$categorical, list(groupColumnCategories()))
 
     scatterPlotMatrix(
       data = args$data,
       categorical = newCategorical,
       cutoffs = isolate(cutoffs()),
-      zAxisDim = "allCategorical",
+      zAxisDim = "group",
       distribType = 1,
       keptColumns = c(FALSE, TRUE, FALSE, TRUE, FALSE),
       corrPlotType = "Text",
@@ -123,7 +152,7 @@ server <- function(input, output, session) {
   })
   
   observe({
-    scatterPlotMatrix::setZAxis("spMatrix", "allCategorical")
+    scatterPlotMatrix::setZAxis("spMatrix", "group")
     scatterPlotMatrix::setCutoffs("spMatrix", cutoffs())
   })
 }
