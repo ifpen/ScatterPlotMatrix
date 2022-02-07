@@ -798,7 +798,7 @@ var spm;
 (function (spm) {
     class DiagPlot {
         constructor(spData, config) {
-            this.hidth = 0;
+            this.width = 0;
             this.height = 0;
             this.xScale = d3.scaleLinear();
             this.axisVisibility = { xTitle: true, xValues: true, yTitle: true, yValues: true };
@@ -807,7 +807,6 @@ var spm;
             this.yScale = d3.scaleLinear();
             this.yAxis = d3.axisLeft(this.yScale)
                 .tickFormat(spm.ExpFormat.format);
-            this.zScale = d3.scaleLinear();
             this.brush = null;
             this.dblClickTimeout = null;
             this.distribPlot = null;
@@ -841,11 +840,13 @@ var spm;
             return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
         }
         draw(updateType) {
-            this.updateXScale();
-            this.updateZScale();
+            this.xScale.range([0, this.width - spm.ScatterPlot.padding.r]);
+            this.yScale.range([this.height, spm.ScatterPlot.padding.t]);
+            this.updateColorScales();
             const plotSelection = this.plotSelection();
             this.drawDistribPlots(updateType, plotSelection);
-            this.updateYScale();
+            this.updateXScaleDomain();
+            this.updateYScaleDomain();
             this.drawSpRect(updateType, plotSelection);
             this.drawXAxis(updateType, plotSelection);
             this.drawYAxis(updateType, plotSelection);
@@ -886,54 +887,48 @@ var spm;
                 this.distribPlot.generate(distribGroup, "#tile-clip");
             }
             if (updateType & (DiagPlot.INIT | DiagPlot.SHAPE | DiagPlot.RANGE | DiagPlot.DOMAIN | DiagPlot.Z_AXIS)) {
-                const xDistribPlotRange = [this.height, DiagPlot.padding.t];
                 this.distribPlot
                     .valuesScaleRange(this.xScale.range())
                     .computePlot(this.zColumn)
-                    .distribScaleRange(xDistribPlotRange);
+                    .distribScaleRange(this.yScale.range());
             }
             if (updateType & (DiagPlot.INIT | DiagPlot.PALETTE | DiagPlot.Z_AXIS)) {
                 this.distribPlot.colorScale(this.catColorScale);
             }
             this.distribPlot.update(updateType, distribGroup);
         }
-        updateXScale() {
+        updateXScaleDomain() {
             this.xScale
-                .range([0, this.hidth - DiagPlot.padding.r])
+                .range([0, this.width - spm.ScatterPlot.padding.r])
                 .domain(this.xColumn.domain());
             if (this.xColumn.categories === null) {
                 this.xScale.nice();
             }
             this.xAxis.scale(this.xScale)
                 .ticks(this.xColumn.axisTicks())
-                .tickSize(-this.height + DiagPlot.padding.t);
+                .tickSize(-this.height + spm.ScatterPlot.padding.t);
         }
-        updateYScale() {
+        updateYScaleDomain() {
             if (this.distribPlot === null) {
                 console.error("updateYScale, 'distribPlot' is null");
             }
             else {
                 this.yScale
-                    .range([this.height, DiagPlot.padding.t])
                     .domain(this.distribPlot.useHistogramRep()
                     ? this.distribPlot.mainDistrib.cutHistoScale.domain()
                     : this.distribPlot.mainDistrib.cutDensityScale.domain())
                     .nice();
                 this.yAxis.scale(this.yScale)
                     .ticks(5)
-                    .tickSize(-this.hidth + DiagPlot.padding.r);
+                    .tickSize(-this.width + spm.ScatterPlot.padding.r);
             }
         }
-        updateZScale() {
+        updateColorScales() {
             const zColumn = this.zColumn;
             if (zColumn === null) {
                 return;
             }
-            this.zScale
-                .range([this.height - DiagPlot.padding.t, 0])
-                .domain(zColumn.domain());
             if (zColumn.categories === null) {
-                this.zScale.nice();
                 const [zMin, zMax] = zColumn.domain();
                 this.contColorScale = d3.scaleSequential(spm.SpConst.CONTINUOUS_CS[this.continuousCsId])
                     .domain([zMin, zMax]);
@@ -952,7 +947,7 @@ var spm;
                         .attr("class", "x axis")
                         .attr("transform", "translate(0," + this.height + ")");
                     if (this.axisVisibility.xTitle) {
-                        const x = (this.hidth - DiagPlot.padding.r) / 2;
+                        const x = (this.width - spm.ScatterPlot.padding.r) / 2;
                         const y = this.height + DiagPlot.margin.b / 2;
                         axesGroup.append("text")
                             .attr("class", "x scatterlabel")
@@ -980,7 +975,7 @@ var spm;
                         .attr("class", "y axis");
                     if (this.axisVisibility.xTitle) {
                         const x = -DiagPlot.margin.l * 0.7;
-                        const y = (this.height + DiagPlot.padding.t) / 2;
+                        const y = (this.height + spm.ScatterPlot.padding.t) / 2;
                         axesGroup.append("text")
                             .attr("class", "y scatterlabel")
                             .attr("transform", "translate(" + x + "," + y + ")rotate(270)")
@@ -1095,8 +1090,7 @@ var spm;
             }
             const plotSelection = this.plotSelection();
             this.drawDistribPlots(DiagPlot.SHAPE, plotSelection);
-            this.updateYScale();
-            this.drawXAxis(DiagPlot.SHAPE, plotSelection);
+            this.updateYScaleDomain();
             this.drawYAxis(DiagPlot.SHAPE, plotSelection);
         }
         changeMouseMode(mouseMode) {
@@ -1106,8 +1100,6 @@ var spm;
             }
         }
     }
-    DiagPlot.padding = { r: 10, t: 10 };
-    // static readonly padding = { l: 30, r: 10, b: 30, t: 10 };
     DiagPlot.margin = { l: 60, r: 10, b: 50, t: 5 };
     DiagPlot.cslRight = 30;
     DiagPlot.cslLeft = 10;
@@ -2734,7 +2726,7 @@ var spm;
             const canvasSelector = this.scatterPlot.canvasSelector(false);
             const canvasNode = d3.select(canvasSelector).node();
             if (!canvasNode) {
-                console.error("canvasNode is null");
+                console.error("canvasNode is null for:", canvasSelector);
                 return;
             }
             const context2d = canvasNode.getContext("2d");
@@ -2800,7 +2792,7 @@ var spm;
             const canvasSelector = this.scatterPlot.canvasSelector(true);
             const canvasNode = d3.select(canvasSelector).node();
             if (!canvasNode) {
-                console.error("canvasNode is null");
+                console.error("canvasNode is null for:", canvasSelector);
                 return;
             }
             const context2d = canvasNode.getContext("2d");
@@ -3981,7 +3973,6 @@ var spm;
             this.regressionType = newType;
             const plotSelection = this.plotSelection();
             this.drawRegressionPlots(ScatterPlot.SHAPE, plotSelection);
-            this.drawCanvas(false, plotSelection);
         }
         static undef2Nan(value) {
             return typeof value === "undefined" ? NaN : value;
@@ -4049,7 +4040,7 @@ var spm;
             const canvasSelector = this.canvasSelector(true);
             const canvasNode = d3.select(canvasSelector).node();
             if (!canvasNode) {
-                console.error("canvasNode is null");
+                console.error("canvasNode is null for:", canvasSelector);
                 return;
             }
             const context2d = canvasNode.getContext("2d");
@@ -4517,7 +4508,7 @@ var spm;
                 });
                 this.diagPlotList.forEach(plot => {
                     plot.height = tileHeight;
-                    plot.hidth = tileWidth;
+                    plot.width = tileWidth;
                 });
                 this.corrPlotList.forEach(plot => {
                     plot.height = tileHeight;

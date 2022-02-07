@@ -521,7 +521,7 @@ namespace spm {
                 });
                 this.diagPlotList.forEach(plot => {
                     plot.height = tileHeight;
-                    plot.hidth = tileWidth;
+                    plot.width = tileWidth;
                 });
                 this.corrPlotList.forEach(plot => {
                     plot.height = tileHeight;

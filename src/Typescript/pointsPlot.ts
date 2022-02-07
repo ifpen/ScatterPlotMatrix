@@ -99,7 +99,7 @@ namespace spm {
             const canvasSelector = this.scatterPlot.canvasSelector(false);
             const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
             if (!canvasNode) {
-                console.error("canvasNode is null")
+                console.error("canvasNode is null for:", canvasSelector)
                 return;
             }
 
@@ -178,7 +178,7 @@ namespace spm {
             const canvasSelector = this.scatterPlot.canvasSelector(true);
             const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
             if (!canvasNode) {
-                console.error("canvasNode is null")
+                console.error("canvasNode is null for:", canvasSelector)
                 return;
             }
 

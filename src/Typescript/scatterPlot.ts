@@ -372,7 +372,7 @@ namespace spm {
                 }));
             }
 
-            spArea.selectAll<SVGGElement, ScatterPlot>(".ver.violinGroup").data(this.verViolinPlots)
+            spArea.selectAll<SVGGElement, DistributionPlot>(".ver.violinGroup").data(this.verViolinPlots)
                 .join(
                     enter => enter.append("g")
                         .attr("class", "ver violinGroup")
@@ -1008,7 +1008,6 @@ namespace spm {
 
             const plotSelection = this.plotSelection();
             this.drawRegressionPlots(ScatterPlot.SHAPE, plotSelection);
-            this.drawCanvas(false, plotSelection);
         }
         
         private static undef2Nan(value: number | undefined) {
@@ -1103,7 +1102,7 @@ namespace spm {
             const canvasSelector = this.canvasSelector(true);
             const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
             if (!canvasNode) {
-                console.error("canvasNode is null")
+                console.error("canvasNode is null for:", canvasSelector)
                 return;
             }
 
