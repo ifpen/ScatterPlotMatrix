@@ -233,9 +233,19 @@ namespace spm {
                 const thisPlot = this;
                 this.spData.on(SpData.HL_POINT_EVENT + "." + this.index, function() {
                     if (thisPlot.plotSelection().size() !== 0) {
-                        thisPlot.drawCanvas(false); 
+                        thisPlot.hlPoint(thisPlot.plotSelection());
                     }
                 });
+                // Add 'foreignObject' to use canvas inside svg
+                plotSelection.select<SVGGElement>(".spArea")
+                    .append("foreignObject")
+                    .style("pointer-events", "none")
+                    .attr("class", "canvasGroup" + this.index)
+                    .attr("x", xScaleRange[0])
+                    .attr("y", yScaleRange[1])
+                    .attr("width", xScaleRange[1] - xScaleRange[0])
+                    .attr("height", yScaleRange[0] - yScaleRange[1])
+                    .append("xhtml:div")
             }
 
             this.drawRegressionPlots(updateType, plotSelection);
@@ -247,6 +257,42 @@ namespace spm {
             this.drawBrush(updateType, plotSelection);
 
             this.drawCanvas(false, plotSelection);
+        }
+
+        private hlPoint(plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>) {
+            const i = this.spData.getHlPoint();
+            console.log("hlPoint:", i)
+            const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
+            const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
+            const spArea = plotSelection.select<SVGGElement>(".spArea");
+            spArea.selectAll<SVGLineElement, RegressionData>(".hlPoint").data(["hlPoint"])
+                .join(
+                    enter => enter.append("circle")
+                        .attr("class", "hlPoint")
+                        .style("pointer-events", "none"),
+                    update => update,
+                    exit => exit.remove()
+                )
+                .attr("fill", "black")
+                .attr("cx", cx)
+                .attr("cy", cy)
+                .attr("r", 2 * this.style.plotProperties.point.radius)
+                .attr("display", i === null ? "none" : "block");
+        }
+
+        cx(row: Row, i: number) {
+            const cx = (this.xColumn.categories === null)
+                ? this.xScale(row[this.xColumn.dim])
+                : this.xScale(row[this.xColumn.dim] + this.spData.jitterXValues[i]);
+
+            return typeof cx === "undefined" ? NaN : cx;
+        }
+
+        cy(row: Row, i: number) {
+            const cy = (this.yColumn.categories === null)
+                ? this.yScale(row[this.yColumn.dim])
+                : this.yScale(row[this.yColumn.dim] + this.spData.jitterYValues[i]);
+            return typeof cy === "undefined" ? NaN : cy;
         }
 
         hlGraph(highlight: boolean) {
@@ -1059,26 +1105,24 @@ namespace spm {
             this.pickingReady = picking;
 
             const canvasSelector = this.canvasSelector(picking);
-            let canvasSelection = d3.select<HTMLCanvasElement, unknown>(canvasSelector);
-            if (canvasSelection.empty()) {
-                canvasSelection = d3.select(this.bindto + " .MultiPlot").append("canvas")
+            let canvas = d3.select<HTMLCanvasElement, unknown>(canvasSelector);
+            if (canvas.empty()) {
+                canvas = d3.select(this.bindto + " .MultiPlot .canvasGroup" + this.index + " div").append<HTMLCanvasElement>("xhtml:canvas")
                     .attr("class", "canvas" + this.index + (picking ? " picking" : " drawing"));
 
                 if (picking) {
-                    canvasSelection.style("display", "none");
+                    canvas.style("display", "none");
                 }
             }
 
             const xScaleRange = this.xScale.range();
             const yScaleRange = this.yScale.range();
 
-            canvasSelection
+            canvas
                 .attr("width", xScaleRange[1] - xScaleRange[0])
-                .attr("height", yScaleRange[0] - yScaleRange[1])
-                .style("left", this.xPlot + "px")
-                .style("top", this.yPlot + "px");
+                .attr("height", yScaleRange[0] - yScaleRange[1]);
 
-            const canvasNode = canvasSelection.node();
+            const canvasNode = canvas.node();
             if (!canvasNode) {
                 console.error("canvasNode is null")
                 return;

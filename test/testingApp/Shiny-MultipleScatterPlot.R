@@ -396,11 +396,11 @@ server <- function(input, output, session) {
       eventInputId = "myPlotEvent",
       controlWidgets = NULL,
       cssRules = list(
-        ".jitterZone" = "fill: pink"
+        ".jitterZone" = "fill: white"
       ),
       plotProperties = list(
         noCatColor = "DarkCyan",
-        watermarkColor = "#555",
+        watermarkColor = "mistyrose",
         point = list(
           alpha = 0.3,
           radius = 4

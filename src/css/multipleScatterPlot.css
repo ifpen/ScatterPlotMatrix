@@ -225,8 +225,3 @@
   fill: #ccc;
   opacity: 0.2;
 }
-
-.mspDiv canvas {
-  position: absolute;
-  pointer-events: none;
-}

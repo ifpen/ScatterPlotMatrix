@@ -2661,8 +2661,8 @@ var spm;
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (this.scatterPlot.xPlot + this.cx(row, i) + 10) + "px")
-                .style("top", (this.scatterPlot.yPlot + this.cy(row, i) + 10) + "px");
+                .style("left", (this.scatterPlot.xPlot + this.scatterPlot.cx(row, i) + 10) + "px")
+                .style("top", (this.scatterPlot.yPlot + this.scatterPlot.cy(row, i) + 10) + "px");
             tooltip.append("div")
                 .attr("class", "pointIndex title")
                 .html(tooltipTitle);
@@ -2681,18 +2681,6 @@ var spm;
                 return;
             }
             d3.select(this.scatterPlot.bindto + " .mspTooltip").style("display", "none");
-        }
-        cx(row, i) {
-            const cx = (this.scatterPlot.xColumn.categories === null)
-                ? this.scatterPlot.xScale(row[this.scatterPlot.xColumn.dim])
-                : this.scatterPlot.xScale(row[this.scatterPlot.xColumn.dim] + this.scatterPlot.spData.jitterXValues[i]);
-            return typeof cx === "undefined" ? NaN : cx;
-        }
-        cy(row, i) {
-            const cy = (this.scatterPlot.yColumn.categories === null)
-                ? this.scatterPlot.yScale(row[this.scatterPlot.yColumn.dim])
-                : this.scatterPlot.yScale(row[this.scatterPlot.yColumn.dim] + this.scatterPlot.spData.jitterYValues[i]);
-            return typeof cy === "undefined" ? NaN : cy;
         }
         pointColor(row) {
             if (this.scatterPlot.zColumn !== null) {
@@ -2742,8 +2730,8 @@ var spm;
             this.scatterPlot.spData.sampleData
                 .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
-                const cx = thisPlot.cx(row, i) + xPlot;
-                const cy = thisPlot.cy(row, i) + yPlot;
+                const cx = thisPlot.scatterPlot.cx(row, i) + xPlot;
+                const cy = thisPlot.scatterPlot.cy(row, i) + yPlot;
                 const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
@@ -2753,8 +2741,8 @@ var spm;
             this.scatterPlot.spData.sampleData
                 .filter((_row, i) => this.scatterPlot.spData.cutRows[i])
                 .forEach(function (row, i) {
-                const cx = thisPlot.cx(row, i) + xPlot;
-                const cy = thisPlot.cy(row, i) + yPlot;
+                const cx = thisPlot.scatterPlot.cx(row, i) + xPlot;
+                const cy = thisPlot.scatterPlot.cy(row, i) + yPlot;
                 const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
                 context2d.beginPath();
                 context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
@@ -2772,18 +2760,6 @@ var spm;
                 context2d.rect(x, y, w, h);
                 context2d.fillStyle = "#777";
                 context2d.strokeStyle = "#fff";
-                context2d.fill();
-            }
-            const i = this.scatterPlot.spData.getHlPoint();
-            if (i !== null) {
-                const row = this.scatterPlot.spData.sampleData[i];
-                const cx = thisPlot.cx(row, i) + xPlot;
-                const cy = thisPlot.cy(row, i) + yPlot;
-                const r = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                context2d.beginPath();
-                context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                const fill = d3.color(thisPlot.pointColor(row));
-                context2d.fillStyle = fill ? fill.darker(5).toString() : "black";
                 context2d.fill();
             }
         }
@@ -2811,8 +2787,8 @@ var spm;
                     return;
                 }
                 const size = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                const x = Math.round(thisPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                const y = Math.round(thisPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
+                const x = Math.round(thisPlot.scatterPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
+                const y = Math.round(thisPlot.scatterPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
                 context2d.beginPath();
                 context2d.rect(x, y, size, size);
                 context2d.fillStyle = PointsPlot.pickingColor(i);
@@ -2824,8 +2800,8 @@ var spm;
                     return;
                 }
                 const size = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                const x = Math.round(thisPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                const y = Math.round(thisPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
+                const x = Math.round(thisPlot.scatterPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
+                const y = Math.round(thisPlot.scatterPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
                 context2d.beginPath();
                 context2d.rect(x, y, size, size);
                 context2d.fillStyle = PointsPlot.pickingColor(i);
@@ -3348,9 +3324,19 @@ var spm;
                 const thisPlot = this;
                 this.spData.on(spm.SpData.HL_POINT_EVENT + "." + this.index, function () {
                     if (thisPlot.plotSelection().size() !== 0) {
-                        thisPlot.drawCanvas(false);
+                        thisPlot.hlPoint(thisPlot.plotSelection());
                     }
                 });
+                // Add 'foreignObject' to use canvas inside svg
+                plotSelection.select(".spArea")
+                    .append("foreignObject")
+                    .style("pointer-events", "none")
+                    .attr("class", "canvasGroup" + this.index)
+                    .attr("x", xScaleRange[0])
+                    .attr("y", yScaleRange[1])
+                    .attr("width", xScaleRange[1] - xScaleRange[0])
+                    .attr("height", yScaleRange[0] - yScaleRange[1])
+                    .append("xhtml:div");
             }
             this.drawRegressionPlots(updateType, plotSelection);
             this.drawDistribPlots(updateType, plotSelection);
@@ -3359,6 +3345,34 @@ var spm;
             this.drawCsl(updateType, plotSelection);
             this.drawBrush(updateType, plotSelection);
             this.drawCanvas(false, plotSelection);
+        }
+        hlPoint(plotSelection) {
+            const i = this.spData.getHlPoint();
+            console.log("hlPoint:", i);
+            const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
+            const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
+            const spArea = plotSelection.select(".spArea");
+            spArea.selectAll(".hlPoint").data(["hlPoint"])
+                .join(enter => enter.append("circle")
+                .attr("class", "hlPoint")
+                .style("pointer-events", "none"), update => update, exit => exit.remove())
+                .attr("fill", "black")
+                .attr("cx", cx)
+                .attr("cy", cy)
+                .attr("r", 2 * this.style.plotProperties.point.radius)
+                .attr("display", i === null ? "none" : "block");
+        }
+        cx(row, i) {
+            const cx = (this.xColumn.categories === null)
+                ? this.xScale(row[this.xColumn.dim])
+                : this.xScale(row[this.xColumn.dim] + this.spData.jitterXValues[i]);
+            return typeof cx === "undefined" ? NaN : cx;
+        }
+        cy(row, i) {
+            const cy = (this.yColumn.categories === null)
+                ? this.yScale(row[this.yColumn.dim])
+                : this.yScale(row[this.yColumn.dim] + this.spData.jitterYValues[i]);
+            return typeof cy === "undefined" ? NaN : cy;
         }
         hlGraph(highlight) {
             const plotSelection = this.plotSelection();
@@ -4005,22 +4019,20 @@ var spm;
         drawCanvas(picking, plotSelection) {
             this.pickingReady = picking;
             const canvasSelector = this.canvasSelector(picking);
-            let canvasSelection = d3.select(canvasSelector);
-            if (canvasSelection.empty()) {
-                canvasSelection = d3.select(this.bindto + " .MultiPlot").append("canvas")
+            let canvas = d3.select(canvasSelector);
+            if (canvas.empty()) {
+                canvas = d3.select(this.bindto + " .MultiPlot .canvasGroup" + this.index + " div").append("xhtml:canvas")
                     .attr("class", "canvas" + this.index + (picking ? " picking" : " drawing"));
                 if (picking) {
-                    canvasSelection.style("display", "none");
+                    canvas.style("display", "none");
                 }
             }
             const xScaleRange = this.xScale.range();
             const yScaleRange = this.yScale.range();
-            canvasSelection
+            canvas
                 .attr("width", xScaleRange[1] - xScaleRange[0])
-                .attr("height", yScaleRange[0] - yScaleRange[1])
-                .style("left", this.xPlot + "px")
-                .style("top", this.yPlot + "px");
-            const canvasNode = canvasSelection.node();
+                .attr("height", yScaleRange[0] - yScaleRange[1]);
+            const canvasNode = canvas.node();
             if (!canvasNode) {
                 console.error("canvasNode is null");
                 return;

@@ -276,11 +276,6 @@
   cursor : pointer
 }
 
-.mspDiv canvas {
-  position: absolute;
-  pointer-events: none;
-}
-
 .mspDiv .chainGroup path {
   fill: none;
   stroke: #333;
