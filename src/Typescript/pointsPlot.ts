@@ -79,23 +79,8 @@ namespace spm {
             return color;
         }
 
-        public drawCanvas(
-            picking: boolean,
-            plotSelection?: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>
-        ) {
-            if (picking) {
-                this.drawPCanvas();
-            }
-            else {
-                this.drawDCanvas(plotSelection);
-            }
-        }
-
-        // eslint-disable-next-line max-lines-per-function
-        private drawDCanvas(
-            plotSelection?: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>
-        ) {
-            const canvasSelector = this.scatterPlot.canvasSelector(false);
+        public drawCanvas(picking: boolean) {
+            const canvasSelector = this.scatterPlot.canvasSelector(picking);
             const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
             if (!canvasNode) {
                 console.error("canvasNode is null for:", canvasSelector)
@@ -115,99 +100,55 @@ namespace spm {
             const xPlot = -xScaleRange[0];
             const yPlot = -yScaleRange[1];
             
-            this.scatterPlot.spData.sampleData
-                .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
-                .forEach(function (row, i) {
-                    const cx = thisPlot.scatterPlot.cx(row, i) + xPlot;
-                    const cy = thisPlot.scatterPlot.cy(row, i) + yPlot;
-                    const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
-
-                    context2d.beginPath();
-                    context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                    context2d.fillStyle = thisPlot.scatterPlot.style.plotProperties.watermarkColor;
-                    context2d.fill();
-                });
-
-            this.scatterPlot.spData.sampleData
-                .filter((_row, i) => this.scatterPlot.spData.cutRows[i])
-                .forEach(function (row, i) {
-                    const cx = thisPlot.scatterPlot.cx(row, i) + xPlot;
-                    const cy = thisPlot.scatterPlot.cy(row, i) + yPlot;
-                    const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
-
-                    context2d.beginPath();
-                    context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                    context2d.fillStyle = thisPlot.addAlpha(thisPlot.pointColor(row));
-                    context2d.fill();
-                });
-
-            const selection = this.scatterPlot.plotSelection(plotSelection)
-                .selectAll(".selection");
-            if (!selection.empty() && selection.style("display") !== "none") {
-                const x = +selection.attr("x");
-                const y = +selection.attr("y");
-                const w = +selection.attr("width");
-                const h = +selection.attr("heigth");
-
-                context2d.beginPath();
-                context2d.rect(x, y, w, h);
-                context2d.fillStyle = "#777";
-                context2d.strokeStyle = "#fff";
-                context2d.fill();
-            }
-        }
-
-        // eslint-disable-next-line max-lines-per-function
-        private drawPCanvas() {
-            const canvasSelector = this.scatterPlot.canvasSelector(true);
-            const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
-            if (!canvasNode) {
-                console.error("canvasNode is null for:", canvasSelector)
-                return;
-            }
-
-            const context2d = canvasNode.getContext("2d");
-            if (!context2d) {
-                console.error("context2d is null")
-                return;
-            }
-
-            const thisPlot = this;
-
-            const xScaleRange = this.scatterPlot.xScale.range();
-            const yScaleRange = this.scatterPlot.yScale.range();
-            const xPlot = -xScaleRange[0];
-            const yPlot = -yScaleRange[1];
-            
-            this.scatterPlot.spData.sampleData
-                .forEach(function (row, i) {
-                    if (thisPlot.scatterPlot.spData.cutRows[i]) {
-                        return;
-                    }
-                    const size = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                    const x = Math.round(thisPlot.scatterPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                    const y = Math.round(thisPlot.scatterPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-
-                    context2d.beginPath();
-                    context2d.rect(x, y, size, size);
-                    context2d.fillStyle = PointsPlot.pickingColor(i);
-                    context2d.fill();
-                });
-
+            // First, draw points which are not selected by brushes
             this.scatterPlot.spData.sampleData
                 .forEach(function (row, i) {
                     if (!thisPlot.scatterPlot.spData.cutRows[i]) {
-                        return;
+                        if (picking) {
+                            thisPlot.drawPickingPoint(row, i, xPlot, yPlot, context2d);
+                        }
+                        else {
+                            thisPlot.drawPoint(row, i, xPlot, yPlot, context2d, true);
+                        }
                     }
-                    const size = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                    const x = Math.round(thisPlot.scatterPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                    const y = Math.round(thisPlot.scatterPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-
-                    context2d.beginPath();
-                    context2d.rect(x, y, size, size);
-                    context2d.fillStyle = PointsPlot.pickingColor(i);
-                    context2d.fill();
                 });
+
+            // Second, draw points which are selected by brushes
+            this.scatterPlot.spData.sampleData
+                .forEach(function (row, i) {
+                    if (thisPlot.scatterPlot.spData.cutRows[i]) {
+                        if (picking) {
+                            thisPlot.drawPickingPoint(row, i, xPlot, yPlot, context2d);
+                        }
+                        else {
+                            thisPlot.drawPoint(row, i, xPlot, yPlot, context2d, false);
+                        }
+                    }
+                });
+        }
+
+        private drawPoint(row: Row, rowIndex: number, xPlot: number, yPlot: number, context2d: CanvasRenderingContext2D, useWatermark: boolean) {
+            const cx = this.scatterPlot.cx(row, rowIndex) + xPlot;
+            const cy = this.scatterPlot.cy(row, rowIndex) + yPlot;
+            const r = this.scatterPlot.style.plotProperties.point.radius;
+
+            context2d.beginPath();
+            context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
+            context2d.fillStyle = useWatermark 
+                ? this.scatterPlot.style.plotProperties.watermarkColor
+                : this.addAlpha(this.pointColor(row));
+            context2d.fill();
+        }
+
+        private drawPickingPoint(row: Row, rowIndex: number, xPlot: number, yPlot: number, context2d: CanvasRenderingContext2D) {
+            const size = 2 * this.scatterPlot.style.plotProperties.point.radius;
+            const x = Math.round(this.scatterPlot.cx(row, rowIndex) + xPlot - this.scatterPlot.style.plotProperties.point.radius);
+            const y = Math.round(this.scatterPlot.cy(row, rowIndex) + yPlot - this.scatterPlot.style.plotProperties.point.radius);
+
+            context2d.beginPath();
+            context2d.rect(x, y, size, size);
+            context2d.fillStyle = PointsPlot.pickingColor(rowIndex);
+            context2d.fill();
         }
 
         private static pickingColor(dataIndex: number) {

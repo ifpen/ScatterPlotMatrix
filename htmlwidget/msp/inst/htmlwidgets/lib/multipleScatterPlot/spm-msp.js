@@ -2188,7 +2188,7 @@ var spm;
                 plot.drawVerViolinPlots(spm.ScatterPlot.DOMAIN, plotSelection);
                 plot.drawHorViolinPlots(spm.ScatterPlot.DOMAIN, plotSelection);
                 if (plotSelection.size() !== 0) {
-                    plot.drawCanvas(false, plotSelection);
+                    plot.drawCanvas(false);
                 }
             });
         }
@@ -2743,17 +2743,8 @@ var spm;
             }
             return color;
         }
-        drawCanvas(picking, plotSelection) {
-            if (picking) {
-                this.drawPCanvas();
-            }
-            else {
-                this.drawDCanvas(plotSelection);
-            }
-        }
-        // eslint-disable-next-line max-lines-per-function
-        drawDCanvas(plotSelection) {
-            const canvasSelector = this.scatterPlot.canvasSelector(false);
+        drawCanvas(picking) {
+            const canvasSelector = this.scatterPlot.canvasSelector(picking);
             const canvasNode = d3.select(canvasSelector).node();
             if (!canvasNode) {
                 console.error("canvasNode is null for:", canvasSelector);
@@ -2769,86 +2760,50 @@ var spm;
             const yScaleRange = this.scatterPlot.yScale.range();
             const xPlot = -xScaleRange[0];
             const yPlot = -yScaleRange[1];
-            this.scatterPlot.spData.sampleData
-                .filter((_row, i) => !this.scatterPlot.spData.cutRows[i])
-                .forEach(function (row, i) {
-                const cx = thisPlot.scatterPlot.cx(row, i) + xPlot;
-                const cy = thisPlot.scatterPlot.cy(row, i) + yPlot;
-                const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
-                context2d.beginPath();
-                context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = thisPlot.scatterPlot.style.plotProperties.watermarkColor;
-                context2d.fill();
-            });
-            this.scatterPlot.spData.sampleData
-                .filter((_row, i) => this.scatterPlot.spData.cutRows[i])
-                .forEach(function (row, i) {
-                const cx = thisPlot.scatterPlot.cx(row, i) + xPlot;
-                const cy = thisPlot.scatterPlot.cy(row, i) + yPlot;
-                const r = thisPlot.scatterPlot.style.plotProperties.point.radius;
-                context2d.beginPath();
-                context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
-                context2d.fillStyle = thisPlot.addAlpha(thisPlot.pointColor(row));
-                context2d.fill();
-            });
-            const selection = this.scatterPlot.plotSelection(plotSelection)
-                .selectAll(".selection");
-            if (!selection.empty() && selection.style("display") !== "none") {
-                const x = +selection.attr("x");
-                const y = +selection.attr("y");
-                const w = +selection.attr("width");
-                const h = +selection.attr("heigth");
-                context2d.beginPath();
-                context2d.rect(x, y, w, h);
-                context2d.fillStyle = "#777";
-                context2d.strokeStyle = "#fff";
-                context2d.fill();
-            }
-        }
-        // eslint-disable-next-line max-lines-per-function
-        drawPCanvas() {
-            const canvasSelector = this.scatterPlot.canvasSelector(true);
-            const canvasNode = d3.select(canvasSelector).node();
-            if (!canvasNode) {
-                console.error("canvasNode is null for:", canvasSelector);
-                return;
-            }
-            const context2d = canvasNode.getContext("2d");
-            if (!context2d) {
-                console.error("context2d is null");
-                return;
-            }
-            const thisPlot = this;
-            const xScaleRange = this.scatterPlot.xScale.range();
-            const yScaleRange = this.scatterPlot.yScale.range();
-            const xPlot = -xScaleRange[0];
-            const yPlot = -yScaleRange[1];
-            this.scatterPlot.spData.sampleData
-                .forEach(function (row, i) {
-                if (thisPlot.scatterPlot.spData.cutRows[i]) {
-                    return;
-                }
-                const size = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                const x = Math.round(thisPlot.scatterPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                const y = Math.round(thisPlot.scatterPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                context2d.beginPath();
-                context2d.rect(x, y, size, size);
-                context2d.fillStyle = PointsPlot.pickingColor(i);
-                context2d.fill();
-            });
+            // First, draw points which are not selected by brushes
             this.scatterPlot.spData.sampleData
                 .forEach(function (row, i) {
                 if (!thisPlot.scatterPlot.spData.cutRows[i]) {
-                    return;
+                    if (picking) {
+                        thisPlot.drawPickingPoint(row, i, xPlot, yPlot, context2d);
+                    }
+                    else {
+                        thisPlot.drawPoint(row, i, xPlot, yPlot, context2d, true);
+                    }
                 }
-                const size = 2 * thisPlot.scatterPlot.style.plotProperties.point.radius;
-                const x = Math.round(thisPlot.scatterPlot.cx(row, i) + xPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                const y = Math.round(thisPlot.scatterPlot.cy(row, i) + yPlot - thisPlot.scatterPlot.style.plotProperties.point.radius);
-                context2d.beginPath();
-                context2d.rect(x, y, size, size);
-                context2d.fillStyle = PointsPlot.pickingColor(i);
-                context2d.fill();
             });
+            // Second, draw points which are selected by brushes
+            this.scatterPlot.spData.sampleData
+                .forEach(function (row, i) {
+                if (thisPlot.scatterPlot.spData.cutRows[i]) {
+                    if (picking) {
+                        thisPlot.drawPickingPoint(row, i, xPlot, yPlot, context2d);
+                    }
+                    else {
+                        thisPlot.drawPoint(row, i, xPlot, yPlot, context2d, false);
+                    }
+                }
+            });
+        }
+        drawPoint(row, rowIndex, xPlot, yPlot, context2d, useWatermark) {
+            const cx = this.scatterPlot.cx(row, rowIndex) + xPlot;
+            const cy = this.scatterPlot.cy(row, rowIndex) + yPlot;
+            const r = this.scatterPlot.style.plotProperties.point.radius;
+            context2d.beginPath();
+            context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
+            context2d.fillStyle = useWatermark
+                ? this.scatterPlot.style.plotProperties.watermarkColor
+                : this.addAlpha(this.pointColor(row));
+            context2d.fill();
+        }
+        drawPickingPoint(row, rowIndex, xPlot, yPlot, context2d) {
+            const size = 2 * this.scatterPlot.style.plotProperties.point.radius;
+            const x = Math.round(this.scatterPlot.cx(row, rowIndex) + xPlot - this.scatterPlot.style.plotProperties.point.radius);
+            const y = Math.round(this.scatterPlot.cy(row, rowIndex) + yPlot - this.scatterPlot.style.plotProperties.point.radius);
+            context2d.beginPath();
+            context2d.rect(x, y, size, size);
+            context2d.fillStyle = PointsPlot.pickingColor(rowIndex);
+            context2d.fill();
         }
         static pickingColor(dataIndex) {
             const hex = "00000" + dataIndex.toString(16);
@@ -3367,11 +3322,21 @@ var spm;
                         thisPlot.hlPoint(thisPlot.plotSelection());
                     }
                 });
-                // Add 'foreignObject' to use canvas inside svg
+                // Add 'foreignObject' to use a 'drawing' canvas inside svg
                 plotSelection.select(".spArea")
                     .append("foreignObject")
                     .style("pointer-events", "none")
-                    .attr("class", "canvasGroup" + this.index)
+                    .attr("class", "canvasGroup" + this.index + " drawing")
+                    .attr("x", xScaleRange[0])
+                    .attr("y", yScaleRange[1])
+                    .attr("width", xScaleRange[1] - xScaleRange[0])
+                    .attr("height", yScaleRange[0] - yScaleRange[1])
+                    .append("xhtml:div");
+                // Add 'foreignObject' to use a 'picking' canvas inside svg
+                plotSelection.select(".spArea")
+                    .append("foreignObject")
+                    .style("pointer-events", "none")
+                    .attr("class", "canvasGroup" + this.index + " picking")
                     .attr("x", xScaleRange[0])
                     .attr("y", yScaleRange[1])
                     .attr("width", xScaleRange[1] - xScaleRange[0])
@@ -3384,7 +3349,7 @@ var spm;
             this.drawHorViolinPlots(updateType, plotSelection);
             this.drawCsl(updateType, plotSelection);
             this.drawBrush(updateType, plotSelection);
-            this.drawCanvas(false, plotSelection);
+            this.drawCanvas(false);
         }
         hlPoint(plotSelection) {
             const i = this.spData.getHlPoint();
@@ -3955,7 +3920,7 @@ var spm;
             if (this.regressionPlot) {
                 this.regressionPlot.update(ScatterPlot.DOMAIN, plotSelection);
             }
-            this.drawCanvas(false, plotSelection);
+            this.drawCanvas(false);
             // Zoom for distribution plots
             if (this.xDistribPlot && this.distribVisibility) {
                 this.xDistribPlot.valuesScale.domain(this.xScale.domain());
@@ -4054,13 +4019,12 @@ var spm;
         canvasSelector(picking) {
             return this.bindto + " .canvas" + this.index + (picking ? ".picking" : ".drawing");
         }
-        // eslint-disable-next-line max-lines-per-function
-        drawCanvas(picking, plotSelection) {
+        drawCanvas(picking) {
             this.pickingReady = picking;
             const canvasSelector = this.canvasSelector(picking);
             let canvas = d3.select(canvasSelector);
             if (canvas.empty()) {
-                canvas = d3.select(this.bindto + " .MultiPlot .canvasGroup" + this.index + " div").append("xhtml:canvas")
+                canvas = d3.select(this.bindto + " .MultiPlot .canvasGroup" + this.index + (picking ? ".picking" : ".drawing") + " div").append("xhtml:canvas")
                     .attr("class", "canvas" + this.index + (picking ? " picking" : " drawing"));
                 if (picking) {
                     canvas.style("display", "none");
@@ -4082,7 +4046,7 @@ var spm;
                 return;
             }
             context2d.clearRect(0, 0, this.width, this.height);
-            new spm.PointsPlot(this).drawCanvas(picking, plotSelection);
+            new spm.PointsPlot(this).drawCanvas(picking);
         }
         canvasMousemove(coords) {
             if (!this.pickingReady) {
@@ -4366,7 +4330,7 @@ var spm;
                 plot.drawVerViolinPlots(spm.ScatterPlot.DOMAIN, plotSelection);
                 plot.drawHorViolinPlots(spm.ScatterPlot.DOMAIN, plotSelection);
                 if (plotSelection.size() !== 0) {
-                    plot.drawCanvas(false, plotSelection);
+                    plot.drawCanvas(false);
                 }
             });
             this.diagPlotList.forEach(plot => {

@@ -251,7 +251,7 @@ namespace spm {
                 plot.drawHorViolinPlots(ScatterPlot.DOMAIN, plotSelection);
     
                 if (plotSelection.size() !== 0) {
-                    plot.drawCanvas(false, plotSelection);
+                    plot.drawCanvas(false);
     
                 }
             });

@@ -234,11 +234,23 @@ namespace spm {
                         thisPlot.hlPoint(thisPlot.plotSelection());
                     }
                 });
-                // Add 'foreignObject' to use canvas inside svg
+                
+                // Add 'foreignObject' to use a 'drawing' canvas inside svg
                 plotSelection.select<SVGGElement>(".spArea")
                     .append("foreignObject")
                     .style("pointer-events", "none")
-                    .attr("class", "canvasGroup" + this.index)
+                    .attr("class", "canvasGroup" + this.index + " drawing")
+                    .attr("x", xScaleRange[0])
+                    .attr("y", yScaleRange[1])
+                    .attr("width", xScaleRange[1] - xScaleRange[0])
+                    .attr("height", yScaleRange[0] - yScaleRange[1])
+                    .append("xhtml:div")
+
+                // Add 'foreignObject' to use a 'picking' canvas inside svg
+                plotSelection.select<SVGGElement>(".spArea")
+                    .append("foreignObject")
+                    .style("pointer-events", "none")
+                    .attr("class", "canvasGroup" + this.index + " picking")
                     .attr("x", xScaleRange[0])
                     .attr("y", yScaleRange[1])
                     .attr("width", xScaleRange[1] - xScaleRange[0])
@@ -254,7 +266,7 @@ namespace spm {
 
             this.drawBrush(updateType, plotSelection);
 
-            this.drawCanvas(false, plotSelection);
+            this.drawCanvas(false);
         }
 
         private hlPoint(plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>) {
@@ -992,7 +1004,7 @@ namespace spm {
                 this.regressionPlot.update(ScatterPlot.DOMAIN, plotSelection);
             }
 
-            this.drawCanvas(false, plotSelection);
+            this.drawCanvas(false);
 
             // Zoom for distribution plots
             if (this.xDistribPlot && this.distribVisibility) {
@@ -1118,17 +1130,13 @@ namespace spm {
             return this.bindto + " .canvas" + this.index + (picking ? ".picking" : ".drawing");
         }
 
-        // eslint-disable-next-line max-lines-per-function
-        public drawCanvas(
-            picking: boolean,
-            plotSelection?: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>
-        ) {
+        public drawCanvas(picking: boolean) {
             this.pickingReady = picking;
 
             const canvasSelector = this.canvasSelector(picking);
             let canvas = d3.select<HTMLCanvasElement, unknown>(canvasSelector);
             if (canvas.empty()) {
-                canvas = d3.select(this.bindto + " .MultiPlot .canvasGroup" + this.index + " div").append<HTMLCanvasElement>("xhtml:canvas")
+                canvas = d3.select(this.bindto + " .MultiPlot .canvasGroup" + this.index + (picking ? ".picking" : ".drawing") + " div").append<HTMLCanvasElement>("xhtml:canvas")
                     .attr("class", "canvas" + this.index + (picking ? " picking" : " drawing"));
 
                 if (picking) {
@@ -1157,7 +1165,7 @@ namespace spm {
 
             context2d.clearRect(0, 0, this.width, this.height);
 
-            new PointsPlot(this).drawCanvas(picking, plotSelection);
+            new PointsPlot(this).drawCanvas(picking);
         }
 
         private canvasMousemove(coords: [number, number]) {
