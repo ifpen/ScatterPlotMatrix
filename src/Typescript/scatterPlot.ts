@@ -2,8 +2,6 @@
 namespace spm {
     export class ScatterPlot {
         static readonly padding = { r: 10, t: 10 };
-        // static readonly padding = { l: 30, r: 10, b: 30, t: 10 };
-
         static readonly DISTRIB_RATIO = 0.15;
 
         static readonly margin = { l: 60, r: 10, b: 50, t: 5 };
@@ -261,7 +259,6 @@ namespace spm {
 
         private hlPoint(plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>) {
             const i = this.spData.getHlPoint();
-            console.log("hlPoint:", i)
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
             const spArea = plotSelection.select<SVGGElement>(".spArea");
@@ -345,14 +342,20 @@ namespace spm {
             
             // Horizontal Distrib Plot
             if (updateType & ScatterPlot.INIT || !this.xDistribPlot) {
-                this.xDistribPlot = new DistributionPlot(this.spData, this.xColumn, {
-                    bindto: this.bindto,
-                    orientation: DistributionPlot.HOR,
-                    mouseMode: this.mouseMode,
-                    categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType,
-                    style: this.style
-                });
+                this.xDistribPlot = new DistributionPlot(
+                    this.spData, 
+                    this.xColumn, {
+                        bindto: this.bindto,
+                        orientation: DistributionPlot.HOR,
+                        mouseMode: this.mouseMode,
+                        categoricalCsId: this.categoricalCsId,
+                        distribType: this.distribType,
+                        style: this.style
+                    }, 
+                    this.index, 
+                    this.xPlot, 
+                    this.yPlot
+                );
                 this.xDistribPlot.generate(distribGroup, "#x-clip");
             }
             if (updateType & (ScatterPlot.INIT | ScatterPlot.SHAPE | ScatterPlot.RANGE | ScatterPlot.DOMAIN | ScatterPlot.Z_AXIS)) {
@@ -369,14 +372,20 @@ namespace spm {
 
             // Vertical Distrib Plot
             if (updateType & ScatterPlot.INIT || !this.yDistribPlot) {
-                this.yDistribPlot = new DistributionPlot(this.spData, this.yColumn, {
-                    bindto: this.bindto,
-                    orientation: DistributionPlot.VER,
-                    mouseMode: this.mouseMode,
-                    categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType,
-                    style: this.style
-                });
+                this.yDistribPlot = new DistributionPlot(
+                    this.spData, 
+                    this.yColumn, {
+                        bindto: this.bindto,
+                        orientation: DistributionPlot.VER,
+                        mouseMode: this.mouseMode,
+                        categoricalCsId: this.categoricalCsId,
+                        distribType: this.distribType,
+                        style: this.style
+                    },
+                    this.index, 
+                    this.xPlot, 
+                    this.yPlot
+                );
                 this.yDistribPlot.generate(distribGroup, "#y-clip");
             }
             if (updateType & (ScatterPlot.INIT | ScatterPlot.SHAPE | ScatterPlot.RANGE | ScatterPlot.DOMAIN | ScatterPlot.Z_AXIS)) {
@@ -408,14 +417,20 @@ namespace spm {
             
             const xCategories = this.xColumn.categories ? this.xColumn.categories : [];
             if (updateType & ScatterPlot.INIT || this.verViolinPlots.length === 0) {
-                this.verViolinPlots = xCategories.map(_cat => new DistributionPlot(this.spData, this.yColumn, {
-                    bindto: this.bindto,
-                    orientation: DistributionPlot.VER,
-                    mouseMode: this.mouseMode,
-                    categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType,
-                    style: this.style
-                }));
+                this.verViolinPlots = xCategories.map(_cat => new DistributionPlot(
+                    this.spData, 
+                    this.yColumn, {
+                        bindto: this.bindto,
+                        orientation: DistributionPlot.VER,
+                        mouseMode: this.mouseMode,
+                        categoricalCsId: this.categoricalCsId,
+                        distribType: this.distribType,
+                        style: this.style
+                    },
+                    this.index, 
+                    this.xPlot, 
+                    this.yPlot
+                ));
             }
 
             spArea.selectAll<SVGGElement, DistributionPlot>(".ver.violinGroup").data(this.verViolinPlots)
@@ -453,14 +468,20 @@ namespace spm {
             
             const yCategories = this.yColumn.categories ? this.yColumn.categories : [];
             if (updateType & ScatterPlot.INIT || this.horViolinPlots.length === 0) {
-                this.horViolinPlots = yCategories.map(_cat => new DistributionPlot(this.spData, this.xColumn, {
-                    bindto: this.bindto,
-                    orientation: DistributionPlot.HOR,
-                    mouseMode: this.mouseMode,
-                    categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType,
-                    style: this.style
-                }));
+                this.horViolinPlots = yCategories.map(_cat => new DistributionPlot(
+                    this.spData, 
+                    this.xColumn, {
+                        bindto: this.bindto,
+                        orientation: DistributionPlot.HOR,
+                        mouseMode: this.mouseMode,
+                        categoricalCsId: this.categoricalCsId,
+                        distribType: this.distribType,
+                        style: this.style
+                    },
+                    this.index, 
+                    this.xPlot, 
+                    this.yPlot
+                ));
             }
 
             spArea.selectAll<SVGGElement, ScatterPlot>(".hor.violinGroup").data(this.horViolinPlots)

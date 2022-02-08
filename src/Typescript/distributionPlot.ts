@@ -40,7 +40,13 @@ namespace spm {
 
         style: Style;
 
-        constructor(spData: SpData, column: Column, dpConfig: DpConfig) {
+        xPlot = 0;
+
+        yPlot = 0;
+
+        plotIndex = 0;
+
+        constructor(spData: SpData, column: Column, dpConfig: DpConfig, plotIndex: number, xPlot: number, yPlot: number) {
             this.bindto = dpConfig.bindto;
             this.spData = spData;
             this.mouseMode = dpConfig.mouseMode;
@@ -48,6 +54,9 @@ namespace spm {
             this.column = column;
             this.orientation = dpConfig.orientation;
             this.style = dpConfig.style;
+            this.plotIndex = plotIndex;
+            this.xPlot = xPlot;
+            this.yPlot = yPlot;
 
             this.valuesScale.domain(this.column.domain());
             if (this.column.categories === null) {
@@ -299,7 +308,7 @@ namespace spm {
                         d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering, 3));
                         thisPlot.pdfDisplay(filtering, dataIndex, false);
                 
-                        const tooltipLocation = thisPlot.tooltipLocation(this)
+                        const tooltipLocation = thisPlot.tooltipLocation()
                 
                         d3.select(thisPlot.bindto + " .mspTooltip").remove();
                         const mspDiv = d3.select(thisPlot.bindto + " .mspDiv")
@@ -354,19 +363,17 @@ namespace spm {
             }
         }
 
-        private tooltipLocation(path: SVGPathElement | SVGRectElement) {
+        private tooltipLocation() {
             const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
             const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
             const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
 
-            const elementBounds = path.getBoundingClientRect();
-            const xRect = elementBounds.x;
-            const yRect = elementBounds.y;
-            const wRect = elementBounds.width;
-            const hRect = elementBounds.height;
+            const plotGroup = d3.select<HTMLElement, unknown>(this.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
 
-            return [xRect - xParent + wRect, yRect - yParent + hRect];
+            return [xRect - xParent + wRect + 5, this.yPlot] as [number, number];
         }
 
         private pdfDisplay(
@@ -589,7 +596,7 @@ namespace spm {
                         const x0 = (typeof bin.x0 === "undefined") ? "undefined" : ExpFormat.format(bin.x0);
                         const x1 = (typeof bin.x1 === "undefined") ? "undefined" : ExpFormat.format(bin.x1)
                 
-                        const tooltipLocation = thisPlot.tooltipLocation(this)
+                        const tooltipLocation = thisPlot.tooltipLocation()
                 
                         d3.select(thisPlot.bindto + " .mspTooltip").remove();
                         const mspDiv = d3.select(thisPlot.bindto + " .mspDiv");

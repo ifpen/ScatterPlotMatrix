@@ -15,13 +15,14 @@ namespace spm {
             const tooltipTitle = this.scatterPlot.spData.rowLabels
                 ? this.scatterPlot.spData.rowLabels[i]
                 : "Point " + (i + 1);
+            const tooltipLocation = this.tooltipLocation();
             d3.select(this.scatterPlot.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.scatterPlot.bindto + " .mspDiv")
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (this.scatterPlot.xPlot + this.scatterPlot.cx(row, i) + 10) + "px")
-                .style("top", (this.scatterPlot.yPlot + this.scatterPlot.cy(row, i) + 10) + "px");
+                .style("left", tooltipLocation[0] + "px")
+                .style("top", tooltipLocation[1] + "px");
             tooltip.append("div")
                 .attr("class", "pointIndex title")
                 .html(tooltipTitle);
@@ -34,6 +35,19 @@ namespace spm {
                     .attr("class", "zTooltip")
                     .html(`<span class="zName">${this.scatterPlot.zColumn.labelText()}</span>: <span class="zValue">${this.scatterPlot.zColumn.formatedRowValue(row)}</span>`);
             }
+        }
+
+        private tooltipLocation() {
+            const mspDivNode = d3.select<HTMLElement, unknown>(this.scatterPlot.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+
+            const plotGroup = d3.select<HTMLElement, unknown>(this.scatterPlot.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
+
+            return [xRect - xParent + wRect + 5, this.scatterPlot.yPlot] as [number, number];
         }
 
         public mouseout() {

@@ -307,6 +307,8 @@ var spm;
 (function (spm) {
     class CorrPlot {
         constructor(spData, config) {
+            this.xPlot = 0;
+            this.yPlot = 0;
             this.width = 0;
             this.height = 0;
             this.axisVisibility = { xTitle: true, xValues: true, yTitle: true, yValues: true };
@@ -344,6 +346,7 @@ var spm;
         formatZValue(value) {
             return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
         }
+        // eslint-disable-next-line max-lines-per-function
         draw(updateType) {
             const thisPlot = this;
             this.updateZScale();
@@ -379,6 +382,17 @@ var spm;
                 this.drawNA(updateType, areaSelection);
                 cpBorder.classed("cpNaBorder", true);
             }
+            // Compute 'xPlot' and 'yPlot' (useful for canvas)
+            const mspDivNode = d3.select(this.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
+            const spRectNode = cpBorder.node();
+            const spRectBounds = (spRectNode === null) ? null : spRectNode.getBoundingClientRect();
+            const xSpRect = (spRectBounds === null) ? 0 : spRectBounds.x;
+            const ySpRect = (spRectBounds === null) ? 0 : spRectBounds.y;
+            this.xPlot = xSpRect - xParent;
+            this.yPlot = ySpRect - yParent;
         }
         hlGraph(highlight) {
             const plotSelection = this.plotSelection();
@@ -456,7 +470,7 @@ var spm;
                 return r;
             })
                 .on("mouseover", function (node) {
-                thisPlot.mouseoverCircle(this, node);
+                thisPlot.mouseoverCircle(node);
             })
                 .on("mouseout", function () {
                 thisPlot.mouseout();
@@ -490,7 +504,7 @@ var spm;
                 return color !== null && color !== void 0 ? color : spm.SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
             })
                 .on("mouseover", function (cv) {
-                thisPlot.mouseoverText(this, cv);
+                thisPlot.mouseoverText(cv);
             })
                 .on("mouseout", function () {
                 thisPlot.mouseout();
@@ -511,20 +525,16 @@ var spm;
                     .text(cv => `${spm.ExpFormat.format(cv.value)}`);
             }
         }
-        mouseoverText(svgTextElement, corrValues) {
+        mouseoverText(corrValues) {
             this.spData.dispatch.call(spm.SpData.HL_GRAPH_EVENT, undefined, this);
-            const mspDivNode = d3.select(this.bindto + " .mspDiv").node();
-            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
-            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
-            const textBounds = svgTextElement.getBoundingClientRect();
+            const tooltipLocation = this.tooltipLocation();
             d3.select(this.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.bindto + " .mspDiv");
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (textBounds.x - xParent) + "px")
-                .style("top", (textBounds.y - yParent) + "px");
+                .style("left", tooltipLocation[0] + "px")
+                .style("top", tooltipLocation[1] + "px");
             tooltip.append("div")
                 .attr("class", "title")
                 .html("Correlation Values");
@@ -539,6 +549,16 @@ var spm;
                     break;
             }
             this.updateXYTooltip();
+        }
+        tooltipLocation() {
+            const mspDivNode = d3.select(this.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+            const plotGroup = d3.select(this.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
+            return [xRect - xParent + wRect + 5, this.yPlot];
         }
         drawNA(_updateType, areaSelection) {
             const corrText = "NA";
@@ -625,22 +645,16 @@ var spm;
             return rootNode;
         }
         // eslint-disable-next-line max-lines-per-function
-        mouseoverCircle(circle, node) {
+        mouseoverCircle(node) {
             this.spData.dispatch.call(spm.SpData.HL_GRAPH_EVENT, undefined, this);
-            const circleSelection = d3.select(circle);
-            const mspDivNode = d3.select(this.bindto + " .mspDiv").node();
-            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
-            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
-            const circleBound = circle.getBoundingClientRect();
-            const r = +circleSelection.attr("r");
+            const tooltipLocation = this.tooltipLocation();
             d3.select(this.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.bindto + " .mspDiv");
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (circleBound.x - xParent + r * Math.sqrt(3) + 10) + "px")
-                .style("top", (circleBound.y - yParent + r * Math.sqrt(3)) + "px");
+                .style("left", tooltipLocation[0] + "px")
+                .style("top", tooltipLocation[1] + "px");
             tooltip.append("div")
                 .attr("class", "title")
                 .html("Correlation Circular Treemap");
@@ -798,6 +812,8 @@ var spm;
 (function (spm) {
     class DiagPlot {
         constructor(spData, config) {
+            this.xPlot = 0;
+            this.yPlot = 0;
             this.width = 0;
             this.height = 0;
             this.xScale = d3.scaleLinear();
@@ -844,10 +860,10 @@ var spm;
             this.yScale.range([this.height, spm.ScatterPlot.padding.t]);
             this.updateColorScales();
             const plotSelection = this.plotSelection();
+            this.drawSpRect(updateType, plotSelection);
             this.drawDistribPlots(updateType, plotSelection);
             this.updateXScaleDomain();
             this.updateYScaleDomain();
-            this.drawSpRect(updateType, plotSelection);
             this.drawXAxis(updateType, plotSelection);
             this.drawYAxis(updateType, plotSelection);
             this.drawBrush(updateType, plotSelection);
@@ -857,13 +873,24 @@ var spm;
                 // Add a rect to allow highligthing
                 const xScaleRange = this.xScale.range();
                 const yScaleRange = this.yScale.range();
-                plotSelection.select(".spArea")
+                const spRect = plotSelection.select(".spArea")
                     .append("rect")
                     .attr("class", "spRect")
                     .attr("x", xScaleRange[0])
                     .attr("y", yScaleRange[1])
                     .attr("width", xScaleRange[1] - xScaleRange[0])
                     .attr("height", yScaleRange[0] - yScaleRange[1]);
+                // Compute 'xPlot' and 'yPlot' (useful for canvas)
+                const mspDivNode = d3.select(this.bindto + " .mspDiv").node();
+                const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+                const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+                const yParent = (parentBounds === null) ? 0 : parentBounds.y;
+                const spRectNode = spRect.node();
+                const spRectBounds = (spRectNode === null) ? null : spRectNode.getBoundingClientRect();
+                const xSpRect = (spRectBounds === null) ? 0 : spRectBounds.x;
+                const ySpRect = (spRectBounds === null) ? 0 : spRectBounds.y;
+                this.xPlot = xSpRect - xParent;
+                this.yPlot = ySpRect - yParent;
             }
         }
         hlGraph(highlight) {
@@ -883,7 +910,7 @@ var spm;
                     categoricalCsId: this.categoricalCsId,
                     distribType: this.distribType,
                     style: this.style
-                });
+                }, this.index, this.xPlot, this.yPlot);
                 this.distribPlot.generate(distribGroup, "#tile-clip");
             }
             if (updateType & (DiagPlot.INIT | DiagPlot.SHAPE | DiagPlot.RANGE | DiagPlot.DOMAIN | DiagPlot.Z_AXIS)) {
@@ -910,7 +937,7 @@ var spm;
         }
         updateYScaleDomain() {
             if (this.distribPlot === null) {
-                console.error("updateYScale, 'distribPlot' is null");
+                console.error("updateYScaleDomain, 'distribPlot' is null");
             }
             else {
                 this.yScale
@@ -1234,9 +1261,12 @@ var spm;
 var spm;
 (function (spm) {
     class DistributionPlot {
-        constructor(spData, column, dpConfig) {
+        constructor(spData, column, dpConfig, plotIndex, xPlot, yPlot) {
             this.valuesScale = d3.scaleLinear();
             this.zColumn = null;
+            this.xPlot = 0;
+            this.yPlot = 0;
+            this.plotIndex = 0;
             this.bindto = dpConfig.bindto;
             this.spData = spData;
             this.mouseMode = dpConfig.mouseMode;
@@ -1244,6 +1274,9 @@ var spm;
             this.column = column;
             this.orientation = dpConfig.orientation;
             this.style = dpConfig.style;
+            this.plotIndex = plotIndex;
+            this.xPlot = xPlot;
+            this.yPlot = yPlot;
             this.valuesScale.domain(this.column.domain());
             if (this.column.categories === null) {
                 this.valuesScale.nice();
@@ -1428,7 +1461,7 @@ var spm;
                     }
                     d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering, 3));
                     thisPlot.pdfDisplay(filtering, dataIndex, false);
-                    const tooltipLocation = thisPlot.tooltipLocation(this);
+                    const tooltipLocation = thisPlot.tooltipLocation();
                     d3.select(thisPlot.bindto + " .mspTooltip").remove();
                     const mspDiv = d3.select(thisPlot.bindto + " .mspDiv");
                     const tooltip = mspDiv.append("div")
@@ -1480,17 +1513,15 @@ var spm;
                 densPath.style("pointer-events", "none");
             }
         }
-        tooltipLocation(path) {
+        tooltipLocation() {
             const mspDivNode = d3.select(this.bindto + " .mspDiv").node();
             const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
             const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
-            const elementBounds = path.getBoundingClientRect();
-            const xRect = elementBounds.x;
-            const yRect = elementBounds.y;
-            const wRect = elementBounds.width;
-            const hRect = elementBounds.height;
-            return [xRect - xParent + wRect, yRect - yParent + hRect];
+            const plotGroup = d3.select(this.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
+            return [xRect - xParent + wRect + 5, this.yPlot];
         }
         pdfDisplay(filtering, dataIndex, display) {
             const mspGroup = d3.select(this.bindto + " .mspGroup");
@@ -1663,7 +1694,7 @@ var spm;
                     d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering, 3));
                     const x0 = (typeof bin.x0 === "undefined") ? "undefined" : spm.ExpFormat.format(bin.x0);
                     const x1 = (typeof bin.x1 === "undefined") ? "undefined" : spm.ExpFormat.format(bin.x1);
-                    const tooltipLocation = thisPlot.tooltipLocation(this);
+                    const tooltipLocation = thisPlot.tooltipLocation();
                     d3.select(thisPlot.bindto + " .mspTooltip").remove();
                     const mspDiv = d3.select(thisPlot.bindto + " .mspDiv");
                     const tooltip = mspDiv.append("div")
@@ -2656,13 +2687,14 @@ var spm;
             const tooltipTitle = this.scatterPlot.spData.rowLabels
                 ? this.scatterPlot.spData.rowLabels[i]
                 : "Point " + (i + 1);
+            const tooltipLocation = this.tooltipLocation();
             d3.select(this.scatterPlot.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.scatterPlot.bindto + " .mspDiv");
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (this.scatterPlot.xPlot + this.scatterPlot.cx(row, i) + 10) + "px")
-                .style("top", (this.scatterPlot.yPlot + this.scatterPlot.cy(row, i) + 10) + "px");
+                .style("left", tooltipLocation[0] + "px")
+                .style("top", tooltipLocation[1] + "px");
             tooltip.append("div")
                 .attr("class", "pointIndex title")
                 .html(tooltipTitle);
@@ -2675,6 +2707,16 @@ var spm;
                     .attr("class", "zTooltip")
                     .html(`<span class="zName">${this.scatterPlot.zColumn.labelText()}</span>: <span class="zValue">${this.scatterPlot.zColumn.formatedRowValue(row)}</span>`);
             }
+        }
+        tooltipLocation() {
+            const mspDivNode = d3.select(this.scatterPlot.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+            const plotGroup = d3.select(this.scatterPlot.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
+            return [xRect - xParent + wRect + 5, this.scatterPlot.yPlot];
         }
         mouseout() {
             if (this.scatterPlot.mouseMode !== spm.SpConst.tooltipMouse.key) {
@@ -3003,7 +3045,7 @@ var spm;
             const rSquared = (data.cutLinearRegression)
                 ? spm.ExpFormat.format(data.cutLinearRegression.rSquared)
                 : "Not computed";
-            const tooltipLocation = this.tooltipLocation(line);
+            const tooltipLocation = this.tooltipLocation();
             d3.select(this.scatterPlot.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.scatterPlot.bindto + " .mspDiv");
             const tooltip = mspDiv.append("div")
@@ -3030,17 +3072,15 @@ var spm;
             tooltip.append("div")
                 .html(`<span class="r2">=> r2</span>: <span class="r2Value">${rSquared}</span>`);
         }
-        tooltipLocation(path) {
+        tooltipLocation() {
             const mspDivNode = d3.select(this.scatterPlot.bindto + " .mspDiv").node();
             const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
             const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
-            const elementBounds = path.getBoundingClientRect();
-            const xRect = elementBounds.x;
-            const yRect = elementBounds.y;
-            const wRect = elementBounds.width;
-            const hRect = elementBounds.height;
-            return [xRect - xParent + wRect, yRect - yParent + hRect];
+            const plotGroup = d3.select(this.scatterPlot.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
+            return [xRect - xParent + wRect + 5, this.scatterPlot.yPlot];
         }
         updateLoessPlot(regrGroup, filtering) {
             const thisPlot = this;
@@ -3091,7 +3131,7 @@ var spm;
                 return;
             }
             d3.select(path).attr("stroke", () => this.strokeColor(i, filtering, 2));
-            const tooltipLocation = this.tooltipLocation(path);
+            const tooltipLocation = this.tooltipLocation();
             d3.select(this.scatterPlot.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.scatterPlot.bindto + " .mspDiv");
             const tooltip = mspDiv.append("div")
@@ -3348,7 +3388,6 @@ var spm;
         }
         hlPoint(plotSelection) {
             const i = this.spData.getHlPoint();
-            console.log("hlPoint:", i);
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
             const spArea = plotSelection.select(".spArea");
@@ -3419,7 +3458,7 @@ var spm;
                     categoricalCsId: this.categoricalCsId,
                     distribType: this.distribType,
                     style: this.style
-                });
+                }, this.index, this.xPlot, this.yPlot);
                 this.xDistribPlot.generate(distribGroup, "#x-clip");
             }
             if (updateType & (ScatterPlot.INIT | ScatterPlot.SHAPE | ScatterPlot.RANGE | ScatterPlot.DOMAIN | ScatterPlot.Z_AXIS)) {
@@ -3442,7 +3481,7 @@ var spm;
                     categoricalCsId: this.categoricalCsId,
                     distribType: this.distribType,
                     style: this.style
-                });
+                }, this.index, this.xPlot, this.yPlot);
                 this.yDistribPlot.generate(distribGroup, "#y-clip");
             }
             if (updateType & (ScatterPlot.INIT | ScatterPlot.SHAPE | ScatterPlot.RANGE | ScatterPlot.DOMAIN | ScatterPlot.Z_AXIS)) {
@@ -3474,7 +3513,7 @@ var spm;
                     categoricalCsId: this.categoricalCsId,
                     distribType: this.distribType,
                     style: this.style
-                }));
+                }, this.index, this.xPlot, this.yPlot));
             }
             spArea.selectAll(".ver.violinGroup").data(this.verViolinPlots)
                 .join(enter => enter.append("g")
@@ -3508,7 +3547,7 @@ var spm;
                     categoricalCsId: this.categoricalCsId,
                     distribType: this.distribType,
                     style: this.style
-                }));
+                }, this.index, this.xPlot, this.yPlot));
             }
             spArea.selectAll(".hor.violinGroup").data(this.horViolinPlots)
                 .join(enter => enter.append("g")
@@ -4080,7 +4119,6 @@ var spm;
         }
     }
     ScatterPlot.padding = { r: 10, t: 10 };
-    // static readonly padding = { l: 30, r: 10, b: 30, t: 10 };
     ScatterPlot.DISTRIB_RATIO = 0.15;
     ScatterPlot.margin = { l: 60, r: 10, b: 50, t: 5 };
     ScatterPlot.cslRight = 30;

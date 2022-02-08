@@ -16,6 +16,10 @@ namespace spm {
 
         index: number;
 
+        xPlot = 0;
+
+        yPlot = 0;
+
         width: number = 0;
 
         height: number = 0;
@@ -85,6 +89,7 @@ namespace spm {
             return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
         }
 
+        // eslint-disable-next-line max-lines-per-function
         draw(updateType: UpdateType) {
             const thisPlot = this;
 
@@ -127,6 +132,20 @@ namespace spm {
                 this.drawNA(updateType, areaSelection);
                 cpBorder.classed("cpNaBorder", true);
             }
+
+            // Compute 'xPlot' and 'yPlot' (useful for canvas)
+            const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
+
+            const spRectNode = cpBorder.node();
+            const spRectBounds = (spRectNode === null) ? null : spRectNode.getBoundingClientRect();
+            const xSpRect = (spRectBounds === null) ? 0 : spRectBounds.x;
+            const ySpRect = (spRectBounds === null) ? 0 : spRectBounds.y;
+
+            this.xPlot = xSpRect - xParent;
+            this.yPlot = ySpRect - yParent;
         }
 
         hlGraph(highlight: boolean) {
@@ -217,7 +236,7 @@ namespace spm {
                     return r;
                 })
                 .on("mouseover", function(node: d3.HierarchyNode<CorrValues>) {
-                    thisPlot.mouseoverCircle(this, node);
+                    thisPlot.mouseoverCircle(node);
                 })
                 .on("mouseout", function() {
                     thisPlot.mouseout();
@@ -258,7 +277,7 @@ namespace spm {
                     return color ?? SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
                 })
                 .on("mouseover", function(cv: CorrValues) {
-                    thisPlot.mouseoverText(this, cv);
+                    thisPlot.mouseoverText(cv);
                 })
                 .on("mouseout", function() {
                     thisPlot.mouseout();
@@ -282,25 +301,18 @@ namespace spm {
         }
 
         private mouseoverText(
-            svgTextElement: SVGTextElement, 
             corrValues: CorrValues
         ) {
             this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
-
-            const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
-            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
-            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
-
-            const textBounds = svgTextElement.getBoundingClientRect();
+            const tooltipLocation = this.tooltipLocation();
 
             d3.select(this.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.bindto + " .mspDiv")
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (textBounds.x - xParent) + "px")
-                .style("top", (textBounds.y - yParent) + "px");
+                .style("left", tooltipLocation[0] + "px")
+                .style("top", tooltipLocation[1] + "px");
 
             tooltip.append("div")
                 .attr("class", "title")
@@ -320,6 +332,19 @@ namespace spm {
             }
 
             this.updateXYTooltip();
+        }
+
+        private tooltipLocation() {
+            const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
+            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+
+            const plotGroup = d3.select<HTMLElement, unknown>(this.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
+
+            return [xRect - xParent + wRect + 5, this.yPlot] as [number, number];
         }
 
         private drawNA(
@@ -424,28 +449,18 @@ namespace spm {
 
         // eslint-disable-next-line max-lines-per-function
         private mouseoverCircle(
-            circle: SVGCircleElement,
             node: d3.HierarchyNode<CorrValues>
         ) {
             this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
-
-            const circleSelection = d3.select(circle);
-
-            const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
-            const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
-            const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
-
-            const circleBound = circle.getBoundingClientRect();
-            const r = +circleSelection.attr("r");
+            const tooltipLocation = this.tooltipLocation();
 
             d3.select(this.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.bindto + " .mspDiv")
             const tooltip = mspDiv.append("div")
                 .attr("class", "mspTooltip")
                 .style("display", "block")
-                .style("left", (circleBound.x - xParent + r * Math.sqrt(3) + 10) + "px")
-                .style("top", (circleBound.y - yParent + r * Math.sqrt(3)) + "px");
+                .style("left", tooltipLocation[0] + "px")
+                .style("top", tooltipLocation[1] + "px");
 
             tooltip.append("div")
                 .attr("class", "title")

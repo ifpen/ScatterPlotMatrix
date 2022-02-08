@@ -206,7 +206,7 @@ namespace spm {
                 ? ExpFormat.format(data.cutLinearRegression.rSquared)
                 : "Not computed"
 
-            const tooltipLocation = this.tooltipLocation(line);
+            const tooltipLocation = this.tooltipLocation();
                 
             d3.select(this.scatterPlot.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.scatterPlot.bindto + " .mspDiv")
@@ -235,19 +235,17 @@ namespace spm {
                 .html(`<span class="r2">=> r2</span>: <span class="r2Value">${rSquared}</span>`);
         }
 
-        private tooltipLocation(path: SVGLineElement | SVGPathElement) {
+        private tooltipLocation() {
             const mspDivNode = d3.select<HTMLElement, unknown>(this.scatterPlot.bindto + " .mspDiv").node();
             const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
             const xParent = (parentBounds === null) ? 0 : parentBounds.x;
-            const yParent = (parentBounds === null) ? 0 : parentBounds.y;
 
-            const elementBounds = path.getBoundingClientRect();
-            const xRect = elementBounds.x;
-            const yRect = elementBounds.y;
-            const wRect = elementBounds.width;
-            const hRect = elementBounds.height;
+            const plotGroup = d3.select<HTMLElement, unknown>(this.scatterPlot.bindto + " .mspGroup").node();
+            const elementBounds = (plotGroup === null) ? null : plotGroup.getBoundingClientRect();
+            const xRect = (elementBounds === null) ? 0 : elementBounds.x;
+            const wRect = (elementBounds === null) ? 0 : elementBounds.width;
 
-            return [xRect - xParent + wRect, yRect - yParent + hRect];
+            return [xRect - xParent + wRect + 5, this.scatterPlot.yPlot] as [number, number];
         }
 
         private updateLoessPlot(
@@ -319,7 +317,7 @@ namespace spm {
             }
             d3.select(path).attr("stroke", () => this.strokeColor(i, filtering, 2));
 
-            const tooltipLocation = this.tooltipLocation(path);
+            const tooltipLocation = this.tooltipLocation();
                 
             d3.select(this.scatterPlot.bindto + " .mspTooltip").remove();
             const mspDiv = d3.select(this.scatterPlot.bindto + " .mspDiv")

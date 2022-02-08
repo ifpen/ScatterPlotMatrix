@@ -29,6 +29,10 @@ namespace spm {
 
         index: number;
 
+        xPlot = 0;
+
+        yPlot = 0;
+
         width: number = 0;
 
         height: number = 0;
@@ -116,11 +120,11 @@ namespace spm {
             this.updateColorScales();
             
             const plotSelection = this.plotSelection();
+            this.drawSpRect(updateType, plotSelection);
             this.drawDistribPlots(updateType, plotSelection);
             
             this.updateXScaleDomain();
             this.updateYScaleDomain();
-            this.drawSpRect(updateType, plotSelection);
             this.drawXAxis(updateType, plotSelection);
             this.drawYAxis(updateType, plotSelection);
 
@@ -135,13 +139,27 @@ namespace spm {
                 // Add a rect to allow highligthing
                 const xScaleRange = this.xScale.range();
                 const yScaleRange = this.yScale.range();
-                plotSelection.select<SVGGElement>(".spArea")
+                const spRect = plotSelection.select<SVGGElement>(".spArea")
                     .append("rect")
                     .attr("class", "spRect")
                     .attr("x", xScaleRange[0])
                     .attr("y", yScaleRange[1])
                     .attr("width", xScaleRange[1] - xScaleRange[0])
                     .attr("height", yScaleRange[0] - yScaleRange[1]);
+
+                // Compute 'xPlot' and 'yPlot' (useful for canvas)
+                const mspDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .mspDiv").node();
+                const parentBounds = (mspDivNode === null) ? null : mspDivNode.getBoundingClientRect();
+                const xParent = (parentBounds === null) ? 0 : parentBounds.x;
+                const yParent = (parentBounds === null) ? 0 : parentBounds.y;
+
+                const spRectNode = spRect.node();
+                const spRectBounds = (spRectNode === null) ? null : spRectNode.getBoundingClientRect();
+                const xSpRect = (spRectBounds === null) ? 0 : spRectBounds.x;
+                const ySpRect = (spRectBounds === null) ? 0 : spRectBounds.y;
+
+                this.xPlot = xSpRect - xParent;
+                this.yPlot = ySpRect - yParent;
             }
         }
 
@@ -160,14 +178,19 @@ namespace spm {
             
             // Horizontal Distrib Plot
             if (updateType & DiagPlot.INIT || !this.distribPlot) {
-                this.distribPlot = new DistributionPlot(this.spData, this.xColumn, {
-                    bindto: this.bindto,
-                    orientation: DistributionPlot.HOR,
-                    mouseMode: this.mouseMode,
-                    categoricalCsId: this.categoricalCsId,
-                    distribType: this.distribType,
-                    style: this.style
-                });
+                this.distribPlot = new DistributionPlot(
+                    this.spData, this.xColumn, {
+                        bindto: this.bindto,
+                        orientation: DistributionPlot.HOR,
+                        mouseMode: this.mouseMode,
+                        categoricalCsId: this.categoricalCsId,
+                        distribType: this.distribType,
+                        style: this.style
+                    }, 
+                    this.index, 
+                    this.xPlot, 
+                    this.yPlot
+                );
                 this.distribPlot.generate(distribGroup, "#tile-clip");
             }
             if (updateType & (DiagPlot.INIT | DiagPlot.SHAPE | DiagPlot.RANGE | DiagPlot.DOMAIN | DiagPlot.Z_AXIS)) {
@@ -198,7 +221,7 @@ namespace spm {
 
         private updateYScaleDomain() {
             if (this.distribPlot === null) {
-                console.error("updateYScale, 'distribPlot' is null");
+                console.error("updateYScaleDomain, 'distribPlot' is null");
             }
             else {
                 this.yScale
