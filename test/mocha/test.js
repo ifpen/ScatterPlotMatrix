@@ -1,6 +1,6 @@
 const { JSDOM } = require("jsdom");
 const assert = require("assert");
-const stdout = require("test-console").stdout;
+const stderr = require("test-console").stderr;
 
 // *********************
 // Properties definition
@@ -890,8 +890,8 @@ function checkCorrelationCircleFill(window) {
             colorAssertion(
                 window,
                 fill,
-                window.categoricalCs(+node.data.name),
-                `The color for circle ${node.data.name} is not as expected`
+                window.categoricalCs(node.data.catIndex),
+                `The color for circle ${node.data.catIndex} is not as expected`
             );
         });
     });
@@ -921,7 +921,7 @@ function api_keptColumns_validArray() {
         const keptColumns = [true, false, true, true, false];
         const keptDimensions = window.data.columns.filter((_dim, i) => keptColumns[i]);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setKeptColumns(keptColumns);
         inspect.restore();
         assert.deepEqual(inspect.output, []);
@@ -964,7 +964,7 @@ function api_keptColumns_with_inputColumns() {
         const keptColumns = inputColumns;
         const keptDimensions = window.data.columns.filter((_dim, i) => keptColumns[i]);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setKeptColumns(keptColumns);
         inspect.restore();
         assert.deepEqual(inspect.output, []);
@@ -1022,7 +1022,7 @@ function api_corrPlotType_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotType("Text");
         inspect.restore();
         assert.deepEqual(inspect.output, []);
@@ -1048,7 +1048,7 @@ function api_corrPlotType_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotType(corrPlotType);
         inspect.restore();
         assert.deepEqual(inspect.output, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
@@ -1083,7 +1083,7 @@ function api_corrPlotCS_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotCS(window.corrPlotCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, []);
@@ -1111,7 +1111,7 @@ function api_corrPlotCS_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotCS(corrPlotCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, [ `Unknown correlation color scale: ${corrPlotCsId}\n` ]);
@@ -1145,7 +1145,7 @@ function api_continuousCS_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setContinuousColorScale(window.continuousCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, []);
@@ -1168,7 +1168,7 @@ function api_continuousCS_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setContinuousColorScale(continuousCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
@@ -1205,7 +1205,7 @@ function api_categoricalCS_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCategoricalColorScale(window.categoricalCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, []);
@@ -1242,7 +1242,7 @@ function api_categoricalCS_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        const inspect = stdout.inspect();
+        const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCategoricalColorScale(categoricalCsId);
         inspect.restore();
         assert.deepEqual(inspect.output, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
@@ -1263,7 +1263,7 @@ function api_categoricalCS_fixInvalidValue() {
 // ****************
 
 function generate(scatterPlotMatrix, config, expectedOutput) {
-    const inspect = stdout.inspect();
+    const inspect = stderr.inspect();
     scatterPlotMatrix.generate(config);
     inspect.restore();
     assert.deepEqual(inspect.output, expectedOutput);

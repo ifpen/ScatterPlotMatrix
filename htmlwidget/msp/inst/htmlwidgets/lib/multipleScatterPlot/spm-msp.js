@@ -435,35 +435,35 @@ var spm;
                 .data(rootNode.descendants())
                 .enter()
                 .append("circle")
-                .attr("class", d => d.data.clazz)
-                .attr("cx", d => {
+                .attr("class", node => node.data.clazz)
+                .attr("cx", node => {
                 // @ts-ignore - x property added by 'd3.pack'
-                const cx = d.x;
+                const cx = node.x;
                 if (isNaN(cx)) {
-                    if (d.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
+                    if (node.data.keptCount > 1) {
+                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
                     }
                     return 0;
                 }
                 return cx;
             })
-                .attr("cy", d => {
+                .attr("cy", node => {
                 // @ts-ignore - x property added by 'd3.pack'
-                const cy = d.y;
+                const cy = node.y;
                 if (isNaN(cy)) {
-                    if (d.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
+                    if (node.data.keptCount > 1) {
+                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
                     }
                     return 0;
                 }
                 return cy;
             })
-                .attr("r", d => {
+                .attr("r", node => {
                 // @ts-ignore - r property added by 'd3.pack'
-                const r = d.r;
+                const r = node.r;
                 if (isNaN(r)) {
-                    if (d.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${d.data.label}' has ${d.data.keptCount} kept values)`);
+                    if (node.data.keptCount > 1) {
+                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
                     }
                     return 0;
                 }
@@ -475,12 +475,12 @@ var spm;
                 .on("mouseout", function () {
                 thisPlot.mouseout();
             })
-                .filter(d => d.data.clazz !== "Root" && d.data.clazz !== "Remaining")
-                .attr("fill", function (d) {
-                if (d.data.clazz === "All") {
+                .filter(node => node.data.clazz !== "Root" && node.data.clazz !== "Remaining")
+                .attr("fill", function (node) {
+                if (node.data.clazz === "All") {
                     return thisPlot.style.plotProperties.noCatColor;
                 }
-                return thisPlot.catColorScale(d.data.catIndex);
+                return thisPlot.catColorScale(node.data.catIndex);
             });
         }
         drawCorrValues(_updateType, areaSelection) {
