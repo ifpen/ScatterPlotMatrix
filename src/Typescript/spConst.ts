@@ -98,6 +98,13 @@ namespace spm {
         controlWidgets: boolean | null | undefined;
         cssRules: Record<string, string | string[]> | null | undefined;
         plotProperties: PlotProperties;
+        slidersPosition: SlidersPosition;
+    };
+
+    export type SlidersPosition = {
+        dimCount: number;
+        xStartingDimIndex: number;
+        yStartingDimIndex: number;
     };
 
     export type MspConfig = {

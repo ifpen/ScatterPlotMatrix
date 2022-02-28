@@ -68,16 +68,24 @@
 #'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points). 
 #'   Default value is \code{NULL} which is equivalent to:
 #'     list(
-#'         noCatColor = "#43665e",
-#'         watermarkColor = "#ddd",
-#'         point = list(
-#'           alpha = 0.5,
-#'           radius = 2
-#'         ),
-#'         regression = list(
-#'           strokeWidth = 4
-#'         )
+#'       noCatColor = "#43665e",
+#'       watermarkColor = "#ddd",
+#'       point = list(
+#'         alpha = 0.5,
+#'         radius = 2
+#'       ),
+#'       regression = list(
+#'         strokeWidth = 4
 #'       )
+#'     )
+#' @param slidersPosition 
+#'   Set initial position of sliders, specifying which columns intervals are visible.
+#'   Default value is \code{NULL} which is equivalent to:
+#'     list(
+#'       dimCount = 8,
+#'       xStartingDimIndex = 1,
+#'       yStartingDimIndex = 1
+#'     )
 #' @param width 
 #'   Integer in pixels defining the width of the widget.
 #' @param height 
@@ -147,6 +155,7 @@ scatterPlotMatrix <- function(
   controlWidgets = FALSE, 
   cssRules = NULL, 
   plotProperties = NULL, 
+  slidersPosition = NULL, 
   width = NULL, 
   height = NULL,
   elementId = NULL
@@ -172,7 +181,8 @@ scatterPlotMatrix <- function(
       eventInputId = eventInputId,
       controlWidgets = controlWidgets,
       cssRules = cssRules,
-      plotProperties = plotProperties
+      plotProperties = plotProperties,
+      slidersPosition = slidersPosition
     )
   )
 
@@ -219,22 +229,24 @@ renderScatterPlotMatrix <- function(expr, env = parent.frame(), quoted = FALSE) 
 checkSpmArgs <- function(args) {
   return (
     checkEventInputId(
-      checkScatterPlotProperties(
-        checkCategoricalCS(
-          checkContinuousCS(
-            checkColumnLabels(
+      checkSlidersPosition(
+        checkScatterPlotProperties(
+          checkCategoricalCS(
+            checkContinuousCS(
               checkColumnLabels(
-                checkRotateTitle(
-                  checkRegressionType(
-                    checkCorrPlotCS(
-                      checkCorrPlotType(
-                        checkDistribType(
-                          checkZAxisDim(
-                            checkInputColumns(
-                              checkCutoffs(
-                                checkKeptColumns(
-                                  checkCategorical(
-                                    checkData(args)
+                checkColumnLabels(
+                  checkRotateTitle(
+                    checkRegressionType(
+                      checkCorrPlotCS(
+                        checkCorrPlotType(
+                          checkDistribType(
+                            checkZAxisDim(
+                              checkInputColumns(
+                                checkCutoffs(
+                                  checkKeptColumns(
+                                    checkCategorical(
+                                      checkData(args)
+                                    )
                                   )
                                 )
                               )
@@ -489,10 +501,26 @@ checkScatterPlotProperties <- function(args) {
     validKeys <- c("noCatColor", "watermarkColor", "point", "regression")
     unknownKeys <- setdiff(names(args$plotProperties), validKeys)
     if (length(unknownKeys) != 0) {
-      message("'plotProperties' must be a list")
       message(paste0("plotProperties constains invalid properties: ", toString(unknownKeys), 
         ". Valid properties are:", toString(validKeys)))
       args["plotProperties"] <- list(NULL)
+    }
+  }
+  return(args)
+}
+
+checkSlidersPosition <- function(args) {
+  if (!is.null(args$slidersPosition) && !is.list(args$slidersPosition)) {
+    message("'slidersPosition' must be a list")
+    args["slidersPosition"] <- list(NULL)
+  }
+  if (!is.null(args$slidersPosition)) {
+    validKeys <- c("dimCount", "xStartingDimIndex", "yStartingDimIndex")
+    unknownKeys <- setdiff(names(args$slidersPosition), validKeys)
+    if (length(unknownKeys) != 0) {
+      message(paste0("slidersPosition constains invalid properties: ", toString(unknownKeys), 
+        ". Valid properties are:", toString(validKeys)))
+      args["slidersPosition"] <- list(NULL)
     }
   }
   return(args)

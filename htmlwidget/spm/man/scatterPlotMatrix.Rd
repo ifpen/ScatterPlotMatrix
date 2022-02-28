@@ -23,6 +23,7 @@ scatterPlotMatrix(
   controlWidgets = FALSE,
   cssRules = NULL,
   plotProperties = NULL,
+  slidersPosition = NULL,
   width = NULL,
   height = NULL,
   elementId = NULL
@@ -96,16 +97,24 @@ where selector is a valid CSS selector and declarations is a string or vector of
 \item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points). 
 Default value is \code{NULL} which is equivalent to:
   list(
-      noCatColor = "#43665e",
-      watermarkColor = "#ddd",
-      point = list(
-        alpha = 0.5,
-        radius = 2
-      ),
-      regression = list(
-        strokeWidth = 4
-      )
-    )}
+    noCatColor = "#43665e",
+    watermarkColor = "#ddd",
+    point = list(
+      alpha = 0.5,
+      radius = 2
+    ),
+    regression = list(
+      strokeWidth = 4
+    )
+  )}
+
+\item{slidersPosition}{Set initial position of sliders, specifying which columns intervals are visible.
+Default value is \code{NULL} which is equivalent to:
+  list(
+    dimCount = 8,
+    xStartingDimIndex = 1,
+    yStartingDimIndex = 1
+  )}
 
 \item{width}{Integer in pixels defining the width of the widget.}
 

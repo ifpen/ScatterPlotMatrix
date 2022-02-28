@@ -101,6 +101,13 @@ ui <- fluidPage(
           em("'corrPlotCS' argument"),
           selectInput("corrPlotCsSelect", "Correlation Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Magma")
         )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'cssRules/plotProperties' arguments"),
+          checkboxInput("customStyleCB", "Use Custom Style", FALSE)
+        )
       )
     ),
     fluidRow(
@@ -137,6 +144,13 @@ ui <- fluidPage(
         tags$div(
           em("'categoricalCS' argument"),
           selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+        )
+      ),
+      column(
+        2,
+        tags$div(
+          em("'slidersPosition' argument"),
+          checkboxInput("slidersPositionCB", "Use Custom Sliders Position", FALSE)
         )
       )
     )
@@ -323,6 +337,40 @@ server <- function(input, output, session) {
     linearFlag <- ifelse(isolate(input$linearRegressionCB), 1, 0)
     loessFlag <- ifelse(isolate(input$loessCB), 2, 0)
 
+    cssRules <- 
+      if(isolate(input$customStyleCB))
+        list(
+          ".jitterZone" = "fill: white"
+        )
+      else
+        NULL
+
+    plotProperties <- 
+      if(isolate(input$customStyleCB))
+        list(
+          noCatColor = "DarkCyan",
+          watermarkColor = "mistyrose",
+          point = list(
+            alpha = 0.3,
+            radius = 4
+          ),
+          regression = list(
+            strokeWidth = 5
+          )
+        )
+      else
+        NULL
+
+    slidersPosition <- 
+      if(isolate(input$slidersPositionCB))
+        list(
+          dimCount = 5,
+          xStartingDimIndex = 3,
+          yStartingDimIndex = 3
+        )
+      else
+        NULL
+    
     scatterPlotMatrix(
       data = args$data,
       categorical = args$categorical,
@@ -339,20 +387,9 @@ server <- function(input, output, session) {
       categoricalCS = as.character(isolate(input$categoricalCsSelect)),
       eventInputId = "myPlotEvent",
       controlWidgets = NULL,
-      cssRules = list(
-        ".jitterZone" = "fill: white"
-      ),
-      plotProperties = list(
-        noCatColor = "DarkCyan",
-        watermarkColor = "mistyrose",
-        point = list(
-          alpha = 0.3,
-          radius = 4
-        ),
-        regression = list(
-          strokeWidth = 5
-        )
-      )
+      cssRules = cssRules,
+      plotProperties = plotProperties,
+      slidersPosition = slidersPosition
     )
   })
 
@@ -456,7 +493,8 @@ server <- function(input, output, session) {
       categoricalCS = input$ConfigForDownload$categoricalCS,
       controlWidgets = NULL,
       cssRules = input$ConfigForDownload$cssRules,
-      plotProperties = input$ConfigForDownload$plotProperties
+      plotProperties = input$ConfigForDownload$plotProperties,
+      slidersPosition = input$ConfigForDownload$slidersPosition
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

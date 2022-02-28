@@ -11,6 +11,10 @@ HTMLWidgets.widget({
             return (index !== null) ? index + 1 : index;
         }
 
+        function r2JsIndex(index) {
+            return (index !== null) ? index - 1 : index;
+        }
+
         // @ts-ignore
         const scatterPlotMatrix = new spm.ScatterPlotMatrix(el.id, width, height);
 
@@ -22,7 +26,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "setKeptColumns", "changeMouseMode", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
                             var el = document.getElementById(message.id);
                             if (el) {
@@ -48,6 +52,22 @@ HTMLWidgets.widget({
                 const controlWidgets = (config.controlWidgets === null) 
                     ? !HTMLWidgets.shinyMode : 
                     config.controlWidgets;
+
+                const slidersPosition = config.slidersPosition
+                    ? {}
+                    : null;
+                if (slidersPosition !== null) {
+                    if (typeof config.slidersPosition.dimCount === "number") {
+                        slidersPosition.dimCount = config.slidersPosition.dimCount
+                    }
+                    if (typeof config.slidersPosition.xStartingDimIndex === "number") {
+                        slidersPosition.xStartingDimIndex = r2JsIndex(config.slidersPosition.xStartingDimIndex)
+                    }
+                    if (typeof config.slidersPosition.yStartingDimIndex === "number") {
+                        slidersPosition.yStartingDimIndex = r2JsIndex(config.slidersPosition.yStartingDimIndex)
+                    }
+                }
+
                 // @ts-ignore
                 scatterPlotMatrix.generate({
                     // @ts-ignore
@@ -68,7 +88,8 @@ HTMLWidgets.widget({
                     categoricalCS: config.categoricalCS,
                     controlWidgets: controlWidgets,
                     cssRules: config.cssRules,
-                    plotProperties: config.plotProperties
+                    plotProperties: config.plotProperties,
+                    slidersPosition: slidersPosition
                 });
             }, // End 'renderValue'
 
@@ -108,14 +129,6 @@ HTMLWidgets.widget({
                 scatterPlotMatrix.changeMouseMode(params.interactionType);
             },
 
-            setXAxis: function(params) {
-                scatterPlotMatrix.setXAxis(params.dim);
-            },
-
-            setYAxis: function(params) {
-                scatterPlotMatrix.setYAxis(params.dim);
-            },
-
             setZAxis: function(params) {
                 scatterPlotMatrix.setZAxis(params.dim);
             },
@@ -123,6 +136,8 @@ HTMLWidgets.widget({
             getPlotConfig: function(params) {
                 if (HTMLWidgets.shinyMode) {
                     const plotConfig = scatterPlotMatrix.getPlotConfig();
+                    plotConfig.slidersPosition.xStartingDimIndex = js2RIndex(plotConfig.slidersPosition.xStartingDimIndex);
+                    plotConfig.slidersPosition.yStartingDimIndex = js2RIndex(plotConfig.slidersPosition.yStartingDimIndex);
                     Shiny.setInputValue(params.configInputId, plotConfig, {priority: "event"});
                 }
             },

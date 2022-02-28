@@ -1,6 +1,6 @@
 {
     "name": "lagun-scatter-plot-matrix",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Two plots: scatterPlotMattrix (a scatter plot matrix); mulipleScatterPlot (up to 9 Scatter plots displayed as a 3x3 matrix)",
     "dependencies": {
         "d3": "5",

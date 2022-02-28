@@ -9,6 +9,14 @@ namespace spm {
     
         static readonly SELECTION_EVENT = "selectionChange";
     
+        static readonly MAX_VISIBLE_DIMS = 16;
+
+        static readonly DEFAULT_SLIDERS_POSITION = {
+            dimCount: 8,
+            xStartingDimIndex: 0,
+            yStartingDimIndex: 0
+        }
+    
         bindto: string;
     
         // @ts-ignore
@@ -62,11 +70,13 @@ namespace spm {
     
         brushSlidersLinked = true;
     
-        visibleDimsCount: number = 0;
+        defaultVisibleDimCount: number = 0;
     
-        xVisibleDimIndex0: number = 0;
+        visibleDimCount: number = 0;
     
-        yVisibleDimIndex0: number = 0;
+        xStartingDimIndex: number = 0;
+    
+        yStartingDimIndex: number = 0;
 
         style: Style;
 
@@ -107,15 +117,57 @@ namespace spm {
         public id() {
             return this.bindto.substring(1);
         }
+
+        private initSlidersPosition(config: SpmConfig) {
+            if (config.slidersPosition) {
+                if (typeof config.slidersPosition.dimCount !== "number" 
+                    || config.slidersPosition.dimCount > ScatterPlotMatrix.MAX_VISIBLE_DIMS
+                ) {
+                    config.slidersPosition.dimCount = ScatterPlotMatrix.DEFAULT_SLIDERS_POSITION.dimCount;
+                }
+                if (typeof config.slidersPosition.xStartingDimIndex !== "number") {
+                    config.slidersPosition.xStartingDimIndex = ScatterPlotMatrix.DEFAULT_SLIDERS_POSITION.xStartingDimIndex;
+                }
+                if (typeof config.slidersPosition.yStartingDimIndex !== "number") {
+                    config.slidersPosition.yStartingDimIndex = ScatterPlotMatrix.DEFAULT_SLIDERS_POSITION.yStartingDimIndex;
+                }
+            }
+            else {
+                config.slidersPosition = ScatterPlotMatrix.DEFAULT_SLIDERS_POSITION;
+            }
+
+            this.defaultVisibleDimCount = config.slidersPosition.dimCount;
+            if (this.spData.dimensions.length < this.defaultVisibleDimCount) {
+                this.visibleDimCount = this.spData.dimensions.length;
+            }
+            else {
+                this.visibleDimCount = this.defaultVisibleDimCount;
+            }
+            
+            if (config.slidersPosition.xStartingDimIndex > this.spData.dimensions.length - this.visibleDimCount) {
+                this.xStartingDimIndex = this.spData.dimensions.length - this.visibleDimCount;
+            }
+            else {
+                this.xStartingDimIndex = config.slidersPosition.xStartingDimIndex;
+            }
+            
+            if (config.slidersPosition.yStartingDimIndex > this.spData.dimensions.length - this.visibleDimCount) {
+                this.yStartingDimIndex = this.spData.dimensions.length - this.visibleDimCount;
+            }
+            else {
+                this.yStartingDimIndex = config.slidersPosition.yStartingDimIndex;
+            }
+            
+            this.brushSlidersLinked = this.xStartingDimIndex === this.yStartingDimIndex;
+        }
     
         public generate(config: SpmConfig) {
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
             this.style.initWith(config.cssRules, config.plotProperties);
-            this.visibleDimsCount = 8;
-            this.brushSlidersLinked = true;
             this.initData(config);
+            this.initSlidersPosition(config);
             this.initTilePlots();
             this.setZAxis(config.zAxisDim, true);
             
@@ -155,8 +207,8 @@ namespace spm {
             if (targetPlot !== null) {
                 const thisMPlot = this;
     
-                const targetPlotXDimIndex = thisMPlot.xVisibleDimIndex0 + targetPlot.col;
-                const targetPlotYDimIndex = thisMPlot.yVisibleDimIndex0 + targetPlot.row;
+                const targetPlotXDimIndex = thisMPlot.xStartingDimIndex + targetPlot.col;
+                const targetPlotYDimIndex = thisMPlot.yStartingDimIndex + targetPlot.row;
                 [
                     [targetPlotXDimIndex, targetPlotXDimIndex], 
                     [targetPlotXDimIndex, targetPlotYDimIndex], 
@@ -164,20 +216,20 @@ namespace spm {
                     [targetPlotYDimIndex, targetPlotXDimIndex]
                 ].forEach(function(plotCoord) {
                     thisMPlot.scatterPlotList.forEach(plot => {
-                        if (thisMPlot.xVisibleDimIndex0 + plot.col === plotCoord[0] 
-                            && thisMPlot.yVisibleDimIndex0 + plot.row === plotCoord[1]) {
+                        if (thisMPlot.xStartingDimIndex + plot.col === plotCoord[0] 
+                            && thisMPlot.yStartingDimIndex + plot.row === plotCoord[1]) {
                             plot.hlGraph(true);
                         }
                     });
                     thisMPlot.diagPlotList.forEach(plot => {
-                        if (thisMPlot.xVisibleDimIndex0 + plot.col === plotCoord[0] 
-                            && thisMPlot.yVisibleDimIndex0 + plot.row === plotCoord[1]) {
+                        if (thisMPlot.xStartingDimIndex + plot.col === plotCoord[0] 
+                            && thisMPlot.yStartingDimIndex + plot.row === plotCoord[1]) {
                             plot.hlGraph(true);
                         }
                     });
                     thisMPlot.corrPlotList.forEach(plot => {
-                        if (thisMPlot.xVisibleDimIndex0 + plot.col === plotCoord[0] 
-                            && thisMPlot.yVisibleDimIndex0 + plot.row === plotCoord[1]) {
+                        if (thisMPlot.xStartingDimIndex + plot.col === plotCoord[0] 
+                            && thisMPlot.yStartingDimIndex + plot.row === plotCoord[1]) {
                             plot.hlGraph(true);
                         }
                     });
@@ -258,17 +310,19 @@ namespace spm {
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
     
             this.spData = new SpData(config);
-            this.initVisibleDimensions();
             this.spData.updateCutRowsMask();
             this.spData.on(SpData.ROW_FILTER_EVENT, ScatterPlotMatrix.prototype.rowFilterChange.bind(this));
         }
     
-        private initVisibleDimensions() {
-            if (this.spData.dimensions.length < this.visibleDimsCount) {
-                this.visibleDimsCount = this.spData.dimensions.length;
+        private adjustVisibleDimensions() {
+            if (this.spData.dimensions.length < this.defaultVisibleDimCount) {
+                this.visibleDimCount = this.spData.dimensions.length;
             }
-            this.xVisibleDimIndex0 = 0;
-            this.yVisibleDimIndex0 = 0;
+            else {
+                this.visibleDimCount = this.defaultVisibleDimCount;
+            }
+            this.xStartingDimIndex = 0;
+            this.yStartingDimIndex = 0;
         }
     
         private initTilePlots() {
@@ -276,10 +330,10 @@ namespace spm {
             this.diagPlotList.splice(0, this.diagPlotList.length);
             this.corrPlotList.splice(0, this.corrPlotList.length);
     
-            for (let j = 0; j < this.visibleDimsCount; j++) {
-                for (let i = 0; i < this.visibleDimsCount; i++) {
-                    const xVisibleDimIndex = this.xVisibleDimIndex0 + i;
-                    const yVisibleDimIndex = this.yVisibleDimIndex0 + j;
+            for (let j = 0; j < this.visibleDimCount; j++) {
+                for (let i = 0; i < this.visibleDimCount; i++) {
+                    const xVisibleDimIndex = this.xStartingDimIndex + i;
+                    const yVisibleDimIndex = this.yStartingDimIndex + j;
                     if (xVisibleDimIndex < yVisibleDimIndex) {
                         this.pushNewSP(i, j);
                     }
@@ -319,7 +373,7 @@ namespace spm {
         private pushNewSP(i: number, j: number) {
             const scatterPlot = new ScatterPlot(this.spData, { 
                 bindto: this.bindto,
-                index: i + this.visibleDimsCount * j,
+                index: i + this.visibleDimCount * j,
                 row: j, 
                 col: i, 
                 regressionType: this.regressionType,
@@ -332,14 +386,14 @@ namespace spm {
                 corrPlotCsId: this.corrPlotCsId,
                 axisVisibility: { 
                     xTitle: false,
-                    xValues: j === this.visibleDimsCount - 1,
+                    xValues: j === this.visibleDimCount - 1,
                     yTitle: false,
                     yValues: i === 0
                 },
                 style: this.style
             })
-            scatterPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xVisibleDimIndex0 + i]]);
-            scatterPlot.setYColumn(this.spData.columns[this.spData.dimensions[this.yVisibleDimIndex0 + j]]);
+            scatterPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xStartingDimIndex + i]]);
+            scatterPlot.setYColumn(this.spData.columns[this.spData.dimensions[this.yStartingDimIndex + j]]);
             scatterPlot.setZColumn(this.getZColumn());
             this.scatterPlotList.push(scatterPlot);
         }
@@ -347,7 +401,7 @@ namespace spm {
         private pushNewDP(i: number, j: number) {
             const diagPlot = new DiagPlot(this.spData, { 
                 bindto: this.bindto,
-                index: i + this.visibleDimsCount * j,
+                index: i + this.visibleDimCount * j,
                 row: j, 
                 col: i, 
                 regressionType: this.regressionType,
@@ -360,13 +414,13 @@ namespace spm {
                 corrPlotCsId: this.corrPlotCsId,
                 axisVisibility: { 
                     xTitle: false,
-                    xValues: j === this.visibleDimsCount - 1,
+                    xValues: j === this.visibleDimCount - 1,
                     yTitle: false,
                     yValues: i === 0
                 },
                 style: this.style
             });
-            diagPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xVisibleDimIndex0 + i]]);
+            diagPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xStartingDimIndex + i]]);
             diagPlot.setZColumn(this.getZColumn());
             this.diagPlotList.push(diagPlot);
         }
@@ -374,7 +428,7 @@ namespace spm {
         private pushNewCP(i: number, j: number) {
             const corrPlot = new CorrPlot(this.spData, { 
                 bindto: this.bindto,
-                index: i + this.visibleDimsCount * j,
+                index: i + this.visibleDimCount * j,
                 row: j, 
                 col: i, 
                 regressionType: this.regressionType,
@@ -393,8 +447,8 @@ namespace spm {
                 },
                 style: this.style
             })
-            corrPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xVisibleDimIndex0 + i]]);
-            corrPlot.setYColumn(this.spData.columns[this.spData.dimensions[this.yVisibleDimIndex0 + j]]);
+            corrPlot.setXColumn(this.spData.columns[this.spData.dimensions[this.xStartingDimIndex + i]]);
+            corrPlot.setYColumn(this.spData.columns[this.spData.dimensions[this.yStartingDimIndex + j]]);
             corrPlot.setZColumn(this.getZColumn());
             this.corrPlotList.push(corrPlot);
         }
@@ -487,12 +541,13 @@ namespace spm {
         updateVisibleDimensions(begin: number | undefined, end: number | undefined, xOriented: boolean) {
             if (begin !== undefined && end !== undefined && begin >= 0 && end >= 0) {
                 if (xOriented || this.brushSlidersLinked) {
-                    this.xVisibleDimIndex0 = begin;
+                    this.xStartingDimIndex = begin;
                 }
                 if (!xOriented || this.brushSlidersLinked) {
-                    this.yVisibleDimIndex0 = begin;
+                    this.yStartingDimIndex = begin;
                 }
-                this.visibleDimsCount = end - begin + 1;
+                this.visibleDimCount = end - begin + 1;
+                this.defaultVisibleDimCount = this.visibleDimCount;
                 this.tilesNumberChanged();
             }
         }
@@ -509,9 +564,9 @@ namespace spm {
     
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
     
-            const tileWidth = (this.width / thisMPlot.visibleDimsCount) 
+            const tileWidth = (this.width / thisMPlot.visibleDimCount) 
                 /*- ScatterPlot.margin.l - ScatterPlot.margin.r*/;
-            const tileHeight = (this.height / thisMPlot.visibleDimsCount) 
+            const tileHeight = (this.height / thisMPlot.visibleDimCount) 
                 /*- ScatterPlot.margin.t - ScatterPlot.margin.b*/;
     
             if (updateType & (ScatterPlot.INIT | ScatterPlot.RANGE)) {
@@ -610,10 +665,10 @@ namespace spm {
         private initTopHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileWidth = (this.width / thisMPlot.visibleDimsCount);
+            const tileWidth = (this.width / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".topHeader")
-                .data(d3.range(this.visibleDimsCount))
+                .data(d3.range(this.visibleDimCount))
                 .join(
                     enter => enter.append("text")
                         .attr("class", "topHeader Header")
@@ -621,9 +676,9 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
-                .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
-                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
+                .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]].isInput(); })
+                .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xStartingDimIndex + colIndex; })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${tileWidth * (colIndex + 0.3)}, -10)rotate(-10)`;
@@ -633,7 +688,7 @@ namespace spm {
                     }
                 })
                 .each(function(colIndex) {
-                    ScatterPlot.tspanColumnTitleBT(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]]);
+                    ScatterPlot.tspanColumnTitleBT(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]]);
                 })
                 // @ts-ignore
                 .attr("text-anchor", thisMPlot.rotateTitle ? null : "middle");
@@ -642,10 +697,10 @@ namespace spm {
         private initRightHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileHeight = (this.height / thisMPlot.visibleDimsCount);
+            const tileHeight = (this.height / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".rightHeader")
-                .data(d3.range(this.visibleDimsCount))
+                .data(d3.range(this.visibleDimCount))
                 .join(
                     enter => enter.append("text")
                         .attr("class", "rightHeader Header")
@@ -653,9 +708,9 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
-                .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
-                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
+                .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]].isInput(); })
+                .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xStartingDimIndex + colIndex; })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
@@ -665,7 +720,7 @@ namespace spm {
                     }
                 })
                 .each(function(rowIndex) {
-                    ScatterPlot.tspanColumnTitleBT(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]]);
+                    ScatterPlot.tspanColumnTitleBT(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]]);
                 })
                 // @ts-ignore
                 .attr("text-anchor", thisMPlot.rotateTitle ? null : "middle");
@@ -674,10 +729,10 @@ namespace spm {
         private initBottomHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileWidth = (this.width / thisMPlot.visibleDimsCount);
+            const tileWidth = (this.width / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".bottomHeader")
-                .data(d3.range(this.visibleDimsCount))
+                .data(d3.range(this.visibleDimCount))
                 .join(
                     enter => enter.append("text")
                         .attr("class", "bottomHeader Header")
@@ -685,9 +740,9 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isInput(); })
-                .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]].isOutput(); })
-                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
+                .classed("input", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]].isInput(); })
+                .classed("output", function(colIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xStartingDimIndex + colIndex; })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.height + 55})rotate(-10)`;
@@ -697,7 +752,7 @@ namespace spm {
                     }
                 })
                 .each(function(colIndex) {
-                    ScatterPlot.tspanColumnTitleTB(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xVisibleDimIndex0 + colIndex]]);
+                    ScatterPlot.tspanColumnTitleTB(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]]);
                 })
                 // @ts-ignore
                 .attr("text-anchor", thisMPlot.rotateTitle ? null : "middle");
@@ -706,10 +761,10 @@ namespace spm {
         private initLeftHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileHeight = (this.height / thisMPlot.visibleDimsCount);
+            const tileHeight = (this.height / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".leftHeader")
-                .data(d3.range(this.visibleDimsCount))
+                .data(d3.range(this.visibleDimCount))
                 .join(
                     enter => enter.append("text")
                         .attr("class", "leftHeader Header")
@@ -717,9 +772,9 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isInput(); })
-                .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]].isOutput(); })
-                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
+                .classed("input", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]].isInput(); })
+                .classed("output", function(rowIndex) { return thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]].isOutput(); })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xStartingDimIndex + colIndex; })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
                         return `translate(-55, ${tileHeight * (rowIndex + 0.8)})rotate(260)`;
@@ -729,14 +784,14 @@ namespace spm {
                     }
                 })
                 .each(function(rowIndex) {
-                    ScatterPlot.tspanColumnTitleBT(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yVisibleDimIndex0 + rowIndex]]);
+                    ScatterPlot.tspanColumnTitleBT(d3.select(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]]);
                 })
                 // @ts-ignore
                 .attr("text-anchor", thisMPlot.rotateTitle ? null : "middle");
         }
 
         private clickColTitle(colIndex: number) {
-            const dim = this.spData.dimensions[this.xVisibleDimIndex0 + colIndex];
+            const dim = this.spData.dimensions[this.xStartingDimIndex + colIndex];
             if (this.zColumn !== null && this.zColumn.dim === dim) {
                 this.setZAxis(null);
             }
@@ -747,7 +802,7 @@ namespace spm {
         }
     
         private clickRowTitle(rowIndex: number) {
-            const dim = this.spData.dimensions[this.yVisibleDimIndex0 + rowIndex];
+            const dim = this.spData.dimensions[this.yStartingDimIndex + rowIndex];
             if (this.zColumn !== null && this.zColumn.dim === dim) {
                 this.setZAxis(null);
             }
@@ -761,17 +816,17 @@ namespace spm {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
             mspGroup.selectAll<SVGTextElement, number>(".Header")
-                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xVisibleDimIndex0 + colIndex; })
+                .classed("zAxis", function(colIndex) { return thisMPlot.zColumn !== null && thisMPlot.zColumn.dimIndex === thisMPlot.xStartingDimIndex + colIndex; })
         }
     
         private xSubPlot(plot: ScatterPlot | DiagPlot | CorrPlot) {
-            const tileWidth = (this.width / this.visibleDimsCount) 
+            const tileWidth = (this.width / this.visibleDimCount) 
                 /*- ScatterPlot.margin.l - ScatterPlot.margin.r*/;
             return plot.col * tileWidth/* + ScatterPlot.margin.l*/;
         }
     
         private ySubPlot(plot: ScatterPlot | DiagPlot | CorrPlot) {
-            const tileHeight = (this.height / this.visibleDimsCount) 
+            const tileHeight = (this.height / this.visibleDimCount) 
                 /*- ScatterPlot.margin.t - ScatterPlot.margin.b*/;
             return plot.row * tileHeight/* + ScatterPlot.margin.t*/;
         }
@@ -1177,7 +1232,7 @@ namespace spm {
                     return toKeep;
                 });
             }
-            this.initVisibleDimensions();
+            this.adjustVisibleDimensions();
 
             this.tilesNumberChanged();
             this.xBrushSlider.update();
@@ -1224,7 +1279,12 @@ namespace spm {
                 categoricalCS: this.categoricalCsId,
                 controlWidgets: controlWidgets,
                 cssRules: this.style.cssRules,
-                plotProperties: this.style.plotProperties
+                plotProperties: this.style.plotProperties,
+                slidersPosition: {
+                    dimCount: this.visibleDimCount,
+                    xStartingDimIndex: this.xStartingDimIndex,
+                    yStartingDimIndex: this.yStartingDimIndex
+                }
             };
         }
     }

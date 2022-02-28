@@ -61,6 +61,8 @@ describe("arguments", function () {
         // describe("#wrongArrayLength", args_keptColumns_wrongArrayLength);
     });
 
+    // 'cutoffs' argument
+
     describe("zAxisDim", function () {
         describe("#acceptValidValue", args_zAxisDim_validValue);
         // describe("#fixInvalidValue", args_zAxisDim_fixInvalidValue);
@@ -100,11 +102,18 @@ describe("arguments", function () {
         describe("#fixInvalidValue", args_categoricalCS_fixInvalidValue);
     });
 
+    // 'cssRules' argument
+    // 'plotProperties' argument
+    // 'slidersPosition' argument
+
 });
 
 describe("API", function () {
     this.timeout(0);
     
+    // 'setDistribType'
+    // 'setRegressionType'
+
     describe("setKeptColumns", function () {
         describe("#acceptValidArray", api_keptColumns_validArray);
         describe("#acceptValidArray2", api_keptColumns_with_inputColumns);
@@ -131,6 +140,9 @@ describe("API", function () {
         describe("#acceptValidValue", api_categoricalCS_validValue);
         describe("#fixInvalidValue", api_categoricalCS_fixInvalidValue);
     });
+
+    // 'setCutoffs'
+    // 'setZAxis'
 });
 
 // *****************
@@ -343,7 +355,7 @@ function args_inputColumns_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -353,7 +365,7 @@ function args_inputColumns_validArray() {
             }),
             inputColumns.slice(
                 1, // 'model' column is removed
-                window.scatterPlotMatrix.visibleDimsCount + 1
+                window.scatterPlotMatrix.visibleDimCount + 1
             ),
             "Some 'dimension' groups doesn't have an 'input' class as expected"
         );
@@ -364,7 +376,7 @@ function args_inputColumns_validArray() {
             }),
             inputColumns.slice(
                 1, // 'model' column is removed
-                window.scatterPlotMatrix.visibleDimsCount + 1
+                window.scatterPlotMatrix.visibleDimCount + 1
             ),
             "Some 'dimension' groups doesn't have an 'output' class as expected"
         );
@@ -396,7 +408,7 @@ function args_keptColumns_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -404,7 +416,7 @@ function args_keptColumns_validArray() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -511,7 +523,7 @@ function checkCircleAllCount(window) {
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
     assert.equal(
         circleAllCount + naCount,
-        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation circles (${circleAllCount + naCount}) is not as expected`
     );
 }
@@ -577,7 +589,7 @@ function checkCorrelationTextCount(window) {
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
     assert.equal(
         availableCount + naCount,
-        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation texts (${availableCount + naCount}) is not as expected`
     );
 }
@@ -622,7 +634,7 @@ function args_rotateTitle_validTrue() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -655,7 +667,7 @@ function args_rotateTitle_validFalse() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -694,7 +706,7 @@ function args_columnLabels_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -702,7 +714,7 @@ function args_columnLabels_validArray() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            columnLabels.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            columnLabels.slice(0, window.scatterPlotMatrix.visibleDimCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -729,7 +741,7 @@ function args_columnLabels_invalidArrayType() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -737,7 +749,7 @@ function args_columnLabels_invalidArrayType() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            window.data.columns.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            window.data.columns.slice(0, window.scatterPlotMatrix.visibleDimCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -868,7 +880,7 @@ function checkCorrelationCircleCount(window) {
     const corrPlot = window.d3.selectAll(".mspDiv .corrPlot");
     assert.equal(
         corrPlot.size(),
-        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation plots (${corrPlot.size()}) is not as expected`
     );
 
@@ -876,7 +888,7 @@ function checkCorrelationCircleCount(window) {
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
     assert.equal(
         catCircleCount / 3 + naCount,
-        window.scatterPlotMatrix.visibleDimsCount * (window.scatterPlotMatrix.visibleDimsCount - 1) /2,
+        window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation plots (${catCircleCount / 3 + naCount}) is not as expected`
     );
 }
@@ -930,7 +942,7 @@ function api_keptColumns_validArray() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -938,7 +950,7 @@ function api_keptColumns_validArray() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimCount),
             "Some 'dimension' groups are not labeled as expected"
         );
     });
@@ -973,7 +985,7 @@ function api_keptColumns_with_inputColumns() {
             .selectAll(".topHeader");
         assert.equal(
             topHeader.size(),
-            window.scatterPlotMatrix.visibleDimsCount,
+            window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
@@ -981,7 +993,7 @@ function api_keptColumns_with_inputColumns() {
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
-            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimsCount),
+            keptDimensions.slice(0, window.scatterPlotMatrix.visibleDimCount),
             "Some 'dimension' groups are not labeled as expected"
         );
 
