@@ -1102,22 +1102,18 @@ namespace spm {
                 }
             });
     
-            d3.select(`#${this.id()}_zAxisUsed`).property("checked", this.zColumn !== null);
-            if (this.zColumn !== null) {
-                const zAxisSelectNode = d3.select<HTMLSelectElement, unknown>(this.bindto + " .ParamSelect.ZAxis>select").node();
-                if (zAxisSelectNode) {
-                    const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
-                    if (selectedIndex === -1) {
-                        const allDimensions = d3.keys(this.spData.sampleData[0]);
-                        if (allDimensions.indexOf(this.zColumn.dim) === -1) {
-                            console.error("Dim of Z axis not found => selectedIndex cannot be updated");
-                        }
-                        else {
+            if (d3.select(this.bindto + " .mspDiv.withWidgets").size() !== 0) {
+                d3.select(`#${this.id()}_zAxisUsed`).property("checked", this.zColumn !== null);
+                if (this.zColumn !== null) {
+                    const zAxisSelectNode = d3.select<HTMLSelectElement, unknown>(this.bindto + " .ParamSelect.ZAxis>select").node();
+                    if (zAxisSelectNode) {
+                        const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
+                        if (selectedIndex === -1) {
                             console.warn("Dim of Z axis not found => selectedIndex cannot be updated");
                         }
-                    }
-                    else {
-                        zAxisSelectNode.selectedIndex = selectedIndex;
+                        else {
+                            zAxisSelectNode.selectedIndex = selectedIndex;
+                        }
                     }
                 }
             }

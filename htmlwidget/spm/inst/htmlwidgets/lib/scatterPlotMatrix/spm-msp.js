@@ -93,8 +93,8 @@ var spm;
             }
             const begin = indexCenter - sizeLeft;
             const end = indexCenter + sizeRight;
-            if (begin !== this.visibleDimIndex0() ||
-                end !== this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimCount - 1) {
+            if (begin !== this.startingDimIndex() ||
+                end !== this.startingDimIndex() + this.scatterPlotMatrix.visibleDimCount - 1) {
                 this.scatterPlotMatrix.updateVisibleDimensions(begin, end, this.xOriented);
                 d3.select(this.scatterPlotMatrix.bindto + " .mspTooltip").style("display", "none");
             }
@@ -193,8 +193,8 @@ var spm;
                 else {
                     const begin = thisBS.dimIndexScaleInvertFn(selection[0]);
                     const end = thisBS.dimIndexScaleInvertFn(selection[1]);
-                    if (begin !== thisBS.visibleDimIndex0() ||
-                        end !== thisBS.visibleDimIndex0() + thisBS.scatterPlotMatrix.visibleDimCount - 1) {
+                    if (begin !== thisBS.startingDimIndex() ||
+                        end !== thisBS.startingDimIndex() + thisBS.scatterPlotMatrix.visibleDimCount - 1) {
                         thisBS.scatterPlotMatrix.updateVisibleDimensions(begin, end, thisBS.xOriented);
                     }
                 }
@@ -210,8 +210,8 @@ var spm;
         adjustBrushSelection() {
             // Adjust brush selection (to make it corresponds to the limits of the bands associated to each column)
             d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(this.buildBrushBehavior().move, [
-                this.dimIndexScale(this.visibleDimIndex0()),
-                this.dimIndexScale(this.visibleDimIndex0() + this.scatterPlotMatrix.visibleDimCount - 1)
+                this.dimIndexScale(this.startingDimIndex()),
+                this.dimIndexScale(this.startingDimIndex() + this.scatterPlotMatrix.visibleDimCount - 1)
             ]);
         }
         adjustOtherBrushSelection() {
@@ -220,14 +220,14 @@ var spm;
             const otherBrushBehavior = this.xOriented ? d3.brushY() : d3.brushX();
             const otherSlideClass = this.xOriented ? "ySlider" : "xSlider";
             d3.select(`${this.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(otherBrushBehavior.move, [
-                this.dimIndexScale(this.scatterPlotMatrix.brushSlidersLinked ? this.visibleDimIndex0() : otherVisibleDimIndex),
+                this.dimIndexScale(this.scatterPlotMatrix.brushSlidersLinked ? this.startingDimIndex() : otherVisibleDimIndex),
                 this.dimIndexScale(otherVisibleDimIndex + this.scatterPlotMatrix.visibleDimCount - 1)
             ]);
         }
         // private equals(array1: Array<any>, array2: Array<any>) {
         //     return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
         // }
-        visibleDimIndex0() {
+        startingDimIndex() {
             return this.xOriented ? this.scatterPlotMatrix.xStartingDimIndex : this.scatterPlotMatrix.yStartingDimIndex;
         }
         buildBrushBehavior() {
@@ -5006,22 +5006,18 @@ var spm;
                     }
                 }
             });
-            d3.select(`#${this.id()}_zAxisUsed`).property("checked", this.zColumn !== null);
-            if (this.zColumn !== null) {
-                const zAxisSelectNode = d3.select(this.bindto + " .ParamSelect.ZAxis>select").node();
-                if (zAxisSelectNode) {
-                    const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
-                    if (selectedIndex === -1) {
-                        const allDimensions = d3.keys(this.spData.sampleData[0]);
-                        if (allDimensions.indexOf(this.zColumn.dim) === -1) {
-                            console.error("Dim of Z axis not found => selectedIndex cannot be updated");
-                        }
-                        else {
+            if (d3.select(this.bindto + " .mspDiv.withWidgets").size() !== 0) {
+                d3.select(`#${this.id()}_zAxisUsed`).property("checked", this.zColumn !== null);
+                if (this.zColumn !== null) {
+                    const zAxisSelectNode = d3.select(this.bindto + " .ParamSelect.ZAxis>select").node();
+                    if (zAxisSelectNode) {
+                        const selectedIndex = this.spData.dimensions.indexOf(this.zColumn.dim);
+                        if (selectedIndex === -1) {
                             console.warn("Dim of Z axis not found => selectedIndex cannot be updated");
                         }
-                    }
-                    else {
-                        zAxisSelectNode.selectedIndex = selectedIndex;
+                        else {
+                            zAxisSelectNode.selectedIndex = selectedIndex;
+                        }
                     }
                 }
             }
@@ -5397,9 +5393,11 @@ var spm;
                     plot.draw(spm.ScatterPlot.Z_AXIS);
                 }
             });
-            d3.select(`#${this.msp.id()}_zAxisUsed`).property("checked", zColumn !== null);
-            if (zColumn !== null) {
-                this.updateZSelector(zColumn.dim);
+            if (d3.select(this.msp.bindto + " .mspDiv.withWidgets").size() !== 0) {
+                d3.select(`#${this.msp.id()}_zAxisUsed`).property("checked", zColumn !== null);
+                if (zColumn !== null) {
+                    this.updateZSelector(zColumn.dim);
+                }
             }
         }
         sendSelectionEvent() {

@@ -247,9 +247,11 @@ namespace spm {
                 }
             });
 
-            d3.select(`#${this.msp.id()}_zAxisUsed`).property("checked", zColumn !== null);
-            if (zColumn !== null) {
-                this.updateZSelector(zColumn.dim);
+            if (d3.select(this.msp.bindto + " .mspDiv.withWidgets").size() !== 0) {
+                d3.select(`#${this.msp.id()}_zAxisUsed`).property("checked", zColumn !== null);
+                if (zColumn !== null) {
+                    this.updateZSelector(zColumn.dim);
+                }
             }
         }
         
