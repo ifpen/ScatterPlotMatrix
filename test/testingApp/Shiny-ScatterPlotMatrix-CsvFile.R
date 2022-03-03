@@ -1,7 +1,7 @@
 library(shiny)
 library(shinyjs)
-# unload 'scatterPlotMatrix' (only useful for development)
-# detach("package:scatterPlotMatrix", unload=TRUE)
+# To unload 'scatterPlotMatrix' (only useful for development),
+# use: \code{detach("package:scatterPlotMatrix", unload=TRUE)}
 library(scatterPlotMatrix)
 
 # load 'htmlwidgets' (useful for 'Save As Html" action)
@@ -47,16 +47,19 @@ ui <- fluidPage(
 #####################
 
 server <- function(input, output, session) {
-  
+
   csvData <- eventReactive(input$csvFile, {
-      read.csv2(input$csvFile$datapath, header = TRUE, sep=";")
+      read.csv2(input$csvFile$datapath, header = TRUE, sep = ";")
   })
+
+  dataForDownload <- NULL
+  spmForDownload <- NULL
 
   # If 'csvFile' has been chosen ...
   output$scatterPlotMatrix <- renderScatterPlotMatrix({
     dataForDownload <<- csvData()
     scatterPlotMatrix(
-      dataForDownload, 
+      dataForDownload,
       controlWidgets = TRUE,
       cssRules = list(
         ".jitterZone" = "fill: pink"
@@ -67,14 +70,15 @@ server <- function(input, output, session) {
   observe({
     scatterPlotMatrix::changeMouseMode("scatterPlotMatrix", input$mouseMode)
   })
-  
-  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
+
+  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message
   observeEvent(input$downloadButton, {
     print("observeEvent input$downloadButton")
       scatterPlotMatrix::getPlotConfig("scatterPlotMatrix", "ConfigForDownload")
   })
 
-  # When the 'ConfigForDownload' reactive input is changed, create a scatterPlotMatrix and save it by emulating a click on 'associatedDownloadButton'
+  # When the 'ConfigForDownload' reactive input is changed,
+  # create a scatterPlotMatrix and save it by emulating a click on 'associatedDownloadButton'.
   observeEvent(input$ConfigForDownload, {
     print("observeEvent input$ConfigForDownload")
     spmForDownload <<- scatterPlotMatrix(
@@ -105,7 +109,7 @@ server <- function(input, output, session) {
     },
     content = function(tmpContentFile) {
       print("downloadHandler-saveWidget")
-      saveWidget(spmForDownload, tmpContentFile)
+      htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
     }
   )
 

@@ -20,7 +20,7 @@ renderMultipleScatterPlot(expr, env = parent.frame(), quoted = FALSE)
 
 \item{env}{The environment in which to evaluate \code{expr}.}
 
-\item{quoted}{Is \code{expr} a quoted expression (with \code{quote()})? 
+\item{quoted}{Is \code{expr} a quoted expression (with \code{quote()})?
 This is useful if you want to save an expression in a variable.}
 }
 \description{

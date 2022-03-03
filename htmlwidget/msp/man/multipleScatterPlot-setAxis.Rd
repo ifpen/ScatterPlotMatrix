@@ -62,17 +62,17 @@ Tells which dim is to display on X, Y or Z axis.
      output$multipleSP <- renderMultipleScatterPlot({
        multipleScatterPlot(iris, selectionPadId = "selectionPad")
      })
-       
+
      observeEvent(input$xAxisSelect, {
        multipleScatterPlot::setXAxis("multipleSP", input$xAxisSelect)
      })
-       
+
      observeEvent(input$yAxisSelect, {
        multipleScatterPlot::setYAxis("multipleSP", input$yAxisSelect)
      })
-       
+
      observe({
-       multipleScatterPlot::setZAxis("multipleSP", 
+       multipleScatterPlot::setZAxis("multipleSP",
          if (input$zAxisUsedCB) input$zAxisSelect else NULL
        )
      })

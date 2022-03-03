@@ -9,8 +9,8 @@ setCutoffs(id, cutoffs)
 \arguments{
 \item{id}{output variable to read from (id which references the requested plot)}
 
-\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff'; 
-a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis); 
+\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
+a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 a 'cutoff' is a list containing two values (min and max values)
 or \code{NULL} if there is no cutoff to apply for this axis;
 \code{NULL} is allowed, meaning there is no cutoff to apply.}

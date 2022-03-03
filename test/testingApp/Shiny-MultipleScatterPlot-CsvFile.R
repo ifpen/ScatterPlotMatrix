@@ -1,7 +1,7 @@
 library(shiny)
 library(shinyjs)
-# unload 'multipleScatterPlot' (only useful for development)
-# detach("package:multipleScatterPlot", unload=TRUE)
+# To unload 'multipleScatterPlot' (only useful for development),
+# use: \code{detach("package:multipleScatterPlot", unload=TRUE)}
 library(multipleScatterPlot)
 
 # load 'htmlwidgets' (useful for 'Save As Html" action)
@@ -47,16 +47,19 @@ ui <- fluidPage(
 #####################
 
 server <- function(input, output, session) {
-  
+
   csvData <- eventReactive(input$csvFile, {
-      read.csv2(input$csvFile$datapath, header = TRUE, sep=";")
+      read.csv2(input$csvFile$datapath, header = TRUE, sep = ";")
   })
+
+  dataForDownload <- NULL
+  spmForDownload <- NULL
 
   # If 'csvFile' has been chosen ...
   output$multipleScatterPlot <- renderMultipleScatterPlot({
     dataForDownload <<- csvData()
     multipleScatterPlot(
-      dataForDownload, 
+      dataForDownload,
       controlWidgets = TRUE,
       cssRules = list(
         ".jitterZone" = "fill: pink"
@@ -67,14 +70,15 @@ server <- function(input, output, session) {
   observe({
     multipleScatterPlot::changeMouseMode("multipleScatterPlot", input$mouseMode)
   })
-  
-  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
+
+  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message
   observeEvent(input$downloadButton, {
     print("observeEvent input$downloadButton")
       multipleScatterPlot::getPlotConfig("multipleScatterPlot", "ConfigForDownload")
   })
 
-  # When the 'ConfigForDownload' reactive input is changed, create a multipleScatterPlot and save it by emulating a click on 'associatedDownloadButton'
+  # When the 'ConfigForDownload' reactive input is changed,
+  # create a multipleScatterPlot and save it by emulating a click on 'associatedDownloadButton'.
   observeEvent(input$ConfigForDownload, {
     print("observeEvent input$ConfigForDownload")
     spmForDownload <<- multipleScatterPlot(
@@ -104,7 +108,7 @@ server <- function(input, output, session) {
     },
     content = function(tmpContentFile) {
       print("downloadHandler-saveWidget")
-      saveWidget(spmForDownload, tmpContentFile)
+      htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
     }
   )
 

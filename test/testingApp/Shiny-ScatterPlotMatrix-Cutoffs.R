@@ -43,8 +43,8 @@ ui <- fluidPage(
   fluidRow(
     column(
       12,
-      scatterPlotMatrixOutput("spMatrix", height = 960), 
-      align="center"
+      scatterPlotMatrixOutput("spMatrix", height = 960),
+      align = "center"
     )
   )
 )
@@ -69,12 +69,12 @@ server <- function(input, output, session) {
         return(sample(categorical[[i]], size = sampleSize, replace = T))
       }
       if (i %% 2 == 0) {
-        return(10^(i %% 24) * rnorm(sampleSize, 35, 5))
+        return(10^ (i %% 24) * rnorm(sampleSize, 35, 5))
       }
-      return(10^-(i %% 24) * runif(sampleSize, -i, i))
+      return(10^- (i %% 24) * runif(sampleSize, -i, i))
     })
 
-    toreturn <- {}
+    toreturn <- list()
     toreturn$data <- data.frame(mat)
     names(toreturn$data) <- columnNames
     toreturn$categorical <- categorical
@@ -96,7 +96,7 @@ server <- function(input, output, session) {
     uiMap["Col3Cat2_3"] <- "Col3|Cat2-3"
     uiMap["Col3Cat2_4"] <- "Col3|Cat2-4"
 
-    uiNamesToKeep <- Filter(function(name) reactiveValuesToList(input)[name], names(uiMap))
+    uiNamesToKeep <- Filter(function(name) shiny::reactiveValuesToList(input)[name], names(uiMap))
     categoriesToKeep <- sapply(uiNamesToKeep, function(name) {
       uiMap[[name]]
     })
@@ -108,17 +108,17 @@ server <- function(input, output, session) {
     toKeepIndexes <- Filter(
       function(i) {
         splittedCat <- unlist(strsplit(groupCategories[[i]], "[|]"))
-        toSearch <- sapply(1:length(splittedCat), function(catIndex) {
+        toSearch <- sapply(seq_len(length(splittedCat)), function(catIndex) {
           paste(categoricalVariables()[catIndex], splittedCat[catIndex], sep = "|")
         })
         setequal(intersect(categoricalSelection(), toSearch), toSearch)
-      }, 
-      1:length(groupCategories)
+      },
+      seq_len(length(groupCategories))
     )
     xyCutoffs <- sapply(toKeepIndexes, function(i) {
-      list(list(NULL, c(i - 1 - 1/8, i - 1 + 1/8)))
+      list(list(NULL, c(i - 1 - 1 / 8, i - 1 + 1 / 8)))
     })
-    list(list(xDim="Col2", yDim="group", xyCutoffs = xyCutoffs))
+    list(list(xDim = "Col2", yDim = "group", xyCutoffs = xyCutoffs))
   })
 
   groupColumn <- reactive({
@@ -134,7 +134,7 @@ server <- function(input, output, session) {
     args <- fakeData()
 
     # Add a categorical column containing concatanation of all categorical columns
-    args$data$group = groupColumn()
+    args$data$group <- groupColumn()
 
     # Add catagories definition of the new column 'group'
     newCategorical <- c(args$categorical, list(groupColumnCategories()))
@@ -150,7 +150,7 @@ server <- function(input, output, session) {
       controlWidgets = TRUE
     )
   })
-  
+
   observe({
     scatterPlotMatrix::setZAxis("spMatrix", "group")
     scatterPlotMatrix::setCutoffs("spMatrix", cutoffs())

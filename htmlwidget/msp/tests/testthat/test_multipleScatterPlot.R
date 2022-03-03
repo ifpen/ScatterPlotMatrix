@@ -9,7 +9,7 @@ describe("options", {
         it("should accept a dataframe", {
             data <- data.frame()
             expect_equal(
-                multipleScatterPlot(data)$x$data, 
+                multipleScatterPlot(data)$x$data,
                 data
             )
         })
@@ -17,14 +17,14 @@ describe("options", {
         it("should accept a matrix", {
             data <- matrix()
             expect_equal(
-                multipleScatterPlot(data)$x$data, 
+                multipleScatterPlot(data)$x$data,
                 data
             )
         })
 
         it("should refuse invalid value and throw an error", {
             expect_error(
-                multipleScatterPlot(data = list()), 
+                multipleScatterPlot(data = list()),
                 "'data' must be a dataframe"
             )
         })
@@ -35,62 +35,78 @@ describe("options", {
     # **********************
     describe("categorical", {
         it("should keep unchanged a valid value", {
-            categorical <- list(NULL, list(4, 6, 8), NULL, NULL, NULL, NULL, NULL, list(0, 1), list(0, 1), list(3:5), list(1:8))
+            categorical <- list(
+                NULL,
+                list(4, 6, 8),
+                NULL, NULL, NULL, NULL, NULL,
+                list(0, 1),
+                list(0, 1),
+                list(3:5),
+                list(1:8)
+            )
             expect_equal(
-                multipleScatterPlot(mtcars, categorical = categorical)$x$categorical, 
+                multipleScatterPlot(mtcars, categorical = categorical)$x$categorical,
                 categorical
             )
         })
         it("should fix invalid type and print a message", {
             categorical <- 1
             expect_message(
-                out <- multipleScatterPlot(mtcars, categorical = categorical), 
+                out <- multipleScatterPlot(mtcars, categorical = categorical),
                 "'categorical' must be a list"
             )
             expect_equal(
-                out$x$categorical, 
+                out$x$categorical,
                 rep(list(NULL), ncol(mtcars))
             )
         })
         it("should fix invalid elements and print a message", {
-            categorical <- list(NULL, data.frame(), NULL, NULL, NULL, NULL, NULL, list(0, 1), list(0, 1), list(3:5), list(1:8))
+            categorical <- list(
+                NULL,
+                data.frame(),
+                NULL, NULL, NULL, NULL, NULL,
+                list(0, 1),
+                list(0, 1),
+                list(3:5),
+                list(1:8)
+            )
             fixed <- categorical
             fixed[2] <- list(NULL)
             expect_message(
-                out <- multipleScatterPlot(mtcars, categorical = categorical), 
+                out <- multipleScatterPlot(mtcars, categorical = categorical),
                 "categorical 2 must be a vector"
             )
             expect_equal(
-                out$x$categorical, 
+                out$x$categorical,
                 fixed
             )
         })
         it("should accept vector type for elements (by coercing to list)", {
             categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
             fixed <- vapply(
-                categorical, 
+                categorical,
                 function(cat) ifelse(is.null(cat), list(NULL), list(as.list(cat))),
                 list(1)
             )
             expect_equal(
-                multipleScatterPlot(mtcars, categorical = categorical)$x$categorical, 
+                multipleScatterPlot(mtcars, categorical = categorical)$x$categorical,
                 fixed
             )
         })
         it("should fix invalid length and print a message", {
             categorical <- list()
             expect_message(
-                out <- multipleScatterPlot(mtcars, categorical = categorical), 
+                out <- multipleScatterPlot(mtcars, categorical = categorical),
                 "Length of 'categorical' must be equal to the number of columns of 'data'"
             )
             expect_equal(
-                out$x$categorical, 
+                out$x$categorical,
                 NULL
             )
         })
         it("should initialize using factor elements", {
             expect_equal(
-                multipleScatterPlot(iris)$x$categorical, 
+                multipleScatterPlot(iris)$x$categorical,
                 list(NULL, NULL, NULL, NULL, list("setosa", "versicolor", "virginica"))
             )
         })
@@ -103,18 +119,18 @@ describe("options", {
         it("should keep unchanged a valid value", {
             keptColumns <- list(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, TRUE)
             expect_equal(
-                multipleScatterPlot(mtcars, keptColumns = keptColumns)$x$keptColumns, 
+                multipleScatterPlot(mtcars, keptColumns = keptColumns)$x$keptColumns,
                 keptColumns
             )
         })
         it("should fix invalid type and print a message", {
             keptColumns <- data.frame()
             expect_message(
-                out <- multipleScatterPlot(mtcars, keptColumns = keptColumns), 
+                out <- multipleScatterPlot(mtcars, keptColumns = keptColumns),
                 "'keptColumns' must be a vector"
             )
             expect_equal(
-                out$x$keptColumns, 
+                out$x$keptColumns,
                 NULL
             )
         })
@@ -123,22 +139,22 @@ describe("options", {
             fixed <- keptColumns
             fixed[2] <- TRUE
             expect_message(
-                out <- multipleScatterPlot(mtcars, keptColumns = keptColumns), 
+                out <- multipleScatterPlot(mtcars, keptColumns = keptColumns),
                 "keptColumns 2 must be of logical type"
             )
             expect_equal(
-                out$x$keptColumns, 
+                out$x$keptColumns,
                 fixed
             )
         })
         it("should fix invalid length and print a message", {
             keptColumns <- list()
             expect_message(
-                out <- multipleScatterPlot(mtcars, keptColumns = keptColumns), 
+                out <- multipleScatterPlot(mtcars, keptColumns = keptColumns),
                 "Length of 'keptColumns' must be equal to the number of columns of 'data'"
             )
             expect_equal(
-                out$x$keptColumns, 
+                out$x$keptColumns,
                 NULL
             )
         })
@@ -149,9 +165,16 @@ describe("options", {
     # **************************
     describe("cutoffs", {
         it("should keep unchanged a valid value", {
-            cutoffs <- list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = list(list(c(4, 8), c(-0.1, 0.1)), list(c(4, 8), c(1.9, 2.1)))))
+            cutoffs <- list(list(
+                xDim = "Sepal.Length",
+                yDim = "Species",
+                xyCutoffs = list(
+                    list(c(4, 8), c(-0.1, 0.1)),
+                    list(c(4, 8), c(1.9, 2.1))
+                )
+            ))
             expect_equal(
-                multipleScatterPlot(iris, cutoffs = cutoffs)$x$cutoffs, 
+                multipleScatterPlot(iris, cutoffs = cutoffs)$x$cutoffs,
                 cutoffs
             )
         })
@@ -159,29 +182,29 @@ describe("options", {
         it("should fix invalid type and print a message", {
             cutoffs <- 1
             expect_message(
-                out <- multipleScatterPlot(iris, cutoffs = cutoffs), 
+                out <- multipleScatterPlot(iris, cutoffs = cutoffs),
                 "'cutoffs' must be a list"
             )
             expect_equal(
-                out$x$cutoffs, 
+                out$x$cutoffs,
                 NULL
             )
         })
-        
+
         it("should fix invalid spCutoffs and print a message", {
-            cutoffs <- list(list(wrong=""))
+            cutoffs <- list(list(wrong = ""))
             expect_message(
-                out <- multipleScatterPlot(iris, cutoffs = cutoffs), 
+                out <- multipleScatterPlot(iris, cutoffs = cutoffs),
                 "cutoff 1 doesn't contains expected fields"
             )
             expect_equal(
-                out$x$cutoffs, 
+                out$x$cutoffs,
                 NULL
             )
         })
-        
+
     })
-        
+
     # ***********************
     # 'inputColumns' argument
     # ***********************
@@ -189,18 +212,18 @@ describe("options", {
         it("should keep unchanged a valid value", {
             inputColumns <- list(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, TRUE)
             expect_equal(
-                multipleScatterPlot(mtcars, inputColumns = inputColumns)$x$inputColumns, 
+                multipleScatterPlot(mtcars, inputColumns = inputColumns)$x$inputColumns,
                 inputColumns
             )
         })
         it("should fix invalid type and print a message", {
             inputColumns <- data.frame()
             expect_message(
-                out <- multipleScatterPlot(mtcars, inputColumns = inputColumns), 
+                out <- multipleScatterPlot(mtcars, inputColumns = inputColumns),
                 "'inputColumns' must be a vector"
             )
             expect_equal(
-                out$x$inputColumns, 
+                out$x$inputColumns,
                 NULL
             )
         })
@@ -209,22 +232,22 @@ describe("options", {
             fixed <- inputColumns
             fixed[2] <- TRUE
             expect_message(
-                out <- multipleScatterPlot(mtcars, inputColumns = inputColumns), 
+                out <- multipleScatterPlot(mtcars, inputColumns = inputColumns),
                 "inputColumns 2 must be of logical type"
             )
             expect_equal(
-                out$x$inputColumns, 
+                out$x$inputColumns,
                 fixed
             )
         })
         it("should fix invalid length and print a message", {
             inputColumns <- list()
             expect_message(
-                out <- multipleScatterPlot(mtcars, inputColumns = inputColumns), 
+                out <- multipleScatterPlot(mtcars, inputColumns = inputColumns),
                 "Length of 'inputColumns' must be equal to the number of columns of 'data'"
             )
             expect_equal(
-                out$x$inputColumns, 
+                out$x$inputColumns,
                 NULL
             )
         })
@@ -237,17 +260,17 @@ describe("options", {
         it("should keep unchanged a valid value", {
             zAxisDim <- "cyl"
             expect_equal(
-                multipleScatterPlot(mtcars, zAxisDim = zAxisDim)$x$zAxisDim, 
+                multipleScatterPlot(mtcars, zAxisDim = zAxisDim)$x$zAxisDim,
                 zAxisDim
             )
         })
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- multipleScatterPlot(mtcars, zAxisDim = 1), 
+                out <- multipleScatterPlot(mtcars, zAxisDim = 1),
                 paste("must reference valid column dimensions:", toString(colnames(mtcars)))
             )
             expect_equal(
-                out$x$zAxisDim, 
+                out$x$zAxisDim,
                 NULL
             )
         })
@@ -260,36 +283,36 @@ describe("options", {
         it("should fix invalid type and print a message", {
             distribType <- data.frame()
             expect_message(
-                out <- multipleScatterPlot(mtcars, distribType = distribType), 
+                out <- multipleScatterPlot(mtcars, distribType = distribType),
                 "'distribType' must be of numeric type"
             )
             expect_equal(
-                out$x$distribType, 
+                out$x$distribType,
                 2
             )
         })
 
         it("should keep unchanged a valid value 1", {
             expect_equal(
-                multipleScatterPlot(data.frame(), distribType = 1)$x$distribType, 
+                multipleScatterPlot(data.frame(), distribType = 1)$x$distribType,
                 1
             )
         })
-        
+
         it("should keep unchanged a valid value 2", {
             expect_equal(
-                multipleScatterPlot(data.frame(), distribType = 2)$x$distribType, 
+                multipleScatterPlot(data.frame(), distribType = 2)$x$distribType,
                 2
             )
         })
-        
+
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- multipleScatterPlot(data.frame(), distribType = 5), 
+                out <- multipleScatterPlot(data.frame(), distribType = 5),
                 paste("must be one of:", toString(0:3))
             )
             expect_equal(
-                out$x$distribType, 
+                out$x$distribType,
                 2
             )
         })
@@ -302,36 +325,36 @@ describe("options", {
         it("should fix invalid type and print a message", {
             regressionType <- data.frame()
             expect_message(
-                out <- multipleScatterPlot(mtcars, regressionType = regressionType), 
+                out <- multipleScatterPlot(mtcars, regressionType = regressionType),
                 "'regressionType' must be of numeric type"
             )
             expect_equal(
-                out$x$regressionType, 
+                out$x$regressionType,
                 0
             )
         })
 
         it("should keep unchanged a valid value 1", {
             expect_equal(
-                multipleScatterPlot(data.frame(), regressionType = 1)$x$regressionType, 
+                multipleScatterPlot(data.frame(), regressionType = 1)$x$regressionType,
                 1
             )
         })
-        
+
         it("should keep unchanged a valid value 2", {
             expect_equal(
-                multipleScatterPlot(data.frame(), regressionType = 2)$x$regressionType, 
+                multipleScatterPlot(data.frame(), regressionType = 2)$x$regressionType,
                 2
             )
         })
-        
+
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- multipleScatterPlot(data.frame(), regressionType = 5), 
+                out <- multipleScatterPlot(data.frame(), regressionType = 5),
                 paste("must be one of:", toString(0:3))
             )
             expect_equal(
-                out$x$regressionType, 
+                out$x$regressionType,
                 0
             )
         })
@@ -344,42 +367,45 @@ describe("options", {
         it("should keep unchanged a valid value", {
             columnLabels <- gsub("\\.", "<br>", colnames(iris))
             expect_equal(
-                multipleScatterPlot(iris, columnLabels = columnLabels)$x$columnLabels, 
+                multipleScatterPlot(iris, columnLabels = columnLabels)$x$columnLabels,
                 columnLabels
             )
         })
         it("should fix invalid type and print a message", {
             columnLabels <- data.frame()
             expect_message(
-                out <- multipleScatterPlot(mtcars, columnLabels = columnLabels), 
+                out <- multipleScatterPlot(mtcars, columnLabels = columnLabels),
                 "'columnLabels' must be a vector"
             )
             expect_equal(
-                out$x$columnLabels, 
+                out$x$columnLabels,
                 NULL
             )
         })
         it("should fix invalid elements and print a message", {
-            columnLabels <- list("Col 1", FALSE, "Col 3", "Col 4", "Col 5", "Col 6", "Col 7", "Col 8", "Col 9", "Col 10", "Col 11")
+            columnLabels <- list(
+                "Col 1", FALSE, "Col 3", "Col 4", "Col 5",
+                "Col 6", "Col 7", "Col 8", "Col 9", "Col 10", "Col 11"
+            )
             fixed <- columnLabels
             fixed[2] <- list(NULL)
             expect_message(
-                out <- multipleScatterPlot(mtcars, columnLabels = columnLabels), 
+                out <- multipleScatterPlot(mtcars, columnLabels = columnLabels),
                 "columnLabels 2 must be of character type"
             )
             expect_equal(
-                out$x$columnLabels, 
+                out$x$columnLabels,
                 fixed
             )
         })
         it("should fix invalid length and print a message", {
             columnLabels <- list()
             expect_message(
-                out <- multipleScatterPlot(mtcars, columnLabels = columnLabels), 
+                out <- multipleScatterPlot(mtcars, columnLabels = columnLabels),
                 "Length of 'columnLabels' must be equal to the number of columns of 'data'"
             )
             expect_equal(
-                out$x$columnLabels, 
+                out$x$columnLabels,
                 NULL
             )
         })
@@ -389,22 +415,27 @@ describe("options", {
     # 'continuousCS' argument
     # ***********************
     describe("continuousCS", {
-        continuousCSList <- c("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+        continuousCSList <- c(
+            "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow",
+            "CubehelixDefault", "Blues", "Greens", "Greys", "Oranges", "Purples",
+            "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn", "PuBu", "PuRd",
+            "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
+        )
         for (cs in continuousCSList) {
             it(paste("should keep unchanged a valid value", cs), {
                 expect_equal(
-                    multipleScatterPlot(mtcars, continuousCS = cs)$x$continuousCS, 
+                    multipleScatterPlot(mtcars, continuousCS = cs)$x$continuousCS,
                     cs
                 )
             })
         }
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- multipleScatterPlot(mtcars, continuousCS = 1), 
+                out <- multipleScatterPlot(mtcars, continuousCS = 1),
                 paste("must be a valid continuous color scale name, it must be one of:", toString(continuousCSList))
             )
             expect_equal(
-                out$x$continuousCS, 
+                out$x$continuousCS,
                 continuousCSList[1]
             )
         })
@@ -418,18 +449,18 @@ describe("options", {
         for (cs in categoricalCSList) {
             it(paste("should keep unchanged a valid value", cs), {
                 expect_equal(
-                    multipleScatterPlot(mtcars, categoricalCS = cs)$x$categoricalCS, 
+                    multipleScatterPlot(mtcars, categoricalCS = cs)$x$categoricalCS,
                     cs
                 )
             })
         }
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- multipleScatterPlot(mtcars, categoricalCS = 1), 
+                out <- multipleScatterPlot(mtcars, categoricalCS = 1),
                 paste("must be a valid categorical color scale name, it must be one of:", toString(categoricalCSList))
             )
             expect_equal(
-                out$x$categoricalCS, 
+                out$x$categoricalCS,
                 categoricalCSList[1]
             )
         })
@@ -442,17 +473,17 @@ describe("options", {
         it("should keep unchanged a valid value", {
             eventInputId <- "testingInputId"
             expect_equal(
-                multipleScatterPlot(mtcars, eventInputId = eventInputId)$x$eventInputId, 
+                multipleScatterPlot(mtcars, eventInputId = eventInputId)$x$eventInputId,
                 eventInputId
             )
         })
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- multipleScatterPlot(mtcars, eventInputId = 1), 
+                out <- multipleScatterPlot(mtcars, eventInputId = 1),
                 "'eventInputId' must be of character type"
             )
             expect_equal(
-                out$x$eventInputId, 
+                out$x$eventInputId,
                 NULL
             )
         })
@@ -465,7 +496,7 @@ describe("options", {
         it("should accept a dataframe", {
             data <- data.frame()
             expect_equal(
-                multipleScatterPlot(data)$x$data, 
+                multipleScatterPlot(data)$x$data,
                 data
             )
         })
@@ -473,14 +504,14 @@ describe("options", {
         it("should accept a matrix", {
             data <- matrix()
             expect_equal(
-                multipleScatterPlot(data)$x$data, 
+                multipleScatterPlot(data)$x$data,
                 data
             )
         })
 
         it("should refuse invalid value and throw an error", {
             expect_error(
-                multipleScatterPlot(data = list()), 
+                multipleScatterPlot(data = list()),
                 "'data' must be a dataframe"
             )
         })

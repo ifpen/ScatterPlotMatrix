@@ -34,52 +34,52 @@ multipleScatterPlot(
 \arguments{
 \item{data}{data.frame with data to use in the chart.}
 
-\item{categorical}{List of list (one for each data column) containing the name of available categories, 
-or \code{NULL} if column corresponds to continuous data; 
+\item{categorical}{List of list (one for each data column) containing the name of available categories,
+or \code{NULL} if column corresponds to continuous data;
 \code{NULL} is allowed, meaning all columns are continuous.}
 
-\item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column; 
+\item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
 \code{NULL} is allowed, meaning all columns are inputs.}
 
-\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list definis, one forng a 'xDim', 'yDim' and a list of 'xyCutoff'; 
-a 'xyCutoff' is a pair of 'cutoff' (one for x axi y axis); 
+\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list definis, one forng a 'xDim', 'yDim' and a list of 'xyCutoff';
+a 'xyCutoff' is a pair of 'cutoff' (one for x axi y axis);
 a 'cutoff' is a list containing two values (min and max values)
 or \code{NULL} if there is no cutoff to apply for this axis;
 \code{NULL} is allowed, meaning there is no cutoff to apply.}
 
-\item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored; 
+\item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored;
 \code{NULL} is allowed, meaning all columns are available.}
 
-\item{xAxisDim}{List of nine names, referencing the columns represented by each of the nine X axes; 
-\code{NULL} is allowed, meaning a default one will be used; 
+\item{xAxisDim}{List of nine names, referencing the columns represented by each of the nine X axes;
+\code{NULL} is allowed, meaning a default one will be used;
 a single name is allowed to attribute the same column to each X axes.}
 
-\item{yAxisDim}{List of nine names, referencing the columns represented by each of the nine Y axes; 
-\code{NULL} is allowed, meaning a default one will be used; 
+\item{yAxisDim}{List of nine names, referencing the columns represented by each of the nine Y axes;
+\code{NULL} is allowed, meaning a default one will be used;
 a single name is allowed to attribute the same column to each Y axes.}
 
-\item{zAxisDim}{List of nine names, referencing the columns represented by each of the nine Z axes 
-(used to determine the color to attribute to a point); 
-\code{NULL} is allowed (meaning there is no coloring to apply); 
+\item{zAxisDim}{List of nine names, referencing the columns represented by each of the nine Z axes
+(used to determine the color to attribute to a point);
+\code{NULL} is allowed (meaning there is no coloring to apply);
 a single name is allowed to attribute the same column to each Z axes.}
 
 \item{distribType}{Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).}
 
 \item{regressionType}{Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 
-\item{columnLabels}{List of string (one for each data column) to display in place of column name found in data, 
-or \code{NULL} if there is no alternative name; 
-\code{NULL} is allowed, meaning all columns are without alternative name; 
+\item{columnLabels}{List of string (one for each data column) to display in place of column name found in data,
+or \code{NULL} if there is no alternative name;
+\code{NULL} is allowed, meaning all columns are without alternative name;
 \code{<br>} can be used to insert line breaks.}
 
-\item{continuousCS}{Name of the color Scale to use for continuous data; supported names: 
-"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", 
-"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", 
-"PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"; 
+\item{continuousCS}{Name of the color Scale to use for continuous data; supported names:
+"Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
+"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
+"PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
 default value is \code{Viridis}.}
 
-\item{categoricalCS}{Name of the color Scale to use for categorical data; 
-supported names: Category10, Accent, Dark2, Paired, Set1; 
+\item{categoricalCS}{Name of the color Scale to use for categorical data;
+supported names: Category10, Accent, Dark2, Paired, Set1;
 default value is \code{Category10}.}
 
 \item{legendVisibility}{Tells to show or hide legend of the scatter plots.}
@@ -89,20 +89,20 @@ default value is \code{Category10}.}
 
 \item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
 
-\item{visibilityPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget; 
-default value is \code{NULL}, meaning the visibility widget is to add to the control widget 
+\item{visibilityPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget;
+default value is \code{NULL}, meaning the visibility widget is to add to the control widget
 (visible if the argument \code{controlWidgets} is \code{TRUE}).}
 
-\item{selectionPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the selection widget; 
-default value is \code{NULL}, meaning the selection widget is to add to the control widget 
+\item{selectionPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the selection widget;
+default value is \code{NULL}, meaning the selection widget is to add to the control widget
 (visible if the argument \code{controlWidgets} is \code{TRUE}).}
 
-\item{controlWidgets}{Tells if some widgets must be available to control plot; 
-\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use; 
+\item{controlWidgets}{Tells if some widgets must be available to control plot;
+\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
 default value is \code{FALSE}.}
 
-\item{cssRules}{CSS rules to add. 
-Must be a named list of the form list(selector = declarations), 
+\item{cssRules}{CSS rules to add.
+Must be a named list of the form list(selector = declarations),
 where selector is a valid CSS selector and declarations is a string or vector of declarations.}
 
 \item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
@@ -142,7 +142,7 @@ htmlwidget for d3.js multiple scatter plot
    xAxisDim <- rep(colnames(mtcars), len = 9)
    yAxisDim <- rep(colnames(mtcars), each = 2, len = 9)
    zAxisDim <- "cyl"
-   multipleScatterPlot(mtcars, 
+   multipleScatterPlot(mtcars,
      categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim
    )
    # 'cyl' and four last columns have a box representation for its categories
@@ -150,7 +150,7 @@ htmlwidget for d3.js multiple scatter plot
    xAxisDim <- rep(colnames(iris), len = 9)
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
    zAxisDim <- "Species"
-   multipleScatterPlot(iris, 
+   multipleScatterPlot(iris,
      xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, regressionType = 1
    )
    # Distribution plots are of type 'density plot' (instead of histogram)
@@ -159,7 +159,7 @@ htmlwidget for d3.js multiple scatter plot
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
    zAxisDim <- "Sepal.Length"
    columnLabels <- gsub("\\\\.", "<br>", colnames(iris))
-   multipleScatterPlot(iris, 
+   multipleScatterPlot(iris,
      xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, columnLabels = columnLabels
    )
    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
@@ -167,7 +167,7 @@ htmlwidget for d3.js multiple scatter plot
    xAxisDim <- rep(colnames(iris), len = 9)
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, cssRules = list(
-       ".jitterZone" = "fill: pink", 
+       ".jitterZone" = "fill: pink",
        ".tick text" = c("fill: red", "font-size: 1.8em")
    ))
    # Background of plot is pink and text of axes ticks is red and greater
@@ -181,7 +181,7 @@ htmlwidget for d3.js multiple scatter plot
        radius = 4
      )
    ))
-   # Points of plots are different: 
+   # Points of plots are different:
    # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
  }
 

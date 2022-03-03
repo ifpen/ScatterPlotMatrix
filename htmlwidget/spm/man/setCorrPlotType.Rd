@@ -24,9 +24,9 @@ Tells which type of correlation plot to use.
 
    ui <- fluidPage(
      selectInput(
-       "corrPlotTypeSelect", 
-       "Correlation Plot Type:", 
-       choices = list("Circles" = "Circles", "Text" = "Text", "AbsText" = "AbsText"), 
+       "corrPlotTypeSelect",
+       "Correlation Plot Type:",
+       choices = list("Circles" = "Circles", "Text" = "Text", "AbsText" = "AbsText"),
        selected = "Circles"
      ),
      p("The selector controls the type of correlation to use"),

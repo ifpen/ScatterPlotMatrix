@@ -1,7 +1,7 @@
 library(shiny)
 library(shinyjs)
-# unload 'multipleScatterPlot' (only useful for development)
-# detach("package:multipleScatterPlot", unload=TRUE)
+# To unload 'multipleScatterPlot' (only useful for development),
+# use: \code{detach("package:multipleScatterPlot", unload=TRUE)}
 library(multipleScatterPlot)
 
 # load 'htmlwidgets' (useful for 'Save As Html" action)
@@ -48,21 +48,36 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'inputColumns' argument"),
-          selectInput("inputColumnsSelect", "Input Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+          selectInput(
+            "inputColumnsSelect",
+            "Input Columns:",
+            choices = list("All" = 1, "Odd" = 2, "Even" = 3),
+            selected = "All"
+          )
         )
       ),
       column(
         2,
         tags$div(
           em("'categorical' argument"),
-          selectInput("categoricalColumnsSelect", "Categorical Columns:", choices = list("1/3" = 3, "1/4" = 4), selected = "1/3")
+          selectInput(
+            "categoricalColumnsSelect",
+            "Categorical Columns:",
+            choices = list("1/3" = 3, "1/4" = 4),
+            selected = "1/3"
+          )
         )
       ),
       column(
         2,
         tags$div(
           em("'keptColumns' argument"),
-          selectInput("colSelect", "Available Columns:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+          selectInput(
+            "colSelect",
+            "Available Columns:",
+            choices = list("All" = 1, "Odd" = 2, "Even" = 3),
+            selected = "All"
+          )
         )
       )
     ),
@@ -71,7 +86,12 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'distribType' argument"),
-          selectInput("distribType", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+          selectInput(
+            "distribType",
+            "Distribution Representation:",
+            choices = list("Histogram" = 2, "Density Plot" = 1),
+            selected = 2
+          )
         )
       ),
       column(
@@ -92,14 +112,34 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'continuousCS' argument"),
-          selectInput("continuousCsSelect", "Continuous Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis")
+          selectInput(
+            "continuousCsSelect",
+            "Continuous Color Scale:",
+            choices = list(
+              "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma",
+              "Warm" = "Warm", "Cool" = "Cool", "Rainbow" = "Rainbow",
+              "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens",
+              "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds",
+              "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd",
+              "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu",
+              "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr",
+              "YlOrRd" = "YlOrRd"
+            ),
+            selected = "Viridis")
         )
       ),
       column(
         2,
         tags$div(
           em("'categoricalCS' argument"),
-          selectInput("categoricalCsSelect", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+          selectInput(
+            "categoricalCsSelect",
+            "Categorical Color Scale:",
+            choices = list(
+              "Category10" = "Category10", "Accent" = "Accent",
+              "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"
+            ),
+            selected = "Category10")
         )
       ),
       column(
@@ -115,20 +155,25 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'visiblePlots' argument"),
-          selectInput("visiblePlotsSelect", "Plots to display:", choices = list("All" = 1, "Odd" = 2, "Even" = 3), selected = "All")
+          selectInput(
+            "visiblePlotsSelect",
+            "Plots to display:",
+            choices = list("All" = 1, "Odd" = 2, "Even" = 3),
+            selected = "All"
+          )
         )
       ),
       column(
         2,
         tags$div(
           em("'xAxisDim' argument"),
-          selectInput("xAxisSelect", "X Axis:", 
+          selectInput("xAxisSelect", "X Axis:",
             choices = list(
-              "All the same" = 1, 
-              "One by one" = 2, 
-              "Two by two" = 3, 
+              "All the same" = 1,
+              "One by one" = 2,
+              "Two by two" = 3,
               "Three by three" = 4
-            ), 
+            ),
             selected = 2
           )
         )
@@ -137,13 +182,13 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'yAxisDim' argument"),
-          selectInput("yAxisSelect", "Y Axis:", 
+          selectInput("yAxisSelect", "Y Axis:",
             choices = list(
-              "All the same" = 1, 
-              "One by one" = 2, 
-              "Two by two" = 3, 
+              "All the same" = 1,
+              "One by one" = 2,
+              "Two by two" = 3,
               "Three by three" = 4
-            ), 
+            ),
             selected = 3
           )
         )
@@ -152,14 +197,14 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'zAxisDim' argument"),
-          selectInput("zAxisSelect", "Z Axis:", 
+          selectInput("zAxisSelect", "Z Axis:",
             choices = list(
-              "All the same" = 1, 
-              "One by one" = 2, 
-              "Two by two" = 3, 
+              "All the same" = 1,
+              "One by one" = 2,
+              "Two by two" = 3,
               "Three by three" = 4,
               "Not used" = 5
-            ), 
+            ),
             selected = 4
           )
         )
@@ -175,7 +220,12 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'setDistribType'"),
-          selectInput("distribType2", "Distribution Representation:", choices = list("Histogram" = 2, "Density Plot" = 1), selected = 2)
+          selectInput(
+            "distribType2",
+            "Distribution Representation:",
+            choices = list("Histogram" = 2, "Density Plot" = 1),
+            selected = 2
+          )
         )
       ),
       column(
@@ -196,14 +246,33 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'setContinuousColorScale'"),
-          selectInput("continuousCsSelect2", "Continuous Color Scale:", choices = list("Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm", "Cool" = "Cool", "Rainbow" ="Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds", "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"), selected = "Viridis")
+          selectInput(
+            "continuousCsSelect2",
+            "Continuous Color Scale:",
+            choices = list(
+              "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm",
+              "Cool" = "Cool", "Rainbow" = "Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues",
+              "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds",
+              "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu",
+              "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn",
+              "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+            ),
+            selected = "Viridis"
+          )
         )
       ),
       column(
         2,
         tags$div(
           em("'setCategoricalColorScale'"),
-          selectInput("categoricalCsSelect2", "Categorical Color Scale:", choices = list("Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"), selected = "Category10")
+          selectInput(
+            "categoricalCsSelect2",
+            "Categorical Color Scale:",
+            choices = list(
+              "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2",
+              "Paired" = "Paired", "Set1" = "Set1"
+            ),
+            selected = "Category10")
         )
       ),
       column(
@@ -218,14 +287,14 @@ ui <- fluidPage(
       column(
         2,
         tags$div(
-          tags$label(class="control-label", "Toggle plots to display:"),
+          tags$label(class = "control-label", "Toggle plots to display:"),
           tags$div(id = "visibilityPad")
         )
       ),
       column(
         2,
         tags$div(
-          tags$label(class="control-label", "Select plots to customize:"),
+          tags$label(class = "control-label", "Select plots to customize:"),
           tags$div(id = "selectionPad")
         )
       ),
@@ -263,7 +332,11 @@ ui <- fluidPage(
         2,
         tags$div(
           em("'changeMouseMode'"),
-          selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
+          selectInput(
+            "mouseMode",
+            "Mouse Interactions:",
+            c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+          )
         )
       ),
       column(
@@ -286,48 +359,47 @@ ui <- fluidPage(
 # Define server logic
 #####################
 
-server <- function(input, output, session) {
-  
-  All <- function(names) {
-    sapply(1:length(names), function(i) TRUE)
-  }
-  Odd <- function(names) {
-    sapply(1:length(names), function(i) (i %% 2) == 1)
-  }
-  Even <- function(names) {
-    sapply(1:length(names), function(i) i %% 2 == 0)
-  }
-  None <- function(names) {
-    sapply(1:length(names), function(i) FALSE)
-  }
-  colSelectFnList <- c(All, Odd, Even)
-  histoSelectFnList <- c(All, Odd, Even, None)
-  inputColumnsSelectFnList <- c(All, Odd, Even)
-  visiblePlotsSelectFnList <- c(All, Odd, Even)
+server <- function(input, output, session) { # nolint
 
-  AllTheSame <- function(names) {
+  allItem <- function(names) {
+    sapply(seq_len(length(names)), function(i) TRUE)
+  }
+  oddItem <- function(names) {
+    sapply(seq_len(length(names)), function(i) (i %% 2) == 1)
+  }
+  evenItem <- function(names) {
+    sapply(seq_len(length(names)), function(i) i %% 2 == 0)
+  }
+  noneItem <- function(names) {
+    sapply(seq_len(length(names)), function(i) FALSE)
+  }
+  colSelectFnList <- c(allItem, oddItem, evenItem)
+  inputColumnsSelectFnList <- c(allItem, oddItem, evenItem)
+  visiblePlotsSelectFnList <- c(allItem, oddItem, evenItem)
+
+  allTheSame <- function(names) {
     names[1]
   }
-  OneByOne <- function(names) {
+  oneByOne <- function(names) {
     sapply(c(2, 3, 4, 5, 6, 7, 8, 9, 10), function(i) names[((i - 1) %% length(names)) + 1])
   }
-  TwoByTwo <- function(names) {
+  twoByTwo <- function(names) {
     sapply(c(3, 3, 4, 4, 5, 5, 6, 6, 7), function(i) names[((i - 1) %% length(names)) + 1])
   }
-  ThreeByThree <- function(names) {
+  threeByThree <- function(names) {
     sapply(c(4, 4, 4, 5, 5, 5, 6, 6, 6), function(i) names[((i - 1) %% length(names)) + 1])
   }
-  NotUsed <- function(names) {
+  notUsed <- function(names) {
     NULL
   }
-  xySelectFnList <- c(AllTheSame, OneByOne, TwoByTwo, ThreeByThree)
-  zSelectFnList <- c(AllTheSame, OneByOne, TwoByTwo, ThreeByThree, NotUsed)
+  xySelectFnList <- c(allTheSame, oneByOne, twoByTwo, threeByThree)
+  zSelectFnList <- c(allTheSame, oneByOne, twoByTwo, threeByThree, notUsed)
 
   # Create Reactive expression which generates fake data based on 'input$buildAction' changes
   fakeData <- eventReactive(input$buildAction, {
     columnNames <- sapply(1:input$columnCount, function(i) paste("Col", i, sep = ""))
     columnLabels <- sapply(1:input$columnCount, function(i) paste("Long-name<br>for<br>column", i, sep = " "))
-    categoricalColumnsRatio <- as.numeric(isolate(input$categoricalColumnsSelect))
+    categoricalColumnsRatio <- as.numeric(shiny::isolate(input$categoricalColumnsSelect))
     categorical <- sapply(1:input$columnCount, function(i) {
       if (i %% categoricalColumnsRatio == 1) {
         catId <- (i + categoricalColumnsRatio - 1) / categoricalColumnsRatio
@@ -341,12 +413,12 @@ server <- function(input, output, session) {
         return(sample(categorical[[i]], size = input$sampleSize, replace = T))
       }
       if (i %% 2 == 0) {
-        return(10^(i %% 24) * rnorm(input$sampleSize, 35, 5))
+        return(10^ (i %% 24) * rnorm(input$sampleSize, 35, 5))
       }
-      return(10^-(i %% 24) * runif(input$sampleSize, -i, i))
+      return(10^- (i %% 24) * runif(input$sampleSize, -i, i))
     })
 
-    toreturn <- {}
+    toreturn <- list()
     toreturn$data <- data.frame(mat)
     names(toreturn$data) <- columnNames
     toreturn$categorical <- categorical
@@ -354,27 +426,29 @@ server <- function(input, output, session) {
     toreturn
   })
 
+  dataForDownload <- NULL
+
   # If 'buildAction' has been clicked ...
   output$multipleScatterPlot <- renderMultipleScatterPlot({
     args <- fakeData()
     dataForDownload <<- args$data
     dimNames <- colnames(args$data)
 
-    inputColumnsIndex <- as.numeric(isolate(input$inputColumnsSelect))
+    inputColumnsIndex <- as.numeric(shiny::isolate(input$inputColumnsSelect))
     inputColumns <- as.logical(inputColumnsSelectFnList[[inputColumnsIndex]](dimNames))
 
-    colFnIndex <- as.numeric(isolate(input$colSelect))
+    colFnIndex <- as.numeric(shiny::isolate(input$colSelect))
     keptColumns <- as.logical(colSelectFnList[[colFnIndex]](dimNames))
 
-    visiblePlotsIndex <- as.numeric(isolate(input$visiblePlotsSelect))
+    visiblePlotsIndex <- as.numeric(shiny::isolate(input$visiblePlotsSelect))
     visiblePlots <- as.logical(visiblePlotsSelectFnList[[visiblePlotsIndex]](1:9))
 
-    linearFlag <- ifelse(isolate(input$linearRegressionCB), 1, 0)
-    loessFlag <- ifelse(isolate(input$loessCB), 2, 0)
+    linearFlag <- ifelse(shiny::isolate(input$linearRegressionCB), 1, 0)
+    loessFlag <- ifelse(shiny::isolate(input$loessCB), 2, 0)
 
-    xAxisFnIndex <- as.numeric(isolate(input$xAxisSelect))
-    yAxisFnIndex <- as.numeric(isolate(input$yAxisSelect))
-    zAxisFnIndex <- as.numeric(isolate(input$zAxisSelect))
+    xAxisFnIndex <- as.numeric(shiny::isolate(input$xAxisSelect))
+    yAxisFnIndex <- as.numeric(shiny::isolate(input$yAxisSelect))
+    zAxisFnIndex <- as.numeric(shiny::isolate(input$zAxisSelect))
 
     multipleScatterPlot(
       data = args$data,
@@ -384,13 +458,13 @@ server <- function(input, output, session) {
       xAxisDim = xySelectFnList[[xAxisFnIndex]](dimNames),
       yAxisDim = xySelectFnList[[yAxisFnIndex]](dimNames),
       zAxisDim = zSelectFnList[[zAxisFnIndex]](dimNames),
-      distribType = as.numeric(isolate(input$distribType)),
+      distribType = as.numeric(shiny::isolate(input$distribType)),
       regressionType = linearFlag + loessFlag,
       visiblePlots = visiblePlots,
-      columnLabels = if (isolate(input$columnLabelsCB)) args$columnLabels else NULL,
-      continuousCS = as.character(isolate(input$continuousCsSelect)),
-      categoricalCS = as.character(isolate(input$categoricalCsSelect)),
-      legendVisibility = isolate(input$legendVisibilityCB),
+      columnLabels = if (shiny::isolate(input$columnLabelsCB)) args$columnLabels else NULL,
+      continuousCS = as.character(shiny::isolate(input$continuousCsSelect)),
+      categoricalCS = as.character(shiny::isolate(input$categoricalCsSelect)),
+      legendVisibility = shiny::isolate(input$legendVisibilityCB),
       visibilityPadId = "visibilityPad",
       selectionPadId = "selectionPad",
       eventInputId = "myPlotEvent",
@@ -412,27 +486,29 @@ server <- function(input, output, session) {
     )
   })
 
+  axisInit <- FALSE
+
   observe({
     axisInit <<- TRUE
-    choices = colnames(fakeData()$data)
-    updateSelectInput(session, inputId = "xAxisSelect2", choices = choices, selected = character(0))
-    updateSelectInput(session, inputId = "yAxisSelect2", choices = choices, selected = character(0))
-    updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = character(0))
+    choices <- colnames(fakeData()$data)
+    shiny::updateSelectInput(session, inputId = "xAxisSelect2", choices = choices, selected = character(0))
+    shiny::updateSelectInput(session, inputId = "yAxisSelect2", choices = choices, selected = character(0))
+    shiny::updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = character(0))
     axisInit <<- FALSE
   })
 
   # If 'myPlotEvent' has been changed ...
   observeEvent(input$myPlotEvent, {
     if (axisInit == FALSE && !is.null(input$myPlotEvent) && input$myPlotEvent$type == "selectionChange") {
-      eventValue = input$myPlotEvent$value
+      eventValue <- input$myPlotEvent$value
       if (length(eventValue) != 0) {
-        selection = eventValue[[1]]
-        choices = isolate(colnames(fakeData()$data))
-        updateSelectInput(session, inputId = "xAxisSelect2", choices = choices, selected = selection$xDim)
-        updateSelectInput(session, inputId = "yAxisSelect2", choices = choices, selected = selection$yDim) 
-        updateCheckboxInput(session, "zAxisUsedCB2", value = !is.null(selection$zDim))
+        selection <- eventValue[[1]]
+        choices <- shiny::isolate(colnames(fakeData()$data))
+        shiny::updateSelectInput(session, inputId = "xAxisSelect2", choices = choices, selected = selection$xDim)
+        shiny::updateSelectInput(session, inputId = "yAxisSelect2", choices = choices, selected = selection$yDim)
+        shiny::updateCheckboxInput(session, "zAxisUsedCB2", value = !is.null(selection$zDim))
         if (!is.null(selection$zDim)) {
-          updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = selection$zDim)
+          shiny::updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = selection$zDim)
         }
       }
     }
@@ -445,8 +521,8 @@ server <- function(input, output, session) {
 
   # If 'linearRegressionCB2' or 'loessCB2' have been changed ...
   observe({
-    linearFlag <- ifelse(input$linearRegressionCB2, 1, 0)    
-    loessFlag <- ifelse(input$loessCB2, 2, 0)    
+    linearFlag <- ifelse(input$linearRegressionCB2, 1, 0)
+    loessFlag <- ifelse(input$loessCB2, 2, 0)
     multipleScatterPlot::setRegressionType("multipleScatterPlot", linearFlag + loessFlag)
   })
 
@@ -463,17 +539,20 @@ server <- function(input, output, session) {
   observe({
     multipleScatterPlot::changeMouseMode("multipleScatterPlot", input$mouseMode)
   })
-  
+
   observe({
     multipleScatterPlot::changeLegendVisibility("multipleScatterPlot", input$legendVisibilityCB2)
   })
-  
-  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message 
+
+  # If 'downloadButton' has been clicked, send a 'getPlotConfig' message
   observeEvent(input$downloadButton, {
     multipleScatterPlot::getPlotConfig("multipleScatterPlot", "ConfigForDownload")
   })
 
-  # When the 'ConfigForDownload' reactive input is changed, create a multipleScatterPlot and save it by emulating a click on 'associatedDownloadButton'
+  mspForDownload <- NULL
+
+  # When the 'ConfigForDownload' reactive input is changed,
+  # create a multipleScatterPlot and save it by emulating a click on 'associatedDownloadButton'.
   observeEvent(input$ConfigForDownload, {
     mspForDownload <<- multipleScatterPlot(
       data = dataForDownload,
@@ -504,7 +583,7 @@ server <- function(input, output, session) {
       paste("multipleScatterPlot-", Sys.Date(), ".html", sep = "")
     },
     content = function(tmpContentFile) {
-      saveWidget(mspForDownload, tmpContentFile)
+      htmlwidgets::saveWidget(mspForDownload, tmpContentFile)
     }
   )
 
@@ -519,17 +598,17 @@ server <- function(input, output, session) {
       multipleScatterPlot::setYAxis("multipleScatterPlot", input$yAxisSelect2)
     }
   })
-  
+
   observeEvent(input$zAxisSelect2, {
     if (axisInit == FALSE) {
       multipleScatterPlot::setZAxis("multipleScatterPlot", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
     }
   })
-  
+
   observeEvent(input$zAxisUsedCB2, {
     multipleScatterPlot::setZAxis("multipleScatterPlot", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
   })
-  
+
 }
 
 ##########################
