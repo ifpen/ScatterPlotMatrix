@@ -57,19 +57,6 @@ namespace spm {
             d3.select(this.scatterPlot.bindto + " .mspTooltip").style("display", "none");
         }
 
-        private pointColor(row: Row) {
-            if (this.scatterPlot.zColumn !== null) {
-                const pointColor = (this.scatterPlot.zColumn.categories === null)
-                    ? this.scatterPlot.contColorScale(row[this.scatterPlot.zColumn.dim])
-                    : this.scatterPlot.catColorScale(row[this.scatterPlot.zColumn.dim]);
-
-                if (typeof pointColor !== "undefined") {
-                    return pointColor
-                }
-            }
-            return this.scatterPlot.style.plotProperties.noCatColor;
-        }
-
         private addAlpha(color: string) {
             const d3Color = d3.color(color);
             if (d3Color) {
@@ -136,7 +123,7 @@ namespace spm {
             context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
             context2d.fillStyle = useWatermark 
                 ? this.scatterPlot.style.plotProperties.watermarkColor
-                : this.addAlpha(this.pointColor(row));
+                : this.addAlpha(this.scatterPlot.pointColor(row));
             context2d.fill();
         }
 

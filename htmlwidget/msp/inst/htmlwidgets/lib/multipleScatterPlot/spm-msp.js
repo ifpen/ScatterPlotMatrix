@@ -2724,17 +2724,6 @@ var spm;
             }
             d3.select(this.scatterPlot.bindto + " .mspTooltip").style("display", "none");
         }
-        pointColor(row) {
-            if (this.scatterPlot.zColumn !== null) {
-                const pointColor = (this.scatterPlot.zColumn.categories === null)
-                    ? this.scatterPlot.contColorScale(row[this.scatterPlot.zColumn.dim])
-                    : this.scatterPlot.catColorScale(row[this.scatterPlot.zColumn.dim]);
-                if (typeof pointColor !== "undefined") {
-                    return pointColor;
-                }
-            }
-            return this.scatterPlot.style.plotProperties.noCatColor;
-        }
         addAlpha(color) {
             const d3Color = d3.color(color);
             if (d3Color) {
@@ -2793,7 +2782,7 @@ var spm;
             context2d.arc(cx, cy, r, 0, 2 * Math.PI, false);
             context2d.fillStyle = useWatermark
                 ? this.scatterPlot.style.plotProperties.watermarkColor
-                : this.addAlpha(this.pointColor(row));
+                : this.addAlpha(this.scatterPlot.pointColor(row));
             context2d.fill();
         }
         drawPickingPoint(row, rowIndex, xPlot, yPlot, context2d) {
@@ -3355,12 +3344,13 @@ var spm;
             const i = this.spData.getHlPoint();
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
+            const color = i === null ? "black" : this.pointColor(this.spData.sampleData[i]);
             const spArea = plotSelection.select(".spArea");
             spArea.selectAll(".hlPoint").data(["hlPoint"])
                 .join(enter => enter.append("circle")
                 .attr("class", "hlPoint")
                 .style("pointer-events", "none"), update => update, exit => exit.remove())
-                .attr("fill", "black")
+                .attr("fill", color)
                 .attr("cx", cx)
                 .attr("cy", cy)
                 .attr("r", 2 * this.style.plotProperties.point.radius)
@@ -3377,6 +3367,17 @@ var spm;
                 ? this.yScale(row[this.yColumn.dim])
                 : this.yScale(row[this.yColumn.dim] + this.spData.jitterYValues[i]);
             return typeof cy === "undefined" ? NaN : cy;
+        }
+        pointColor(row) {
+            if (this.zColumn !== null) {
+                const pointColor = (this.zColumn.categories === null)
+                    ? this.contColorScale(row[this.zColumn.dim])
+                    : this.catColorScale(row[this.zColumn.dim]);
+                if (typeof pointColor !== "undefined") {
+                    return pointColor;
+                }
+            }
+            return this.style.plotProperties.noCatColor;
         }
         hlGraph(highlight) {
             const plotSelection = this.plotSelection();

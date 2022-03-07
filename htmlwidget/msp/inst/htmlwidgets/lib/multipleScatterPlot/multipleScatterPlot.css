@@ -159,6 +159,10 @@
   display: none;
 }
 
+.mspDiv .hlPoint {
+  stroke: black;
+}
+
 .mspDiv .mspTooltip {
   display: none;
   position: absolute;

@@ -273,6 +273,7 @@ namespace spm {
             const i = this.spData.getHlPoint();
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
+            const color = i === null ? "black" : this.pointColor(this.spData.sampleData[i]);
             const spArea = plotSelection.select<SVGGElement>(".spArea");
             spArea.selectAll<SVGLineElement, RegressionData>(".hlPoint").data(["hlPoint"])
                 .join(
@@ -282,7 +283,7 @@ namespace spm {
                     update => update,
                     exit => exit.remove()
                 )
-                .attr("fill", "black")
+                .attr("fill", color)
                 .attr("cx", cx)
                 .attr("cy", cy)
                 .attr("r", 2 * this.style.plotProperties.point.radius)
@@ -302,6 +303,19 @@ namespace spm {
                 ? this.yScale(row[this.yColumn.dim])
                 : this.yScale(row[this.yColumn.dim] + this.spData.jitterYValues[i]);
             return typeof cy === "undefined" ? NaN : cy;
+        }
+
+        pointColor(row: Row) {
+            if (this.zColumn !== null) {
+                const pointColor = (this.zColumn.categories === null)
+                    ? this.contColorScale(row[this.zColumn.dim])
+                    : this.catColorScale(row[this.zColumn.dim]);
+
+                if (typeof pointColor !== "undefined") {
+                    return pointColor
+                }
+            }
+            return this.style.plotProperties.noCatColor;
         }
 
         hlGraph(highlight: boolean) {
