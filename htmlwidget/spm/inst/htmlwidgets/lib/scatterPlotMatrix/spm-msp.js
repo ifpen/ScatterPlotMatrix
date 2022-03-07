@@ -705,7 +705,7 @@ var spm;
                     .html(`Correlation, whatever the value of ${zColumn.label.replace(/<br>/gi, " ")}`);
             }
             subTipDiv.append("div")
-                .html(`Number of points: ${corrValues.keptCount} (cut points: ${corrValues.pointsCount - corrValues.keptCount})`);
+                .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
         }
         updateTooltipWithCatCorrelation(corrValues) {
             const zColumn = this.zColumn;
@@ -723,7 +723,7 @@ var spm;
             subTipDiv.append("div")
                 .html(`Correlation when ${zColumn.label.replace(/<br>/gi, " ")} = ${category}`);
             subTipDiv.append("div")
-                .html(`Number of points: ${corrValues.keptCount} (cut points: ${corrValues.pointsCount - corrValues.keptCount})`);
+                .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
         }
         // private updateTooltipWithRemainingCorrelation(corrValues: CorrValues) {
         //     const tooltip = d3.select(this.bindto + " .mspTooltip");
@@ -1473,32 +1473,39 @@ var spm;
                         .attr("class", "title")
                         .html("Density Curve");
                     tooltip.append("div")
-                        .html(`<span class="pdfColumn">for</span>: <span class="pdfColumnLabel">${thisPlot.column.labelText()}`);
+                        .html(`<span class="pdfColumn">Marginal distribution for</span>: <span class="pdfColumnLabel">${thisPlot.column.labelText()}`);
                     if (data.violinCatDescription) {
                         const category = (data.violinCatDescription.column.categories)
                             ? data.violinCatDescription.column.categories[data.violinCatDescription.catIndex]
                             : "undefined";
                         const axisName = thisPlot.orientation === DistributionPlot.HOR ? "y axis" : "x axis";
                         tooltip.append("div")
-                            .html(`where ${axisName} ${data.violinCatDescription.column.labelText()} = ${category}`);
+                            .html(`conditionnal on ${data.violinCatDescription.column.labelText()} = ${category} (${axisName} )`);
                     }
                     if (filtering & spm.RegressionPlot.SUB_FILTER && thisPlot.column !== thisPlot.zColumn) {
                         if (thisPlot.zColumn) {
                             const category = (thisPlot.zColumn.categories)
                                 ? thisPlot.zColumn.categories[dataIndex]
                                 : "undefined";
-                            tooltip.append("div")
-                                .html(`where z axis ${thisPlot.zColumn.labelText()} = ${category}`);
+                            const coloringHtml = `<span class='swatch' style='background:${thisPlot.fillColor(dataIndex, filtering)}'>&nbsp;</span>`;
+                            if (data.violinCatDescription) {
+                                tooltip.append("div")
+                                    .html(`and on ${thisPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
+                            }
+                            else {
+                                tooltip.append("div")
+                                    .html(`conditionnal on ${thisPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
+                            }
                         }
                         else {
-                            tooltip.append("div").html("where zaxis undefined = undefined");
+                            tooltip.append("div").html("conditionnal on undefined = undefined");
                         }
                     }
                     if (filtering & spm.RegressionPlot.CUT_FILTER) {
                         const filteredUncutData = data.filterData(thisPlot.spData.sampleData);
                         const filteredCutData = data.filterData(thisPlot.spData.cutData());
                         tooltip.append("div")
-                            .html(`used points: ${filteredCutData.length} (cut points: ${filteredUncutData.length - filteredCutData.length})`);
+                            .html(`${filteredCutData.length} sample points (filtered points: ${filteredUncutData.length - filteredCutData.length})`);
                     }
                 })
                     .on("mouseout", function (_data, dataIndex) {
@@ -1704,17 +1711,17 @@ var spm;
                         .style("top", tooltipLocation[1] + "px");
                     tooltip.append("div")
                         .attr("class", "title")
-                        .html("Histogram Bin");
+                        .html("Histogram");
                     if (thisPlot.column.categories) {
                         if (typeof bin.x0 !== "undefined" && typeof bin.x1 !== "undefined") {
                             const cat = thisPlot.column.categories[(bin.x0 + bin.x1) / 2];
                             tooltip.append("div")
-                                .html(`<span class="binColumn">for</span>: <span class="binColumnLabel">${thisPlot.column.labelText()}</span> = <span class="domainValue">${cat}</span>`);
+                                .html(`<span class="binColumn">bin for</span>: <span class="binColumnLabel">${thisPlot.column.labelText()}</span> = <span class="domainValue">${cat}</span>`);
                         }
                     }
                     else {
                         tooltip.append("div")
-                            .html(`<span class="binColumn">for</span>: <span class="binColumnValue">${thisPlot.column.labelText()}</span> ∈ <span class="domainValue">[${x0}, ${x1}[</span> `);
+                            .html(`<span class="binColumn">bin for</span>: <span class="binColumnValue">${thisPlot.column.labelText()}</span> ∈ <span class="domainValue">[${x0}, ${x1}[</span> `);
                     }
                     if (data.violinCatDescription) {
                         const category = (data.violinCatDescription.column.categories)
@@ -1722,15 +1729,22 @@ var spm;
                             : "undefined";
                         const axisName = thisPlot.orientation === DistributionPlot.HOR ? "y axis" : "x axis";
                         tooltip.append("div")
-                            .html(`where ${axisName} ${data.violinCatDescription.column.labelText()} = ${category}`);
+                            .html(`where ${data.violinCatDescription.column.labelText()} = ${category} (${axisName})`);
                     }
                     if (filtering & spm.RegressionPlot.SUB_FILTER && thisPlot.column !== thisPlot.zColumn) {
                         if (thisPlot.zColumn) {
                             const category = (thisPlot.zColumn.categories)
                                 ? thisPlot.zColumn.categories[dataIndex]
                                 : "undefined";
-                            tooltip.append("div")
-                                .html(`where z axis ${thisPlot.zColumn.labelText()} = ${category}`);
+                            const coloringHtml = `<span class='swatch' style='background:${thisPlot.fillColor(dataIndex, filtering)}'>&nbsp;</span>`;
+                            if (data.violinCatDescription) {
+                                tooltip.append("div")
+                                    .html(`and ${thisPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
+                            }
+                            else {
+                                tooltip.append("div")
+                                    .html(`where ${thisPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
+                            }
                         }
                         else {
                             tooltip.append("div").html("where zaxis undefined = undefined");
@@ -1738,10 +1752,10 @@ var spm;
                     }
                     const uncutBins = data.uncutBins;
                     const cutInfo = uncutBins
-                        ? `(cut points: ${uncutBins[binIndex].length - bin.length})`
+                        ? `(${uncutBins[binIndex].length - bin.length} filtered points)`
                         : "";
                     tooltip.append("div")
-                        .html(`<span class="binLength">=> number of points</span>: <span class="binLengthValue">${bin.length}</span> ${cutInfo}`);
+                        .html(`<span class="binLength">=> <span class="binLengthValue">${bin.length}</span> sample points</span> ${cutInfo}`);
                 })
                     .on("mouseout", function () {
                     if (thisPlot.mouseMode === spm.SpConst.tooltipMouse.key) {
@@ -3001,17 +3015,18 @@ var spm;
                 .attr("class", "title")
                 .html("Linear Regression");
             if (filtering & RegressionPlot.SUB_FILTER && this.scatterPlot.zColumn !== null) {
+                const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 const category = this.scatterPlot.zColumn.categories
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
                 tooltip.append("div")
-                    .html(`where z axis ${this.scatterPlot.zColumn.labelText()} = ${category}`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
                 const filteredCutData = data.filterData(this.scatterPlot.spData.cutData());
                 tooltip.append("div")
-                    .html(`used points:${filteredCutData.length} (cut points: ${filteredUncutData.length - filteredCutData.length})`);
+                    .html(`${filteredCutData.length} sample points (${filteredUncutData.length - filteredCutData.length} filtered points)`);
             }
             tooltip.append("div")
                 .html(`<span class="r2">=> r2</span>: <span class="r2Value">${rSquared}</span>`);
@@ -3090,14 +3105,15 @@ var spm;
                 const category = this.scatterPlot.zColumn.categories
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
+                const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 tooltip.append("div")
-                    .html(`where z axis ${this.scatterPlot.zColumn.labelText()} = ${category}`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
                 const filteredCutData = data.filterData(this.scatterPlot.spData.cutData());
                 tooltip.append("div")
-                    .html(`used points: ${filteredCutData.length} (cut points: ${filteredUncutData.length - filteredCutData.length})`);
+                    .html(`${filteredCutData.length} sample points (${filteredUncutData.length - filteredCutData.length} filtered points)`);
             }
         }
         static linearRegression(data, filtering) {

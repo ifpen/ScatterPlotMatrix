@@ -219,17 +219,18 @@ namespace spm {
                 .attr("class", "title")
                 .html("Linear Regression");
             if (filtering & RegressionPlot.SUB_FILTER && this.scatterPlot.zColumn !== null) {
+                const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 const category = this.scatterPlot.zColumn.categories
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
                 tooltip.append("div")
-                    .html(`where z axis ${this.scatterPlot.zColumn.labelText()} = ${category}`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
                 const filteredCutData = data.filterData(this.scatterPlot.spData.cutData());
                 tooltip.append("div")
-                    .html(`used points:${filteredCutData.length} (cut points: ${filteredUncutData.length - filteredCutData.length})`);
+                    .html(`${filteredCutData.length} sample points (${filteredUncutData.length - filteredCutData.length} filtered points)`);
             }
             tooltip.append("div")
                 .html(`<span class="r2">=> r2</span>: <span class="r2Value">${rSquared}</span>`);
@@ -333,14 +334,15 @@ namespace spm {
                 const category = this.scatterPlot.zColumn.categories
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
+                const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 tooltip.append("div")
-                    .html(`where z axis ${this.scatterPlot.zColumn.labelText()} = ${category}`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
                 const filteredCutData = data.filterData(this.scatterPlot.spData.cutData());
                 tooltip.append("div")
-                    .html(`used points: ${filteredCutData.length} (cut points: ${filteredUncutData.length - filteredCutData.length})`);
+                    .html(`${filteredCutData.length} sample points (${filteredUncutData.length - filteredCutData.length} filtered points)`);
             }
         }
 

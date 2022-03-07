@@ -525,7 +525,7 @@ namespace spm {
             }
 
             subTipDiv.append("div")
-                .html(`Number of points: ${corrValues.keptCount} (cut points: ${corrValues.pointsCount - corrValues.keptCount})`);
+                .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
         }
 
         private updateTooltipWithCatCorrelation(corrValues: CorrValues) {
@@ -549,7 +549,7 @@ namespace spm {
                 .html(`Correlation when ${zColumn.label.replace(/<br>/gi, " ")} = ${category}`);
                 
             subTipDiv.append("div")
-                .html(`Number of points: ${corrValues.keptCount} (cut points: ${corrValues.pointsCount - corrValues.keptCount})`);
+                .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
         }
 
         // private updateTooltipWithRemainingCorrelation(corrValues: CorrValues) {
