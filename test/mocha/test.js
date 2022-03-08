@@ -476,7 +476,7 @@ function args_corrPlotType_validValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
             corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
@@ -560,7 +560,7 @@ function args_corrPlotCS_fixInvalidValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
             corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
@@ -1025,7 +1025,7 @@ function api_corrPlotType_validValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
             corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
@@ -1111,7 +1111,7 @@ function api_corrPlotCS_fixInvalidValue() {
         const window = jsdom.window;
         window.eval(`
             scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[3]; // "Plasma"
+            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
             corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 

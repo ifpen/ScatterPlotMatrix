@@ -4153,7 +4153,7 @@ var spm;
             spm.CorrPlot.CIRCLES_REP;
             this.continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
             this.categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0];
-            this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[3];
+            this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[0];
             this.dispatch = d3.dispatch(ScatterPlotMatrix.PLOT_EVENT);
             this.scatterPlotList = [];
             this.diagPlotList = [];
@@ -4348,14 +4348,19 @@ var spm;
             else {
                 console.error("Unknown correlation plot type: " + config.corrPlotType);
             }
-            if (!config.corrPlotCS) {
-                this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[3];
+            if (this.corrPlotType === spm.CorrPlot.TEXT_REP) {
+                this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // RdBu
             }
-            else if (spm.SpConst.CONTINUOUS_CS_IDS.includes(config.corrPlotCS)) {
-                this.corrPlotCsId = config.corrPlotCS;
+            else if (this.corrPlotType === spm.CorrPlot.ABS_TEXT_REP) {
+                this.corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[8]; // Blues
             }
-            else {
-                console.error("Unknown correlation color scale: " + config.corrPlotCS);
+            if (config.corrPlotCS) {
+                if (spm.SpConst.CONTINUOUS_CS_IDS.includes(config.corrPlotCS)) {
+                    this.corrPlotCsId = config.corrPlotCS;
+                }
+                else {
+                    console.error("Unknown correlation color scale: " + config.corrPlotCS);
+                }
             }
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
             this.spData = new spm.SpData(config);

@@ -36,7 +36,8 @@
 #'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
 #'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
 #'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
-#'   default value is \code{Plasma}.
+#'   default value is \code{NULL},
+#'   which corresponds to "RdBu" if corrPlotType is \code{Text}, or "Blues" if corrPlotType is \code{AbsText}.
 #' @param rotateTitle
 #'   \code{TRUE} if column title must be rotated.
 #' @param columnLabels
@@ -146,7 +147,7 @@ scatterPlotMatrix <- function(
   distribType = 2,
   regressionType = 0,
   corrPlotType = "Circles",
-  corrPlotCS = "Plasma",
+  corrPlotCS = NULL,
   rotateTitle = FALSE,
   columnLabels = NULL,
   continuousCS = "Viridis",
@@ -444,14 +445,14 @@ checkCorrPlotCS <- function(args) {
     "Blues", "Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
     "PuBuGn", "PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
   )
-  if (is.na(match(args$corrPlotCS, continuousCSList))) {
+  if (!is.null(args$corrPlotCS) && is.na(match(args$corrPlotCS, continuousCSList))) {
     message(paste(
       "corrPlotCS:",
       args$corrPlotCS,
       "must be a valid continuous color scale name, it must be one of:",
       toString(continuousCSList)
     ))
-    args$corrPlotCS <- continuousCSList[4]
+    args$corrPlotCS <- NULL
   }
   return(args)
 }

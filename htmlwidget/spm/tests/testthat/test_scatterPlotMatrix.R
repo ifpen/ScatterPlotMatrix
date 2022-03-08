@@ -410,7 +410,7 @@ describe("options", {
             )
             expect_equal(
                 out$x$corrPlotCS,
-                continuousCSList[4]
+                NULL
             )
         })
     })

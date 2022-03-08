@@ -14,7 +14,7 @@ scatterPlotMatrix(
   distribType = 2,
   regressionType = 0,
   corrPlotType = "Circles",
-  corrPlotCS = "Plasma",
+  corrPlotCS = NULL,
   rotateTitle = FALSE,
   columnLabels = NULL,
   continuousCS = "Viridis",
@@ -65,7 +65,8 @@ default value is \code{Circles}.}
 supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
 "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
 "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
-default value is \code{Plasma}.}
+default value is \code{NULL},
+which corresponds to "RdBu" if corrPlotType is \code{Text}, or "Blues" if corrPlotType is \code{AbsText}.}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 
