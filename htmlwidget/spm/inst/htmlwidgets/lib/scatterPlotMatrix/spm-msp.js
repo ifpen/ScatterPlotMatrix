@@ -1217,26 +1217,41 @@ var spm;
         }
         computeDensityPlot(data, densityScale) {
             const bandwidth = 0.9 * Math.min(this.plot.column.sd, Math.abs(this.plot.column.p75 - this.plot.column.p25) / 1.34) * Math.pow(data.length, -0.2);
-            const thresholds = this.plot.valuesScale.ticks(40);
+            const domain = this.plot.valuesScale.domain();
+            const thresholds = this.equiDepthThresholds(domain[0], domain[1], true);
             const density = DistributionData.kde(DistributionData.epanechnikov(bandwidth), thresholds, data);
             density.push([thresholds[thresholds.length - 1], 0]);
             density.unshift([thresholds[0], 0]);
             const densityMax = d3.max(density, point => point[1]);
-            densityScale.domain([0, densityMax ? densityMax : 1]);
+            densityScale.domain([0, densityMax ? densityMax * 1.05 : 1]); // +5% to be sure to see top of curves
             return density;
         }
         computeHistogramPlot(data, histoScale) {
-            let thresholds = this.plot.valuesScale.ticks(40);
-            if (this.plot.column.categories) {
-                thresholds = d3.range(spm.SpConst.CAT_RATIO * this.plot.column.categories.length)
-                    .map(t => (t - 0.5) / spm.SpConst.CAT_RATIO);
-            }
+            const domain = this.plot.valuesScale.domain();
+            const thresholds = this.plot.column.categories
+                ? d3.range(spm.SpConst.CAT_RATIO * this.plot.column.categories.length)
+                    .map(t => (t - 0.5) / spm.SpConst.CAT_RATIO)
+                : this.equiDepthThresholds(domain[0], domain[1], false);
             const bins = d3.histogram()
-                .domain(this.plot.valuesScale.domain())
+                .domain(domain)
                 .thresholds(thresholds)(data);
             const binMax = d3.max(bins, bin => bin.length);
             histoScale.domain([0, binMax ? binMax : 1]);
             return bins;
+        }
+        equiDepthThresholds(min, max, includeMax) {
+            const binBounds = [];
+            const depth = (max - min) / this.numbin();
+            for (let j = 0; j < this.numbin(); j++) {
+                binBounds.push(min + j * depth);
+            }
+            if (includeMax) {
+                binBounds.push(max);
+            }
+            return binBounds;
+        }
+        numbin() {
+            return Math.ceil(2.5 * Math.pow(this.plot.spData.sampleData.length, 0.25));
         }
         distribScaleRange(range) {
             this.uncutDensityScale.range(range);

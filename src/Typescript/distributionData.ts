@@ -118,13 +118,14 @@ namespace spm {
                 this.plot.column.sd, 
                 Math.abs(this.plot.column.p75 - this.plot.column.p25) / 1.34
             ) * Math.pow(data.length, -0.2);
-            const thresholds = this.plot.valuesScale.ticks(40);
+            const domain = this.plot.valuesScale.domain() as [number, number];
+            const thresholds = this.equiDepthThresholds(domain[0], domain[1], true);
             const density = DistributionData.kde(DistributionData.epanechnikov(bandwidth), thresholds, data) as [number, number][];
             density.push([thresholds[thresholds.length - 1], 0]);
             density.unshift([thresholds[0], 0]);
 
             const densityMax = d3.max(density, point => point[1]);
-            densityScale.domain([0, densityMax ? densityMax : 1]);
+            densityScale.domain([0, densityMax ? densityMax * 1.05 : 1]); // +5% to be sure to see top of curves
 
             return density;
         }
@@ -133,18 +134,34 @@ namespace spm {
             data: number[],
             histoScale: d3.ScaleLinear<number, number>
         ) {
-            let thresholds = this.plot.valuesScale.ticks(40);
-            if (this.plot.column.categories) {
-                thresholds = d3.range(SpConst.CAT_RATIO * this.plot.column.categories.length)
-                    .map(t => (t - 0.5) / SpConst.CAT_RATIO);
-            }
+            const domain = this.plot.valuesScale.domain() as [number, number];
+            const thresholds = this.plot.column.categories
+                ? d3.range(SpConst.CAT_RATIO * this.plot.column.categories.length)
+                    .map(t => (t - 0.5) / SpConst.CAT_RATIO)
+                : this.equiDepthThresholds(domain[0], domain[1], false);
             const bins = d3.histogram<number, number>()
-                .domain(this.plot.valuesScale.domain() as [number, number])
+                .domain(domain)
                 .thresholds(thresholds)(data);
             const binMax = d3.max(bins, bin => bin.length);
             histoScale.domain([0, binMax ? binMax : 1]);
 
             return bins;
+        }
+
+        private equiDepthThresholds(min: number, max: number, includeMax: boolean) {
+            const binBounds: number[] = [];
+            const depth = (max - min) / this.numbin();
+            for (let j = 0; j < this.numbin(); j++) {
+                binBounds.push(min + j * depth);
+            }
+            if (includeMax) {
+                binBounds.push(max);
+            }
+            return binBounds;
+        }
+
+        private numbin() {
+            return Math.ceil(2.5 * Math.pow(this.plot.spData.sampleData.length, 0.25));
         }
 
         distribScaleRange(range: number[]) {
