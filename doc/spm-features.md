@@ -54,7 +54,7 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
 
 ``` R
 library(scatterPlotMatrix)
-scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text", corrPlotCS = "YlGnBu")
+scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
 # Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Circles, Text)
 ```
 
@@ -104,7 +104,16 @@ scatterPlotMatrix(iris, zAxisDim = "Species", regressionType = 1)
 ## `cutoffs` argument
 
 ```{r}
-cutoffs <- list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = list(list(c(4, 8), c(-0.1, 0.1)), list(c(4, 8), c(1.9, 2.1)))))
+cutoffs <- list(
+  list(
+    xDim = "Sepal.Length",
+    yDim = "Species",
+    xyCutoffs = list(
+      list(c(4, 8), c(-0.1, 0.1)),
+      list(c(4, 8), c(1.9, 2.1))
+    )
+  )
+)
 scatterPlotMatrix(iris, zAxisDim = "Species", cutoffs = cutoffs)
 ```
 

@@ -125,7 +125,14 @@ Add linear regression plots.
 xAxisDim <- rep(colnames(iris), len = 9)
 yAxisDim <- rep(colnames(iris), each = 2, len = 9)
 zAxisDim <- "Species"
-cutoffs <- list(list(xDim="Sepal.Length", yDim="Species", xyCutoffs = list(list(c(4, 8), c(-0.1, 0.1)), list(c(4, 8), c(1.9, 2.1)))))
+cutoffs <- list(list(
+  xDim = "Sepal.Length",
+  yDim = "Species",
+  xyCutoffs = list(
+    list(c(4, 8), c(-0.1, 0.1)),
+    list(c(4, 8), c(1.9, 2.1)))
+  )
+)
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, cutoffs = cutoffs)
 ```
 
