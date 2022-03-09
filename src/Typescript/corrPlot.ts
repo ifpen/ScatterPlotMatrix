@@ -250,6 +250,7 @@ namespace spm {
                 });
         }
 
+        // eslint-disable-next-line max-lines-per-function
         private drawCorrValues(
             _updateType: UpdateType,
             areaSelection: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>
@@ -257,45 +258,63 @@ namespace spm {
             const thisPlot = this;
 
             const corrValues = this.corrValues().children.filter(cv => cv.clazz !== "Remaining");
-            const isCategorial = (this.zColumn !== null && this.zColumn.categories);
-            const fontSize = isCategorial
-                ? (this.height / Math.max(8, corrValues.length)) + "px"
-                : (this.height / 5) + "px";
+            const categoriesCount = (this.zColumn !== null && this.zColumn.categories) ? this.zColumn.categories.length : 0;
             const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.corrCsId])
                 .domain(thisPlot.repType === CorrPlot.TEXT_REP ? [-1, 1] : [0, 1]);
 
-            const text = areaSelection.selectAll<SVGTextElement, CorrValues>("text").data(corrValues).enter()
-                .append("text")
-                .attr("class", "corrNumber")
-                .attr("font-size", fontSize)
-                .attr("dominant-baseline", "middle")
-                .style("fill", function(cv: CorrValues) {
-                    const color = contColorScale(thisPlot.repType === CorrPlot.TEXT_REP
-                            ? cv.value
-                            : Math.abs(cv.value)
-                    );
-                    return color ?? SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
-                })
+            const corrGroup = areaSelection.selectAll<SVGGElement, CorrValues>("g.corrGroup").data(corrValues).enter()
+                .append("g")
+                .attr("class", "corrGroup")
                 .on("mouseover", function(cv: CorrValues) {
                     thisPlot.mouseoverText(cv);
                 })
                 .on("mouseout", function() {
                     thisPlot.mouseout();
-                })
+                });
+            const valueText = corrGroup.append("text")
+                .attr("class", "corrNumber")
+                .style("fill", function(cv: CorrValues) {
+                    const color = contColorScale(
+                        thisPlot.repType === CorrPlot.TEXT_REP
+                            ? cv.value
+                            : Math.abs(cv.value)
+                    );
+                    return color ?? SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
+                });
                 
-            if (isCategorial) {
+            if (categoriesCount) {
                 const bandScale = d3.scaleBand<number>()
-                    .domain(d3.range(corrValues.length))
-                    .range([CorrPlot.padding.t, this.height])
+                    .domain(d3.range(categoriesCount + 1))
+                    .range([0, this.height - CorrPlot.padding.t])
+                    .paddingInner(0.3)
                     .paddingOuter(0.5);
-                text.attr("x", CorrPlot.padding.r)
+
+                corrGroup.append("rect")
+                    .attr("class", "corrCat")
+                    .attr("x", bandScale.bandwidth())
+                    .attr("y", (_cv: CorrValues, i: number) => (bandScale(i) ?? 0))
+                    .attr("width", bandScale.bandwidth())
+                    .attr("height", bandScale.bandwidth())
+                    .style("fill", cv => cv.clazz === "All"
+                        ? "none"
+                        : thisPlot.catColorScale(cv.catIndex)
+                    );
+                    
+                valueText
+                    .attr("x", bandScale.bandwidth() * 2.5)
                     .attr("y", (_cv: CorrValues, i: number) => bandScale(i) ?? 0)
-                    .text(cv => `${cv.label}: ${ExpFormat.format(cv.value)}`);
+                    .attr("dy", bandScale.bandwidth() * 0.6)
+                    .attr("font-size", bandScale.bandwidth())
+                    .attr("dominant-baseline", "middle")
+                    .text(cv => `${ExpFormat.format(cv.value)}`);
             }
             else {
-                text.attr("x", (this.width - CorrPlot.padding.r) / 2)
+                valueText
+                    .attr("x", (this.width - CorrPlot.padding.r) / 2)
                     .attr("y", (this.height - CorrPlot.padding.t) / 2)
+                    .attr("font-size", (this.height - CorrPlot.padding.t) / 5 + "px")
                     .attr("text-anchor", "middle")
+                    .attr("dominant-baseline", "middle")
                     .text(cv => `${ExpFormat.format(cv.value)}`);
             }
         }
@@ -352,13 +371,12 @@ namespace spm {
             areaSelection: d3.Selection<SVGGElement, CorrPlot, d3.BaseType, unknown>
         ) {
             const corrText = "NA";
-            const fontSize = (this.height / 5) + "px";
 
             areaSelection.append("text")
                 .attr("class", "naCorrNumber")
                 .attr("x", (this.width - CorrPlot.padding.r) / 2)
                 .attr("y", (this.height - CorrPlot.padding.t) / 2)
-                .attr("font-size", fontSize)
+                .attr("font-size", (this.height - CorrPlot.padding.t) / 5 + "px")
                 .attr("text-anchor", "middle")
                 .attr("dominant-baseline", "middle")
                 .text(corrText);

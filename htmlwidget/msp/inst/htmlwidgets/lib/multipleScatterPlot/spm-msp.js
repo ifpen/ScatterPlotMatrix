@@ -483,45 +483,60 @@ var spm;
                 return thisPlot.catColorScale(node.data.catIndex);
             });
         }
+        // eslint-disable-next-line max-lines-per-function
         drawCorrValues(_updateType, areaSelection) {
             const thisPlot = this;
             const corrValues = this.corrValues().children.filter(cv => cv.clazz !== "Remaining");
-            const isCategorial = (this.zColumn !== null && this.zColumn.categories);
-            const fontSize = isCategorial
-                ? (this.height / Math.max(8, corrValues.length)) + "px"
-                : (this.height / 5) + "px";
+            const categoriesCount = (this.zColumn !== null && this.zColumn.categories) ? this.zColumn.categories.length : 0;
             const contColorScale = d3.scaleSequential(spm.SpConst.CONTINUOUS_CS[this.corrCsId])
                 .domain(thisPlot.repType === CorrPlot.TEXT_REP ? [-1, 1] : [0, 1]);
-            const text = areaSelection.selectAll("text").data(corrValues).enter()
-                .append("text")
-                .attr("class", "corrNumber")
-                .attr("font-size", fontSize)
-                .attr("dominant-baseline", "middle")
-                .style("fill", function (cv) {
-                const color = contColorScale(thisPlot.repType === CorrPlot.TEXT_REP
-                    ? cv.value
-                    : Math.abs(cv.value));
-                return color !== null && color !== void 0 ? color : spm.SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
-            })
+            const corrGroup = areaSelection.selectAll("g.corrGroup").data(corrValues).enter()
+                .append("g")
+                .attr("class", "corrGroup")
                 .on("mouseover", function (cv) {
                 thisPlot.mouseoverText(cv);
             })
                 .on("mouseout", function () {
                 thisPlot.mouseout();
             });
-            if (isCategorial) {
+            const valueText = corrGroup.append("text")
+                .attr("class", "corrNumber")
+                .style("fill", function (cv) {
+                const color = contColorScale(thisPlot.repType === CorrPlot.TEXT_REP
+                    ? cv.value
+                    : Math.abs(cv.value));
+                return color !== null && color !== void 0 ? color : spm.SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
+            });
+            if (categoriesCount) {
                 const bandScale = d3.scaleBand()
-                    .domain(d3.range(corrValues.length))
-                    .range([CorrPlot.padding.t, this.height])
+                    .domain(d3.range(categoriesCount + 1))
+                    .range([0, this.height - CorrPlot.padding.t])
+                    .paddingInner(0.3)
                     .paddingOuter(0.5);
-                text.attr("x", CorrPlot.padding.r)
+                corrGroup.append("rect")
+                    .attr("class", "corrCat")
+                    .attr("x", bandScale.bandwidth())
+                    .attr("y", (_cv, i) => { var _a; return ((_a = bandScale(i)) !== null && _a !== void 0 ? _a : 0); })
+                    .attr("width", bandScale.bandwidth())
+                    .attr("height", bandScale.bandwidth())
+                    .style("fill", cv => cv.clazz === "All"
+                    ? "none"
+                    : thisPlot.catColorScale(cv.catIndex));
+                valueText
+                    .attr("x", bandScale.bandwidth() * 2.5)
                     .attr("y", (_cv, i) => { var _a; return (_a = bandScale(i)) !== null && _a !== void 0 ? _a : 0; })
-                    .text(cv => `${cv.label}: ${spm.ExpFormat.format(cv.value)}`);
+                    .attr("dy", bandScale.bandwidth() * 0.6)
+                    .attr("font-size", bandScale.bandwidth())
+                    .attr("dominant-baseline", "middle")
+                    .text(cv => `${spm.ExpFormat.format(cv.value)}`);
             }
             else {
-                text.attr("x", (this.width - CorrPlot.padding.r) / 2)
+                valueText
+                    .attr("x", (this.width - CorrPlot.padding.r) / 2)
                     .attr("y", (this.height - CorrPlot.padding.t) / 2)
+                    .attr("font-size", (this.height - CorrPlot.padding.t) / 5 + "px")
                     .attr("text-anchor", "middle")
+                    .attr("dominant-baseline", "middle")
                     .text(cv => `${spm.ExpFormat.format(cv.value)}`);
             }
         }
@@ -562,12 +577,11 @@ var spm;
         }
         drawNA(_updateType, areaSelection) {
             const corrText = "NA";
-            const fontSize = (this.height / 5) + "px";
             areaSelection.append("text")
                 .attr("class", "naCorrNumber")
                 .attr("x", (this.width - CorrPlot.padding.r) / 2)
                 .attr("y", (this.height - CorrPlot.padding.t) / 2)
-                .attr("font-size", fontSize)
+                .attr("font-size", (this.height - CorrPlot.padding.t) / 5 + "px")
                 .attr("text-anchor", "middle")
                 .attr("dominant-baseline", "middle")
                 .text(corrText);
@@ -5555,7 +5569,7 @@ var spm;
             SpData.checkCategorical(config);
             SpData.checkColumnLabels(config);
             SpData.checkInputColumns(config);
-            if (!SpData.checkCutoffs(config.cutoffs)) {
+            if (!this.checkCutoffs(config.cutoffs)) {
                 config.cutoffs = null;
             }
             // Init 'sampleData'
@@ -5657,17 +5671,26 @@ var spm;
                 }
             }
         }
-        static checkCutoffs(cutoffs) {
+        checkCutoffs(cutoffs) {
             if (cutoffs) {
                 if (Array.isArray(cutoffs)) {
+                    const allDimensions = d3.keys(this.sampleData[0]);
                     for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
                         const spCutoffs = cutoffs[spcIndex];
                         if (typeof spCutoffs.xDim === "undefined") {
                             console.error(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
                             return false;
                         }
+                        if (allDimensions.indexOf(spCutoffs.xDim) === -1) {
+                            console.error(`spCutoffs ${spcIndex} has unknown 'xDim' attribute: ${spCutoffs.xDim}`);
+                            return false;
+                        }
                         if (typeof spCutoffs.yDim === "undefined") {
                             console.error(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
+                            return false;
+                        }
+                        if (allDimensions.indexOf(spCutoffs.yDim) === -1) {
+                            console.error(`spCutoffs ${spcIndex} has unknown 'yDim' attribute: ${spCutoffs.yDim}`);
                             return false;
                         }
                         if (typeof spCutoffs.xyCutoffs === "undefined") {
@@ -5776,7 +5799,7 @@ var spm;
         }
         setCutoffs(spCutoffsList) {
             if (spCutoffsList) {
-                if (SpData.checkCutoffs(spCutoffsList)) {
+                if (this.checkCutoffs(spCutoffsList)) {
                     spCutoffsList.forEach(spCutoffs => {
                         this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
                     });
@@ -5802,9 +5825,9 @@ var spm;
         }
         setXYCutoffs(xDim, yDim, xyCutoffs) {
             if (xyCutoffs) {
-                xyCutoffs.forEach(xyCutoff => {
-                    const [xMin, xMax] = d3.extent(this.sampleData, function (row) { return +row[xDim]; });
-                    if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
+                const [xMin, xMax] = d3.extent(this.sampleData, function (row) { return +row[xDim]; });
+                if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
+                    xyCutoffs.forEach(xyCutoff => {
                         if (xyCutoff[0]) {
                             if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
                                 xyCutoff[0][0] = xMin;
@@ -5816,12 +5839,14 @@ var spm;
                         else {
                             xyCutoff[0] = [xMin, xMax];
                         }
-                    }
-                    else {
-                        console.error("Wrong domain for ", xDim);
-                    }
-                    const [yMin, yMax] = d3.extent(this.sampleData, function (row) { return +row[yDim]; });
-                    if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
+                    });
+                }
+                else {
+                    console.error("Wrong domain for ", xDim);
+                }
+                const [yMin, yMax] = d3.extent(this.sampleData, function (row) { return +row[yDim]; });
+                if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
+                    xyCutoffs.forEach(xyCutoff => {
                         if (xyCutoff[1]) {
                             if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
                                 xyCutoff[1][0] = yMin;
@@ -5833,13 +5858,13 @@ var spm;
                         else {
                             xyCutoff[1] = [yMin, yMax];
                         }
-                    }
-                    else {
-                        console.error("Wrong domain for ", yDim);
-                    }
-                });
+                    });
+                }
+                else {
+                    console.error("Wrong domain for ", yDim);
+                }
+                this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
             }
-            this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
         }
         getXYCutoffs() {
             const rowFilterList = [...this.rowFilterMap.values()].reduce((accu, xmap) => accu.concat([...xmap.values()]), []);

@@ -40,7 +40,7 @@ namespace spm {
             SpData.checkColumnLabels(config);
             SpData.checkInputColumns(config);
 
-            if (!SpData.checkCutoffs(config.cutoffs)) {
+            if (!this.checkCutoffs(config.cutoffs)) {
                 config.cutoffs = null;
             }
 
@@ -162,17 +162,26 @@ namespace spm {
             }
         }
 
-        private static checkCutoffs(cutoffs: SpCutoffs[] | null | undefined) {
+        private checkCutoffs(cutoffs: SpCutoffs[] | null | undefined) {
             if (cutoffs) {
                 if (Array.isArray(cutoffs)) {
+                    const allDimensions = d3.keys(this.sampleData[0]);
                     for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
                         const spCutoffs = cutoffs[spcIndex];
                         if (typeof spCutoffs.xDim === "undefined") {
                             console.error(`spCutoffs ${spcIndex} has no 'xDim' attribute`);
                             return false;
                         }
+                        if (allDimensions.indexOf(spCutoffs.xDim) === -1) {
+                            console.error(`spCutoffs ${spcIndex} has unknown 'xDim' attribute: ${spCutoffs.xDim}`);
+                            return false;
+                        }
                         if (typeof spCutoffs.yDim === "undefined") {
                             console.error(`spCutoffs ${spcIndex} has no 'yDim' attribute`);
+                            return false;
+                        }
+                        if (allDimensions.indexOf(spCutoffs.yDim) === -1) {
+                            console.error(`spCutoffs ${spcIndex} has unknown 'yDim' attribute: ${spCutoffs.yDim}`);
                             return false;
                         }
                         if (typeof spCutoffs.xyCutoffs === "undefined") {
@@ -298,7 +307,7 @@ namespace spm {
 
         setCutoffs(spCutoffsList: SpCutoffs[] | null) {
             if (spCutoffsList) {
-                if (SpData.checkCutoffs(spCutoffsList)) {
+                if (this.checkCutoffs(spCutoffsList)) {
                     spCutoffsList.forEach(spCutoffs => {
                         this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
                     });
@@ -327,9 +336,9 @@ namespace spm {
 
         setXYCutoffs(xDim: string, yDim: string, xyCutoffs: XYCutoff[] | null) {
             if (xyCutoffs) {
-                xyCutoffs.forEach(xyCutoff => {
-                    const [xMin, xMax] = d3.extent(this.sampleData, function (row) { return +row[xDim]; })
-                    if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
+                const [xMin, xMax] = d3.extent(this.sampleData, function (row) { return +row[xDim]; })
+                if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
+                    xyCutoffs.forEach(xyCutoff => {
                         if (xyCutoff[0]) {
                             if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
                                 xyCutoff[0][0] = xMin;
@@ -341,13 +350,15 @@ namespace spm {
                         else {
                             xyCutoff[0] = [xMin, xMax];
                         }
-                    }
-                    else {
-                        console.error("Wrong domain for ", xDim);
-                    }
+                    });
+                }
+                else {
+                    console.error("Wrong domain for ", xDim);
+                }
 
-                    const [yMin, yMax] = d3.extent(this.sampleData, function (row) { return +row[yDim]; })
-                    if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
+                const [yMin, yMax] = d3.extent(this.sampleData, function (row) { return +row[yDim]; })
+                if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
+                    xyCutoffs.forEach(xyCutoff => {
                         if (xyCutoff[1]) {
                             if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
                                 xyCutoff[1][0] = yMin;
@@ -359,13 +370,13 @@ namespace spm {
                         else {
                             xyCutoff[1] = [yMin, yMax];
                         }
-                    }
-                    else {
-                        console.error("Wrong domain for ", yDim);
-                    }
-                });
+                    });
+                }
+                else {
+                    console.error("Wrong domain for ", yDim);
+                }
+                this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
             }
-            this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
         }
 
         getXYCutoffs() {
