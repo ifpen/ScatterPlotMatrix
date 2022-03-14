@@ -224,7 +224,7 @@ namespace spm {
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
                 tooltip.append("div")
-                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
@@ -234,6 +234,14 @@ namespace spm {
             }
             tooltip.append("div")
                 .html(`<span class="r2">=> r2</span>: <span class="r2Value">${rSquared}</span>`);
+        }
+
+        private static brIze(category: string | number) {
+            const splittedCategory = category.toString().split(", ");
+            if (splittedCategory.length > 1) {
+                return "<br>" + splittedCategory.join(",<br>") + "<br>";
+            }
+            return splittedCategory[0];
         }
 
         private tooltipLocation() {
@@ -336,7 +344,7 @@ namespace spm {
                     : "undefined";
                 const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 tooltip.append("div")
-                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${category} (color ${coloringHtml}&nbsp;)`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);

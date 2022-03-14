@@ -107,7 +107,8 @@ server <- function(input, output, session) {
     groupCategories <- groupColumnCategories()
     toKeepIndexes <- Filter(
       function(i) {
-        splittedCat <- unlist(strsplit(groupCategories[[i]], "[|]"))
+        splittedCat <- unlist(strsplit(groupCategories[[i]], ", "))
+        splittedCat <- gsub(".*=", "", splittedCat)
         toSearch <- sapply(seq_len(length(splittedCat)), function(catIndex) {
           paste(categoricalVariables()[catIndex], splittedCat[catIndex], sep = "|")
         })
@@ -123,7 +124,9 @@ server <- function(input, output, session) {
 
   groupColumn <- reactive({
     args <- fakeData()
-    do.call(paste, c(args$data[categoricalVariables()], sep = "|"))
+    df <- args$data[categoricalVariables()]
+    sapply(seq_len(nrow(df)),
+      function(i) paste(names(df), df[i, ], sep = "=", collapse = ", "))
   })
 
   groupColumnCategories <- reactive({
