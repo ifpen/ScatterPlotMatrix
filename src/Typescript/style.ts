@@ -10,8 +10,8 @@ namespace spm {
             /** Color used when categories coloring is not applied */
             noCatColor: "#43665e",
 
-            /** Color used to show in background full plots, without with cutoffs */
-            watermarkColor: "#ddd",
+            /** Color used to show in background full plots, with cutoffs */
+            watermarkColor: "#e4e4e4",
 
             point: {
                 /** Radius used to draw points as circles */
