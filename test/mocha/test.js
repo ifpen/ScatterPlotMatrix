@@ -519,7 +519,7 @@ function args_corrPlotType_fixInvalidValue() {
 }
 
 function checkCircleAllCount(window) {
-    const circleAllCount = window.d3.selectAll(".mspDiv circle.all").size();
+    const circleAllCount = window.d3.selectAll(".mspDiv circle.all.corrValues").size();
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
     assert.equal(
         circleAllCount + naCount,
@@ -884,7 +884,7 @@ function checkCorrelationCircleCount(window) {
         `The number of correlation plots (${corrPlot.size()}) is not as expected`
     );
 
-    const catCircleCount = window.d3.selectAll(".mspDiv .Cat").size();
+    const catCircleCount = window.d3.selectAll(".mspDiv .Cat.corrValues").size();
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
     assert.equal(
         catCircleCount / 3 + naCount,
@@ -896,7 +896,7 @@ function checkCorrelationCircleCount(window) {
 function checkCorrelationCircleFill(window) {
     const corrPlot = window.d3.selectAll(".mspDiv .corrPlot");
     corrPlot.each(function() {
-        const catCircle = window.d3.select(this).selectAll(".Cat");
+        const catCircle = window.d3.select(this).selectAll(".Cat.corrValues");
         catCircle.each(function(node) {
             const fill = window.d3.select(this).attr("fill");
             colorAssertion(

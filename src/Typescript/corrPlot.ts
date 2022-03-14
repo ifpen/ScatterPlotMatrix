@@ -1,6 +1,7 @@
 // eslint-disable-next-line no-unused-vars
 namespace spm {
     export class CorrPlot {
+        
         static readonly CIRCLES_REP: string = "Circles";
 
         static readonly TEXT_REP: string = "Text";
@@ -190,18 +191,73 @@ namespace spm {
 
             const rootNode = d3.hierarchy(corrValues)
 
-            rootNode.sum(function (d) {
-                return Math.abs(d.value);
+            rootNode.sum(function (_cv) {
+                return 1;
             });
 
             packLayout(rootNode);
 
+            const categoriesCount = (this.zColumn !== null && this.zColumn.categories) ? this.zColumn.categories.length : 0;
+            
+            // Draw circles which represent correlation values (values between 0 and 1)
             areaSelection
-                .selectAll<SVGCircleElement, d3.HierarchyNode<CorrValues>>("circle")
+                .selectAll<SVGCircleElement, d3.HierarchyNode<CorrValues>>("circle.corrValues")
                 .data(rootNode.descendants())
                 .enter()
+                .filter(node => categoriesCount !== 0 || node.data.clazz !== "Root")
                 .append("circle")
-                .attr("class", node => node.data.clazz)
+                .style("pointer-events", "none")
+                .attr("class", node => "corrValues " + node.data.clazz)
+                .attr("cx", node => {
+                    // @ts-ignore - x property added by 'd3.pack'
+                    const cx = node.x;
+                    if (isNaN(cx)) {
+                        if (node.data.keptCount > 1) {
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
+                        }
+                        return 0;
+                    }
+                    return cx;
+                })
+                .attr("cy", node => {
+                    // @ts-ignore - x property added by 'd3.pack'
+                    const cy = node.y;
+                    if (isNaN(cy)) {
+                        if (node.data.keptCount > 1) {
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
+                        }
+                        return 0;
+                    }
+                    return cy;
+                })
+                .attr("r", node => { 
+                    // @ts-ignore - r property added by 'd3.pack'
+                    const r = isNaN(node.data.value) ? node.r : node.r * Math.abs(node.data.value);
+                    if (isNaN(r)) {
+                        if (node.data.keptCount > 1) {
+                            console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
+                        }
+                        return 0;
+                    }
+                    return r;
+                })
+                .attr("stroke", "none")
+                .filter(node => node.data.clazz !== "Root")
+                .attr("fill", function (node) {
+                    if (node.data.clazz === "All") {
+                        return thisPlot.style.plotProperties.noCatColor;
+                    }
+                    return thisPlot.catColorScale(node.data.catIndex);
+                });
+
+            // Draw circles which represent a value of 1 for correlation values
+            areaSelection
+                .selectAll<SVGCircleElement, d3.HierarchyNode<CorrValues>>("circle.cvBorder")
+                .data(rootNode.descendants())
+                .enter()
+                .filter(node => node.data.clazz !== "Root")
+                .append("circle")
+                .attr("class", node => "cvBorder " + node.data.clazz)
                 .attr("cx", node => {
                     // @ts-ignore - x property added by 'd3.pack'
                     const cx = node.x;
@@ -235,18 +291,13 @@ namespace spm {
                     }
                     return r;
                 })
+                .attr("fill", "none")
+                .attr("stroke", categoriesCount ? "black" : "none")
                 .on("mouseover", function(node: d3.HierarchyNode<CorrValues>) {
                     thisPlot.mouseoverCircle(node);
                 })
                 .on("mouseout", function() {
                     thisPlot.mouseout();
-                })
-                .filter(node => node.data.clazz !== "Root" && node.data.clazz !== "Remaining" )
-                .attr("fill", function (node) {
-                    if (node.data.clazz === "All") {
-                        return thisPlot.style.plotProperties.noCatColor;
-                    }
-                    return thisPlot.catColorScale(node.data.catIndex);
                 });
         }
 
@@ -257,7 +308,7 @@ namespace spm {
         ) {
             const thisPlot = this;
 
-            const corrValues = this.corrValues().children.filter(cv => cv.clazz !== "Remaining");
+            const corrValues = this.corrValues().children;
             const categoriesCount = (this.zColumn !== null && this.zColumn.categories) ? this.zColumn.categories.length : 0;
             const contColorScale = d3.scaleSequential(SpConst.CONTINUOUS_CS[this.corrCsId])
                 .domain(thisPlot.repType === CorrPlot.TEXT_REP ? [-1, 1] : [0, 1]);
@@ -443,26 +494,7 @@ namespace spm {
                     }
                 });
             }
-
-            // About circle representing total uncorrelation
-            corrValues.children.push({
-                label: "Remaining",
-                catIndex: NaN,
-                clazz: "Remaining",
-                children: [],
-                value: corrCount - corrCumul,
-                pointsCount: NaN,
-                keptCount: NaN
-            });
             return corrValues;
-        }
-
-        private static rootNode(node: d3.HierarchyNode<CorrValues>) {
-            let rootNode = node;
-            while (rootNode.parent !== null) {
-                rootNode = rootNode.parent;
-            }
-            return rootNode;
         }
 
         // eslint-disable-next-line max-lines-per-function
@@ -485,8 +517,6 @@ namespace spm {
                 .html("Correlation Circular Treemap");
 
             if (typeof node.data === "undefined") {
-                const corrValuesArray = CorrPlot.rootNode(node).descendants().map(childNode => childNode.data);
-                this.updateTooltipWithRootCorrelations(corrValuesArray);
                 return;
             }
 
@@ -498,19 +528,6 @@ namespace spm {
                 case "Cat": 
                     this.updateTooltipWithCatCorrelation(node.data);
                     break;
-            
-                case "Remaining": {
-                    // this.updateTooltipWithRemainingCorrelation(node);
-                    const corrValuesArray = CorrPlot.rootNode(node).descendants().map(childNode => childNode.data);
-                    this.updateTooltipWithRootCorrelations(corrValuesArray);
-                    break;
-                }
-            
-                case "Root": {
-                    const corrValuesArray = CorrPlot.rootNode(node).descendants().map(childNode => childNode.data);
-                    this.updateTooltipWithRootCorrelations(corrValuesArray);
-                    break;
-                }
             
                 default:
                     break;
@@ -568,42 +585,6 @@ namespace spm {
                 
             subTipDiv.append("div")
                 .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
-        }
-
-        // private updateTooltipWithRemainingCorrelation(corrValues: CorrValues) {
-        //     const tooltip = d3.select(this.bindto + " .mspTooltip");
-
-        //     if (this.zColumn.categories) {
-        //         tooltip.append("div")
-        //             .html(`Σ(1 - |correlation|): ${ExpFormat.format(corrValues.value)}`);
-        //     }
-        //     else {
-        //         tooltip.append("div")
-        //             .html(`1 - |correlation|: ${ExpFormat.format(corrValues.value)}`);
-        //     }
-        // }
-
-        private updateTooltipWithRootCorrelations(
-            corrValuesArray: CorrValues[]
-        ) {
-            corrValuesArray.forEach(corrValues => {
-                switch (corrValues.clazz) {
-                    case "All": {
-                        this.updateTooltipWithAllCorrelation(corrValues);
-                        break;
-                    }
-                    case "Cat": {
-                        this.updateTooltipWithCatCorrelation(corrValues);
-                        break;
-                    }
-                    // case "Remaining": {
-                    //     this.updateTooltipWithRemainingCorrelation(corrValues);
-                    //     break;
-                    // }
-                    default:
-                        break;
-                }
-            });
         }
 
         private mouseout() {
