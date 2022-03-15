@@ -5577,9 +5577,6 @@ var spm;
             SpData.checkCategorical(config);
             SpData.checkColumnLabels(config);
             SpData.checkInputColumns(config);
-            if (!this.checkCutoffs(config.cutoffs)) {
-                config.cutoffs = null;
-            }
             // Init 'sampleData'
             this.sampleData = [];
             config.data.forEach(function (r) {
@@ -5606,6 +5603,9 @@ var spm;
                 thisData.sampleData.push(curRow);
             });
             // Init cutoffs
+            if (!this.checkCutoffs(config.cutoffs)) {
+                config.cutoffs = null;
+            }
             if (Array.isArray(config.cutoffs)) {
                 config.cutoffs.forEach(spCutoffs => {
                     this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
