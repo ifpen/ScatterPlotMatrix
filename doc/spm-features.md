@@ -10,6 +10,20 @@ scatterPlotMatrix(iris)
 
 ![basic usage (with factor)](./snapshots/scatterPlotMatrix/basic-with-factor.png)
 
+## `slidersPosition` argument
+
+``` R
+scatterPlotMatrix(iris, slidersPosition = list(
+  dimCount = 3, # Number of columns to draw
+  xStartingDimIndex = 2, # Index of first drawn column horizontally
+  yStartingDimIndex = 2 # Index of first drawn column vertically
+))
+# Set initial position of sliders, specifying which columns intervals are visible.
+# Here, visible columns starts at second column in x direction, second column in y direction, and three columns are represented.
+```
+
+![`slidersPosition`](./snapshots/scatterPlotMatrix/slidersPosition.png)
+
 ## `zAxisDim` argument (referenced column is categorical)
 
 ``` R
@@ -173,18 +187,4 @@ scatterPlotMatrix(iris, plotProperties = list(
 ```
 
 ![`plotProperties`](./snapshots/scatterPlotMatrix/plotProperties.png)
-
-## `slidersPosition` argument
-
-``` R
-scatterPlotMatrix(iris, slidersPosition = list(
-  dimCount = 3, # Number of columns to draw
-  xStartingDimIndex = 2, # Index of first drawn column horizontally
-  yStartingDimIndex = 2 # Index of first drawn column vertically
-))
-# Set initial position of sliders, specifying which columns intervals are visible.
-# Here, visible columns starts at second column in x direction, second column in y direction, and three columns are represented.
-```
-
-![`slidersPosition`](./snapshots/scatterPlotMatrix/slidersPosition.png)
 

@@ -28,6 +28,19 @@ scatterPlotMatrix(iris)
 
 'Species' column is of factor type and has box representation for its categories.
 
+## `slidersPosition` argument
+
+```{r}
+scatterPlotMatrix(iris, slidersPosition = list(
+  dimCount = 3, # Number of columns to draw
+  xStartingDimIndex = 2, # Index of first drawn column horizontally
+  yStartingDimIndex = 2 # Index of first drawn column vertically
+))
+```
+
+Set initial position of sliders, specifying which columns intervals are visible.
+Here, visible columns starts at second column in x direction, second column in y direction, and three columns are represented.
+
 ## `zAxisDim` argument (referenced column is categorical)
 
 ```{r}
@@ -162,19 +175,6 @@ scatterPlotMatrix(iris, plotProperties = list(
 
 Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color.
-
-## `slidersPosition` argument
-
-```{r}
-scatterPlotMatrix(iris, slidersPosition = list(
-  dimCount = 3, # Number of columns to draw
-  xStartingDimIndex = 2, # Index of first drawn column horizontally
-  yStartingDimIndex = 2 # Index of first drawn column vertically
-))
-```
-
-Set initial position of sliders, specifying which columns intervals are visible.
-Here, visible columns starts at second column in x direction, second column in y direction, and three columns are represented.
 
 ## `controlWidgets` argument
 
