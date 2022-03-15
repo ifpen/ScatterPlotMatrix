@@ -550,20 +550,27 @@ var spm;
             const valueText = corrGroup.append("text")
                 .attr("class", "corrNumber")
                 .style("fill", function (cv) {
-                const color = contColorScale(thisPlot.repType === CorrPlot.TEXT_REP
-                    ? cv.value
-                    : Math.abs(cv.value));
-                return color !== null && color !== void 0 ? color : spm.SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
+                if (categoriesCount) {
+                    return cv.clazz === "All"
+                        ? thisPlot.style.plotProperties.noCatColor
+                        : thisPlot.catColorScale(cv.catIndex);
+                }
+                else {
+                    const color = contColorScale(thisPlot.repType === CorrPlot.ABS_TEXT_REP
+                        ? Math.abs(cv.value)
+                        : cv.value);
+                    return color !== null && color !== void 0 ? color : spm.SpConst.CONTINUOUS_CS[thisPlot.corrCsId](0);
+                }
             });
             if (categoriesCount) {
                 const bandScale = d3.scaleBand()
                     .domain(d3.range(categoriesCount + 1))
                     .range([0, this.height - CorrPlot.padding.t])
                     .paddingInner(0.3)
-                    .paddingOuter(0.5);
+                    .paddingOuter(1);
                 corrGroup.append("rect")
                     .attr("class", "corrCat")
-                    .attr("x", bandScale.bandwidth())
+                    .attr("x", bandScale.bandwidth() / 2)
                     .attr("y", (_cv, i) => { var _a; return ((_a = bandScale(i)) !== null && _a !== void 0 ? _a : 0); })
                     .attr("width", bandScale.bandwidth())
                     .attr("height", bandScale.bandwidth())
@@ -571,7 +578,7 @@ var spm;
                     ? "none"
                     : thisPlot.catColorScale(cv.catIndex));
                 valueText
-                    .attr("x", bandScale.bandwidth() * 2.5)
+                    .attr("x", bandScale.bandwidth() * 2)
                     .attr("y", (_cv, i) => { var _a; return (_a = bandScale(i)) !== null && _a !== void 0 ? _a : 0; })
                     .attr("dy", bandScale.bandwidth() * 0.6)
                     .attr("font-size", bandScale.bandwidth())
@@ -730,7 +737,7 @@ var spm;
             const subTipDiv = d3.select(this.bindto + " .mspTooltip").append("div")
                 .attr("class", "subTipDiv");
             subTipDiv.append("div")
-                .html(`<span class='swatch' style='background:${this.style.plotProperties.noCatColor}'>&nbsp;</span> <span class='strongValue'>${spm.ExpFormat.format(corrValues.value)}</span>`);
+                .html(`<span class='swatch' style='background:"none"'>&nbsp;</span> <span class='strongValue'>${spm.ExpFormat.format(corrValues.value)}</span>`);
             const zColumn = this.zColumn;
             if (zColumn !== null && zColumn.categories) {
                 subTipDiv.append("div")

@@ -55,18 +55,19 @@ or \code{NULL} if there is no cutoff to apply for this axis;
 
 \item{regressionType}{Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).}
 
-\item{corrPlotType}{String indicating the type of correlation plots to use;
-supported values: \code{Circles} to use a circle tree map,
-\code{Text} to display values of correlation as simple text labels;
-\code{AbsText} to display absolute values of correlation as simple text labels;
+\item{corrPlotType}{String indicating the type of correlation plots to use.
+Supported values: \code{Circles} to use a circle tree map;
+\code{Text} to display values of correlation as colored text labels;
+\code{AbsText} to display absolute values of correlation as colored text labels;
 default value is \code{Circles}.}
 
-\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text';
+\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' or 'AbsText';
 supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
 "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
 "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
 default value is \code{NULL},
-which corresponds to "RdBu" if corrPlotType is \code{Text}, or "Blues" if corrPlotType is \code{AbsText}.}
+which corresponds to "RdBu" if corrPlotType is \code{Text},
+or "Blues" if corrPlotType is \code{AbsText}.}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 

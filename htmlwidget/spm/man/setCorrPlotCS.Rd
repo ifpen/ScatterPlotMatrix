@@ -42,7 +42,7 @@ Tells which color scale to use for correlation plots.
        selected = "Plasma"
      ),
      p("The selector controls the color scale to use for correlation plot
-        when plot type is 'Text'"),
+        when plot type is 'Text' or 'AbsText'"),
      scatterPlotMatrixOutput("spMatrix")
    )
 

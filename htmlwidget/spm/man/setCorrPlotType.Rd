@@ -9,7 +9,7 @@ setCorrPlotType(id, corrPlotType)
 \arguments{
 \item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{corrPlotType}{One of the available correlation plot types (Circles, Text).}
+\item{corrPlotType}{One of the available correlation plot types (Circles, Text, AbsText).}
 }
 \value{
 No return value, called from shiny applications for side effects.
@@ -26,7 +26,11 @@ Tells which type of correlation plot to use.
      selectInput(
        "corrPlotTypeSelect",
        "Correlation Plot Type:",
-       choices = list("Circles" = "Circles", "Text" = "Text", "AbsText" = "AbsText"),
+       choices = list(
+         "Circles" = "Circles",
+         "Text" = "Text",
+         "AbsText" = "AbsText"
+       ),
        selected = "Circles"
      ),
      p("The selector controls the type of correlation to use"),
