@@ -352,6 +352,13 @@ ui <- fluidPage(
       column(
         2,
         tags$div(
+          em("'setCutoffs'"),
+          actionButton("clearCutoffsAction", "Remove All Cutoffs")
+        )
+      ),
+      column(
+        2,
+        tags$div(
           em("'changeMouseMode'"),
           selectInput(
             "mouseMode",
@@ -590,6 +597,11 @@ server <- function(input, output, session) { # nolint
       keptColumns <- as.logical(colSelectFnList[[colFnIndex]](dimNames))
       scatterPlotMatrix::setKeptColumns("scatterPlotMatrix", keptColumns)
     }
+  })
+
+  # If 'clearCutoffsAction' has been clicked ...
+  observeEvent(input$clearCutoffsAction, {
+    scatterPlotMatrix::setCutoffs("scatterPlotMatrix", NULL)
   })
 
   # If 'downloadButton' has been clicked, send a 'getPlotConfig' message

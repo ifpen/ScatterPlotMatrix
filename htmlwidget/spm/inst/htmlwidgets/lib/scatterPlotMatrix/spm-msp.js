@@ -5815,6 +5815,7 @@ var spm;
                 }
             }
             else {
+                this.rowFilterMap.clear();
                 this.rowFilterChange();
             }
         }
