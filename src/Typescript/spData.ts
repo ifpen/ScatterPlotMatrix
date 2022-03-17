@@ -375,8 +375,8 @@ namespace spm {
                 else {
                     console.error("Wrong domain for ", yDim);
                 }
-                this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
             }
+            this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
         }
 
         getXYCutoffs() {

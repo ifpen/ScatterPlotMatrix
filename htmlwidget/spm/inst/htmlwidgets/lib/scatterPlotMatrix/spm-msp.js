@@ -5875,8 +5875,8 @@ var spm;
                 else {
                     console.error("Wrong domain for ", yDim);
                 }
-                this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
             }
+            this.getRowFilter(xDim, yDim).xyCutoffs = xyCutoffs;
         }
         getXYCutoffs() {
             const rowFilterList = [...this.rowFilterMap.values()].reduce((accu, xmap) => accu.concat([...xmap.values()]), []);
