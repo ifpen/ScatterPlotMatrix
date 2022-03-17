@@ -4434,7 +4434,9 @@ var spm;
             });
             this.diagPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
-                plot.drawDistribPlots(spm.ScatterPlot.DOMAIN, plotSelection);
+                plot.drawDistribPlots(spm.DiagPlot.DOMAIN, plotSelection);
+                plot.updateYScaleDomain();
+                plot.drawYAxis(spm.DiagPlot.DOMAIN, plotSelection);
             });
             this.corrPlotList.forEach(plot => {
                 plot.draw(spm.ScatterPlot.DOMAIN);

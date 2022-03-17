@@ -369,7 +369,9 @@ namespace spm {
             });
             this.diagPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
-                plot.drawDistribPlots(ScatterPlot.DOMAIN, plotSelection);
+                plot.drawDistribPlots(DiagPlot.DOMAIN, plotSelection);
+                plot.updateYScaleDomain();
+                plot.drawYAxis(DiagPlot.DOMAIN, plotSelection);
             });
             this.corrPlotList.forEach(plot => {
                 plot.draw(ScatterPlot.DOMAIN);

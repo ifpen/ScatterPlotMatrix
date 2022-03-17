@@ -219,7 +219,7 @@ namespace spm {
                 .tickSize(-this.height + ScatterPlot.padding.t);
         }
 
-        private updateYScaleDomain() {
+        public updateYScaleDomain() {
             if (this.distribPlot === null) {
                 console.error("updateYScaleDomain, 'distribPlot' is null");
             }
@@ -289,7 +289,7 @@ namespace spm {
             }
         }
 
-        private drawYAxis(
+        public drawYAxis(
             updateType: UpdateType,
             plotSelection: d3.Selection<SVGGElement, DiagPlot, d3.BaseType, unknown>
         ) {
