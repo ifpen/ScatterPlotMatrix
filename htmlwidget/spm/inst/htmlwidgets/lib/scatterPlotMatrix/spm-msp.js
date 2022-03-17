@@ -444,9 +444,7 @@ var spm;
                 // @ts-ignore - x property added by 'd3.pack'
                 const cx = node.x;
                 if (isNaN(cx)) {
-                    if (node.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
-                    }
+                    console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cx is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
                     return 0;
                 }
                 return cx;
@@ -455,23 +453,15 @@ var spm;
                 // @ts-ignore - x property added by 'd3.pack'
                 const cy = node.y;
                 if (isNaN(cy)) {
-                    if (node.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
-                    }
+                    console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), cy is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
                     return 0;
                 }
                 return cy;
             })
                 .attr("r", node => {
                 // @ts-ignore - r property added by 'd3.pack'
-                const r = isNaN(node.data.value) ? node.r : node.r * Math.abs(node.data.value);
-                if (isNaN(r)) {
-                    if (node.data.keptCount > 1) {
-                        console.error(`corrPlot (${thisPlot.col}, ${thisPlot.row}), r is NaN (data '${node.data.label}' has ${node.data.keptCount} kept values)`);
-                    }
-                    return 0;
-                }
-                return r;
+                const r = node.r * Math.abs(node.data.value);
+                return isFinite(r) ? r : 0;
             })
                 .attr("stroke", "none")
                 .filter(node => node.data.clazz !== "Root")
@@ -665,7 +655,6 @@ var spm;
             });
             // About Pearson correlation for each category of points
             let corrCount = 1;
-            let corrCumul = Math.abs(corr);
             const zColumn = this.zColumn;
             if (zColumn !== null && zColumn.categories) {
                 const categories = zColumn.categories;
@@ -675,7 +664,7 @@ var spm;
                         return categories[catIndex] === cat;
                     });
                     const catCorr = CorrPlot.getPearsonCorrelation(filteredData.map(row => row[this.xColumn.dim]), filteredData.map(row => row[this.yColumn.dim]));
-                    if (!isNaN(catCorr)) {
+                    if (isFinite(catCorr)) {
                         const catData = this.spData.sampleData.filter(row => {
                             const catIndex = row[zColumn.dim];
                             return categories[catIndex] === cat;
@@ -690,7 +679,6 @@ var spm;
                             keptCount: filteredData.length
                         });
                         corrCount = corrCount + 1;
-                        corrCumul = corrCumul + Math.abs(catCorr);
                     }
                 });
             }
@@ -806,7 +794,7 @@ var spm;
             const step3 = (shortestArrayLength * sum_y2) - (sum_y * sum_y);
             const step4 = Math.sqrt(step2 * step3);
             const answer = step1 / step4;
-            return answer;
+            return isFinite(answer) ? answer : NaN;
         }
     }
     CorrPlot.CIRCLES_REP = "Circles";
