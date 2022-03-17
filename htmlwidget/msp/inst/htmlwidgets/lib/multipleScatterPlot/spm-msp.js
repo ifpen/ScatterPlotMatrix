@@ -4256,6 +4256,7 @@ var spm;
             if (d3.select(this.bindto).empty()) {
                 throw new Error("'bindto' dom element not found:" + this.bindto);
             }
+            this.zColumn = null;
             this.style.initWith(config.cssRules, config.plotProperties);
             this.initData(config);
             this.initSlidersPosition(config);
