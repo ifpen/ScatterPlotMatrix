@@ -44,6 +44,7 @@ namespace spm {
             // RegressionPlot.LINEAR_REP;
     
         corrPlotType = 
+            // CorrPlot.EMPTY;
             // CorrPlot.TEXT;
             // CorrPlot.ABS_TEXT_REP;
             CorrPlot.CIRCLES_REP;
@@ -291,7 +292,7 @@ namespace spm {
             if (!config.corrPlotType) {
                 this.corrPlotType = CorrPlot.CIRCLES_REP;
             }
-            else if ([CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP, CorrPlot.ABS_TEXT_REP].includes(config.corrPlotType)) {
+            else if ([CorrPlot.EMPTY_REP, CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP, CorrPlot.ABS_TEXT_REP].includes(config.corrPlotType)) {
                 this.corrPlotType = config.corrPlotType;
             }
             else {
@@ -1023,7 +1024,7 @@ namespace spm {
         appendCorrTypeSelect() {
             const thisMPlot = this;
     
-            const corrPlotTypes = [CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP, CorrPlot.ABS_TEXT_REP];
+            const corrPlotTypes = [CorrPlot.EMPTY_REP, CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP, CorrPlot.ABS_TEXT_REP];
             d3.select(this.bindto + " .corrTypeSelect").append("select")
                 .on("change", function() {
                     const corrPlotType = corrPlotTypes[this.selectedIndex];
@@ -1190,7 +1191,7 @@ namespace spm {
         }
 
         setCorrPlotType(corrPlotType: string) {
-            if ([CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP, CorrPlot.ABS_TEXT_REP].includes(corrPlotType)) {
+            if ([CorrPlot.EMPTY_REP, CorrPlot.CIRCLES_REP, CorrPlot.TEXT_REP, CorrPlot.ABS_TEXT_REP].includes(corrPlotType)) {
                 this.corrPlotType = corrPlotType;
                 this.corrPlotList.forEach(plot => {
                     plot.repType = corrPlotType;

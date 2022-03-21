@@ -30,6 +30,7 @@
 #'   Supported values: \code{Circles} to use a circle tree map;
 #'   \code{Text} to display values of correlation as colored text labels;
 #'   \code{AbsText} to display absolute values of correlation as colored text labels;
+#'   \code{Empty} to not display values of correlation;
 #'   default value is \code{Circles}.
 #' @param corrPlotCS
 #'   Name of the color Scale to use for correlation plot when plot type is 'Text' or 'AbsText';
@@ -427,7 +428,7 @@ checkRegressionType <- function(args) {
 }
 
 checkCorrPlotType <- function(args) {
-  corrPlotTypes <- c("Circles", "Text", "AbsText")
+  corrPlotTypes <- c("Empty", "Circles", "Text", "AbsText")
   if (is.na(match(args$corrPlotType, corrPlotTypes))) {
     message(paste(
       "corrPlotType:",
@@ -651,7 +652,7 @@ setRegressionType <- function(id, regressionType) {
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param corrPlotType
-#'   One of the available correlation plot types (Circles, Text, AbsText).
+#'   One of the available correlation plot types (Empty, Circles, Text, AbsText).
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -666,6 +667,7 @@ setRegressionType <- function(id, regressionType) {
 #'        "corrPlotTypeSelect",
 #'        "Correlation Plot Type:",
 #'        choices = list(
+#'          "Empty" = "Empty",
 #'          "Circles" = "Circles",
 #'          "Text" = "Text",
 #'          "AbsText" = "AbsText"

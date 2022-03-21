@@ -2,6 +2,8 @@
 namespace spm {
     export class CorrPlot {
         
+        static readonly EMPTY_REP: string = "Empty";
+
         static readonly CIRCLES_REP: string = "Circles";
 
         static readonly TEXT_REP: string = "Text";
@@ -94,11 +96,15 @@ namespace spm {
         draw(updateType: UpdateType) {
             const thisPlot = this;
 
-            this.updateZScale();
-
             const plotSelection = this.plotSelection();
 
             plotSelection.select(".corrPlotArea").remove();
+
+            if (this.repType === CorrPlot.EMPTY_REP) {
+                return;
+            }
+
+            this.updateZScale();
 
             const areaSelection = plotSelection.append("g")
                 .attr("class", "corrPlotArea")

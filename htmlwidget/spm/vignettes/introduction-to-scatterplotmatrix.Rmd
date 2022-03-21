@@ -79,7 +79,7 @@ Colors used for points are not the same as previously (supported values: Blues, 
 scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
 ```
 
-Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Circles, Text, AbsText)
+Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Empty, Circles, Text, AbsText)
 
 ## Basic usage (dataset doesn't use `factor` type)
 

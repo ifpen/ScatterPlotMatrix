@@ -349,9 +349,12 @@ var spm;
         // eslint-disable-next-line max-lines-per-function
         draw(updateType) {
             const thisPlot = this;
-            this.updateZScale();
             const plotSelection = this.plotSelection();
             plotSelection.select(".corrPlotArea").remove();
+            if (this.repType === CorrPlot.EMPTY_REP) {
+                return;
+            }
+            this.updateZScale();
             const areaSelection = plotSelection.append("g")
                 .attr("class", "corrPlotArea")
                 .attr("transform", "translate(0," + CorrPlot.padding.t + ")");
@@ -804,6 +807,7 @@ var spm;
             return isFinite(answer) ? answer : NaN;
         }
     }
+    CorrPlot.EMPTY_REP = "Empty";
     CorrPlot.CIRCLES_REP = "Circles";
     CorrPlot.TEXT_REP = "Text";
     CorrPlot.ABS_TEXT_REP = "AbsText";
@@ -4165,6 +4169,7 @@ var spm;
             // RegressionPlot.LOESS_REP |
             // RegressionPlot.LINEAR_REP;
             this.corrPlotType = 
+            // CorrPlot.EMPTY;
             // CorrPlot.TEXT;
             // CorrPlot.ABS_TEXT_REP;
             spm.CorrPlot.CIRCLES_REP;
@@ -4360,7 +4365,7 @@ var spm;
             if (!config.corrPlotType) {
                 this.corrPlotType = spm.CorrPlot.CIRCLES_REP;
             }
-            else if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP].includes(config.corrPlotType)) {
+            else if ([spm.CorrPlot.EMPTY_REP, spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP].includes(config.corrPlotType)) {
                 this.corrPlotType = config.corrPlotType;
             }
             else {
@@ -4986,7 +4991,7 @@ var spm;
         }
         appendCorrTypeSelect() {
             const thisMPlot = this;
-            const corrPlotTypes = [spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP];
+            const corrPlotTypes = [spm.CorrPlot.EMPTY_REP, spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP];
             d3.select(this.bindto + " .corrTypeSelect").append("select")
                 .on("change", function () {
                 const corrPlotType = corrPlotTypes[this.selectedIndex];
@@ -5138,7 +5143,7 @@ var spm;
             }
         }
         setCorrPlotType(corrPlotType) {
-            if ([spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP].includes(corrPlotType)) {
+            if ([spm.CorrPlot.EMPTY_REP, spm.CorrPlot.CIRCLES_REP, spm.CorrPlot.TEXT_REP, spm.CorrPlot.ABS_TEXT_REP].includes(corrPlotType)) {
                 this.corrPlotType = corrPlotType;
                 this.corrPlotList.forEach(plot => {
                     plot.repType = corrPlotType;

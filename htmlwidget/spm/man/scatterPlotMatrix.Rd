@@ -59,6 +59,7 @@ or \code{NULL} if there is no cutoff to apply for this axis;
 Supported values: \code{Circles} to use a circle tree map;
 \code{Text} to display values of correlation as colored text labels;
 \code{AbsText} to display absolute values of correlation as colored text labels;
+\code{Empty} to not display values of correlation;
 default value is \code{Circles}.}
 
 \item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' or 'AbsText';

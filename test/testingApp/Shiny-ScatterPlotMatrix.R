@@ -111,6 +111,7 @@ ui <- fluidPage(
             "corrPlotTypeSelect",
             "Correlation Plot Type:",
             choices = list(
+              "Empty" = "Empty",
               "Circles" = "Circles",
               "Text" = "Text",
               "AbsText" = "AbsText"
@@ -258,9 +259,10 @@ ui <- fluidPage(
             "corrPlotTypeSelect2",
             "Correlation Plot Type:",
             choices = list(
+              "Empty" = "Empty",
               "Circles" = "Circles",
-               "Text" = "Text",
-               "AbsText" = "AbsText"
+              "Text" = "Text",
+              "AbsText" = "AbsText"
             ),
             selected = "Circles"
           )
