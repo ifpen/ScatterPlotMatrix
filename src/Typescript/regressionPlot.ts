@@ -224,7 +224,7 @@ namespace spm {
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
                 tooltip.append("div")
-                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} is: ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
@@ -344,7 +344,7 @@ namespace spm {
                     : "undefined";
                 const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 tooltip.append("div")
-                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} is: ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);

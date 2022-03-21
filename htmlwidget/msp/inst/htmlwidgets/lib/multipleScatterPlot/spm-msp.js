@@ -748,9 +748,16 @@ var spm;
             subTipDiv.append("div")
                 .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${spm.ExpFormat.format(corrValues.value)}</span>`);
             subTipDiv.append("div")
-                .html(`Correlation when ${zColumn.label.replace(/<br>/gi, " ")} = ${category}`);
+                .html(`Correlation when ${zColumn.labelText()} is: ${CorrPlot.brIze(category)}`);
             subTipDiv.append("div")
                 .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
+        }
+        static brIze(category) {
+            const splittedCategory = category.toString().split(", ");
+            if (splittedCategory.length > 1) {
+                return "<br>" + splittedCategory.join(",<br>") + "<br>";
+            }
+            return splittedCategory[0];
         }
         mouseout() {
             d3.select(this.bindto + " .mspTooltip").style("display", "none");
@@ -1501,11 +1508,11 @@ var spm;
                             const coloringHtml = `<span class='swatch' style='background:${thisPlot.fillColor(dataIndex, filtering)}'>&nbsp;</span>`;
                             if (data.violinCatDescription) {
                                 tooltip.append("div")
-                                    .html(`and on ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                    .html(`and on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                             }
                             else {
                                 tooltip.append("div")
-                                    .html(`conditionnal on ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                    .html(`conditionnal on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                             }
                         }
                         else {
@@ -1750,11 +1757,11 @@ var spm;
                             const coloringHtml = `<span class='swatch' style='background:${thisPlot.fillColor(dataIndex, filtering)}'>&nbsp;</span>`;
                             if (data.violinCatDescription) {
                                 tooltip.append("div")
-                                    .html(`and ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                    .html(`and ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                             }
                             else {
                                 tooltip.append("div")
-                                    .html(`where ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                    .html(`where ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                             }
                         }
                         else {
@@ -3038,7 +3045,7 @@ var spm;
                     ? this.scatterPlot.zColumn.categories[i]
                     : "undefined";
                 tooltip.append("div")
-                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} is: ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);
@@ -3132,7 +3139,7 @@ var spm;
                     : "undefined";
                 const coloringHtml = `<span class='swatch' style='background:${this.strokeColor(i, filtering)}'>&nbsp;</span>`;
                 tooltip.append("div")
-                    .html(`where ${this.scatterPlot.zColumn.labelText()} = ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                    .html(`where ${this.scatterPlot.zColumn.labelText()} is: ${RegressionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
             }
             if (filtering & RegressionPlot.CUT_FILTER) {
                 const filteredUncutData = data.filterData(this.scatterPlot.spData.sampleData);

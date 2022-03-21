@@ -576,10 +576,18 @@ namespace spm {
                 .html(`<span class='swatch' style='background:${color}'>&nbsp;</span> <span class='strongValue'>${ExpFormat.format(corrValues.value)}</span>`);
                 
             subTipDiv.append("div")
-                .html(`Correlation when ${zColumn.label.replace(/<br>/gi, " ")} = ${category}`);
+                .html(`Correlation when ${zColumn.labelText()} is: ${CorrPlot.brIze(category)}`);
                 
             subTipDiv.append("div")
                 .html(`${corrValues.keptCount} sample points (${corrValues.pointsCount - corrValues.keptCount} filtered points)`);
+        }
+
+        private static brIze(category: string | number) {
+            const splittedCategory = category.toString().split(", ");
+            if (splittedCategory.length > 1) {
+                return "<br>" + splittedCategory.join(",<br>") + "<br>";
+            }
+            return splittedCategory[0];
         }
 
         private mouseout() {
