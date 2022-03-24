@@ -5068,6 +5068,10 @@ var spm;
                     }
                 }
             });
+            this.dispatch.call(ScatterPlotMatrix.PLOT_EVENT, undefined, {
+                type: ScatterPlotMatrix.ZAXIS_EVENT,
+                value: dim
+            });
             if (d3.select(this.bindto + " .mspDiv.withWidgets").size() !== 0) {
                 d3.select(`#${this.id()}_zAxisUsed`).property("checked", this.zColumn !== null);
                 if (this.zColumn !== null) {
@@ -5233,7 +5237,7 @@ var spm;
     ScatterPlotMatrix.margin = { t: 95, r: 95, b: 95, l: 95 };
     ScatterPlotMatrix.zAxisClass = "ZAxis";
     ScatterPlotMatrix.PLOT_EVENT = "plotEvent";
-    ScatterPlotMatrix.SELECTION_EVENT = "selectionChange";
+    ScatterPlotMatrix.ZAXIS_EVENT = "zAxisChange";
     ScatterPlotMatrix.MAX_VISIBLE_DIMS = 16;
     ScatterPlotMatrix.DEFAULT_SLIDERS_POSITION = {
         dimCount: 8,

@@ -7,7 +7,7 @@ namespace spm {
     
         static readonly PLOT_EVENT = "plotEvent";
     
-        static readonly SELECTION_EVENT = "selectionChange";
+        static readonly ZAXIS_EVENT = "zAxisChange";
     
         static readonly MAX_VISIBLE_DIMS = 16;
 
@@ -1111,6 +1111,11 @@ namespace spm {
                 }
             });
     
+            this.dispatch.call(ScatterPlotMatrix.PLOT_EVENT, undefined, {
+                type: ScatterPlotMatrix.ZAXIS_EVENT,
+                value: dim
+            });
+
             if (d3.select(this.bindto + " .mspDiv.withWidgets").size() !== 0) {
                 d3.select(`#${this.id()}_zAxisUsed`).property("checked", this.zColumn !== null);
                 if (this.zColumn !== null) {

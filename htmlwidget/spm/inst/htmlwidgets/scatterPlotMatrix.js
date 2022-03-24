@@ -38,12 +38,6 @@ HTMLWidgets.widget({
                     // Listen event sent by the scatterPlotMatrix
                     const eventInputId = config.eventInputId !== null ? config.eventInputId : spm.ScatterPlotMatrix.PLOT_EVENT;
                     scatterPlotMatrix.on(spm.ScatterPlotMatrix.PLOT_EVENT, function (event) {
-                        if (event.type === spm.ScatterPlotMatrix.SELECTION_EVENT) {
-                            event.value.forEach(selection => {
-                                selection.plotIndex = js2RIndex(selection.plotIndex);
-
-                            })
-                        }
                         // Forward 'event' to Shiny through the reactive input 'eventInputId'
                         Shiny.setInputValue(eventInputId, event, {priority: "event"});
                     });

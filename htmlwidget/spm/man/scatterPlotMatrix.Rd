@@ -87,7 +87,10 @@ default value is \code{Viridis}.}
 supported names: Category10, Accent, Dark2, Paired, Set1;
 default value is \code{Category10}.}
 
-\item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
+\item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
+An event is a list with two named elements 'type' and 'value'.
+If 'type' is 'zAxisChange', it means the coloration of points has changed,
+(problably because an header of column has been clicked), and 'value' is a name of column (or NULL).}
 
 \item{controlWidgets}{Tells if some widgets must be available to control plot;
 \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;

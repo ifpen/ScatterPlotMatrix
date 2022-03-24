@@ -506,7 +506,7 @@ server <- function(input, output, session) { # nolint
       categorical = args$categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
-      zAxisDim = if (input$zAxisUsedCB) input$zAxisSelect else NULL,
+      zAxisDim = if (shiny::isolate(input$zAxisUsedCB)) shiny::isolate(input$zAxisSelect) else NULL,
       distribType = as.numeric(shiny::isolate(input$distribType)),
       regressionType = linearFlag + loessFlag,
       corrPlotType = as.character(shiny::isolate(input$corrPlotTypeSelect)),
@@ -534,15 +534,12 @@ server <- function(input, output, session) { # nolint
 
   # If 'myPlotEvent' has been changed ...
   observeEvent(input$myPlotEvent, {
-    if (axisInit == FALSE && !is.null(input$myPlotEvent) && input$myPlotEvent$type == "selectionChange") {
-      eventValue <- input$myPlotEvent$value
-      if (length(eventValue) != 0) {
-        selection <- eventValue[[1]]
-        choices <- shiny::isolate(colnames(fakeData()$data))
-        shiny::updateCheckboxInput(session, "zAxisUsedCB2", value = !is.null(selection$zDim))
-        if (!is.null(selection$zDim)) {
-          shiny::updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = selection$zDim)
-        }
+    if (axisInit == FALSE && !is.null(input$myPlotEvent) && input$myPlotEvent$type == "zAxisChange") {
+      zDim <- input$myPlotEvent$value
+      choices <- shiny::isolate(colnames(fakeData()$data))
+      shiny::updateCheckboxInput(session, "zAxisUsedCB2", value = !is.null(zDim))
+      if (!is.null(zDim)) {
+        shiny::updateSelectInput(session, inputId = "zAxisSelect2", choices = choices, selected = zDim)
       }
     }
   })
