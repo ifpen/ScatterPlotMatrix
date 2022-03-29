@@ -30,11 +30,22 @@ namespace spm {
                 .html(`<span class="xName">${this.scatterPlot.xColumn.labelText()}</span>: <span class="xValue">${this.scatterPlot.xColumn.formatedRowValue(row)}</span>`);
             tooltip.append("div")
                 .html(`<span class="yName">${this.scatterPlot.yColumn.labelText()}</span>: <span class="yValue">${this.scatterPlot.yColumn.formatedRowValue(row)}</span>`);
-            if (this.scatterPlot.zColumn !== null) {
+            if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories) {
+                const catIndex = row[this.scatterPlot.zColumn.dim];
+                const category = this.scatterPlot.zColumn.categories[catIndex];
+                const coloringHtml = `<span class='swatch' style='background:${this.scatterPlot.pointColor(row)}'>&nbsp;</span>`;
                 tooltip.append("div")
                     .attr("class", "zTooltip")
-                    .html(`<span class="zName">${this.scatterPlot.zColumn.labelText()}</span>: <span class="zValue">${this.scatterPlot.zColumn.formatedRowValue(row)}</span>`);
+                    .html(`<br>Color ${coloringHtml}&nbsp; <br><span class="zName">${this.scatterPlot.zColumn.labelText()}</span> is: ${PointsPlot.brIze(category)}`);
             }
+        }
+
+        private static brIze(category: string | number) {
+            const splittedCategory = category.toString().split(", ");
+            if (splittedCategory.length > 1) {
+                return "<br>" + splittedCategory.join(",<br>") + "<br>";
+            }
+            return splittedCategory[0];
         }
 
         private tooltipLocation() {
