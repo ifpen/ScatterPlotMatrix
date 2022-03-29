@@ -328,7 +328,7 @@ namespace spm {
                                 : "undefined";
                             const axisName = thisPlot.orientation === DistributionPlot.HOR ? "y axis" : "x axis";
                             tooltip.append("div")
-                                .html(`conditionnal on ${data.violinCatDescription.column.labelText()} = ${category} (${axisName} )`);
+                                .html(`conditional on ${data.violinCatDescription.column.labelText()} = ${category} (${axisName} )`);
                         }
                         if (filtering & RegressionPlot.SUB_FILTER && thisPlot.column !== thisPlot.zColumn) {
                             if (thisPlot.zColumn) {
@@ -342,11 +342,11 @@ namespace spm {
                                 }
                                 else {
                                     tooltip.append("div")
-                                        .html(`conditionnal on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                        .html(`conditional on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                                 }
                             }
                             else {
-                                tooltip.append("div").html("conditionnal on undefined = undefined");
+                                tooltip.append("div").html("conditional on undefined = undefined");
                             }
                         }
                         if (filtering & RegressionPlot.CUT_FILTER) {
