@@ -66,13 +66,24 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
 
 ## `corrPlotType` argument
 
+Supported values: Empty, Circles, Text, AbsText
+
 ``` R
 library(scatterPlotMatrix)
 scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
-# Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Circles, Text)
+# Correlation plots use simple texts instead of circle tree maps as previously;
+# Value of correlations is used to attribute the color, using a color scale with a domain [0; 1] and the palette 'RdBu'
 ```
 
-![`corrPlotType`](./snapshots/scatterPlotMatrix/corrPlotType-text.png)
+![`corrPlotType-text`](./snapshots/scatterPlotMatrix/corrPlotType-text.png)
+
+``` R
+library(scatterPlotMatrix)
+scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "AbsText")
+# Absolute value of correlations is used to attribute the color, using a color scale with a domain [0; 1] and palette 'Blues'
+```
+
+![`corrPlotType-absText`](./snapshots/scatterPlotMatrix/corrPlotType-absText.png)
 
 ## Basic usage (dataset doesn't use `factor` type)
 

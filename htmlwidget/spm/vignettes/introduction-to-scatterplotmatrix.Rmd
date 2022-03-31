@@ -75,11 +75,20 @@ Colors used for points are not the same as previously (supported values: Blues, 
 
 ## `corrPlotType` argument
 
+Supported values: Empty, Circles, Text, AbsText
+
 ```{r}
-scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
+scatterPlotMatrix(iris, corrPlotType = "Text")
 ```
 
-Correlation plots uses simple texts instead of circle tree maps as previously (supported values: Empty, Circles, Text, AbsText)
+Correlation plots use simple texts instead of circle tree maps as previously;
+Value of correlations is used to attribute the color, using a color scale with a domain [0; 1] and the palette 'RdBu'.
+
+```{r}
+scatterPlotMatrix(iris, corrPlotType = "AbsText")
+```
+
+Absolute value of correlations is used to attribute the color, using a color scale with a domain [0; 1] and palette 'Blues'.
 
 ## Basic usage (dataset doesn't use `factor` type)
 

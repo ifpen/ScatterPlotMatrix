@@ -28,8 +28,9 @@
 #' @param corrPlotType
 #'   String indicating the type of correlation plots to use.
 #'   Supported values: \code{Circles} to use a circle tree map;
-#'   \code{Text} to display values of correlation as colored text labels;
-#'   \code{AbsText} to display absolute values of correlation as colored text labels;
+#'   \code{Text} to display values of correlation as colored text labels (color scale domain is [-1; 1]);
+#'   \code{AbsText} to display values of correlation as colored text labels (color scale domain is [0; 1],
+#'   absolute value of correlations is used);
 #'   \code{Empty} to not display values of correlation;
 #'   default value is \code{Circles}.
 #' @param corrPlotCS
