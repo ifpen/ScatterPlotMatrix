@@ -5041,6 +5041,12 @@ var spm;
                 console.error("setZAxis called with unknown dim:", dim);
                 return;
             }
+            const zAxisDim = this.zColumn === null
+                ? null
+                : this.zColumn.dim;
+            if (dim === zAxisDim) {
+                return;
+            }
             const thisMPlot = this;
             this.zColumn = dim
                 ? this.spData.columns[dim]
