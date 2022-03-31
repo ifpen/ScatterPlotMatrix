@@ -338,11 +338,11 @@ namespace spm {
                                 const coloringHtml = `<span class='swatch' style='background:${thisPlot.fillColor(dataIndex, filtering)}'>&nbsp;</span>`;
                                 if (data.violinCatDescription) {
                                     tooltip.append("div")
-                                        .html(`and on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                        .html(`and on ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                                 }
                                 else {
                                     tooltip.append("div")
-                                        .html(`conditional on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                        .html(`conditional on ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                                 }
                             }
                             else {
