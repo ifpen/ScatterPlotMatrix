@@ -104,13 +104,16 @@ server <- function(input, output, session) {
   })
 
   cutoffs <- reactive({
+    if (length(filteredCategoricalVariables()) == 0) {
+      return(NULL)
+    }
     groupCategories <- groupColumnCategories()
     toKeepIndexes <- Filter(
       function(i) {
         splittedCat <- unlist(strsplit(groupCategories[[i]], ", "))
         splittedCat <- gsub(".*=", "", splittedCat)
         toSearch <- sapply(seq_len(length(splittedCat)), function(catIndex) {
-          paste(categoricalVariables()[catIndex], splittedCat[catIndex], sep = "|")
+          paste(filteredCategoricalVariables()[catIndex], splittedCat[catIndex], sep = "|")
         })
         setequal(intersect(categoricalSelection(), toSearch), toSearch)
       },
@@ -124,9 +127,17 @@ server <- function(input, output, session) {
 
   groupColumn <- reactive({
     args <- fakeData()
-    df <- args$data[categoricalVariables()]
+    filteredCatVarList <- filteredCategoricalVariables()
+    df <- args$data[filteredCatVarList]
     sapply(seq_len(nrow(df)),
       function(i) paste(names(df), df[i, ], sep = "=", collapse = ", "))
+  })
+
+  filteredCategoricalVariables <- reactive({
+    if (length(categoricalSelection()) == 0) {
+      return(c())
+    }
+    Filter(function(name) any(startsWith(categoricalSelection(), name)), categoricalVariables())
   })
 
   groupColumnCategories <- reactive({
@@ -146,15 +157,17 @@ server <- function(input, output, session) {
       data = args$data,
       categorical = newCategorical,
       cutoffs = isolate(cutoffs()),
-      zAxisDim = "group",
+      zAxisDim = if (length(isolate(filteredCategoricalVariables())) != 0) "group" else NULL,
       distribType = 1,
       keptColumns = c(FALSE, TRUE, FALSE, TRUE, FALSE),
       corrPlotType = "Text",
+      eventInputId = ".myEvent",
       controlWidgets = TRUE
     )
   })
 
   observe({
+    shiny::req(shiny::isolate(length(filteredCategoricalVariables() != 0)), cutoffs())
     scatterPlotMatrix::setZAxis("spMatrix", "group")
     scatterPlotMatrix::setCutoffs("spMatrix", cutoffs())
   })
