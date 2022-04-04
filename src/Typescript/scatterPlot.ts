@@ -229,9 +229,9 @@ namespace spm {
 
                 // React to 'HL_POINT_EVENT' to highlight the point which is hovered by mouse
                 const thisPlot = this;
-                this.spData.on(SpData.HL_POINT_EVENT + "." + this.index, function() {
+                this.spData.on(SpData.HL_POINT_EVENT + "." + this.index, function(hlEvent) {
                     if (thisPlot.plotSelection().size() !== 0) {
-                        thisPlot.hlPoint(thisPlot.plotSelection());
+                        thisPlot.hlPoint(thisPlot.plotSelection(), hlEvent);
                     }
                 });
                 
@@ -269,8 +269,11 @@ namespace spm {
             this.drawCanvas(false);
         }
 
-        private hlPoint(plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>) {
-            const i = this.spData.getHlPoint();
+        private hlPoint(
+            plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>,
+            hlEvent: HlPointEvent
+        ) {
+            const i = hlEvent.rowIndex;
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
             const color = i === null ? "black" : this.pointColor(this.spData.sampleData[i]);
@@ -1210,14 +1213,12 @@ namespace spm {
                 this.canvasMouseout();
             }
             else if (code < this.spData.sampleData.length) {
-                this.spData.setHlPoint(code);
-                new PointsPlot(this).mouseover(this.spData.sampleData[code], code);
+                this.spData.dispatchHlPointEvent({ rowIndex: code, scatterPlot: this });
             }
         }
 
         private canvasMouseout() {
-            this.spData.setHlPoint(null);
-            new PointsPlot(this).mouseout();
+            this.spData.dispatchHlPointEvent({ rowIndex: null, scatterPlot: this });
         }
     }
 }

@@ -187,6 +187,7 @@ namespace spm {
             this.initRegressionCB();
     
             this.spData.on(SpData.HL_GRAPH_EVENT, ScatterPlotMatrix.prototype.hlGraph.bind(this));
+            this.spData.on(SpData.HL_POINT_EVENT, ScatterPlotMatrix.prototype.hlPoint.bind(this));
             
             this.updatePlots(ScatterPlot.INIT);
             this.xBrushSlider.update();
@@ -236,6 +237,15 @@ namespace spm {
                         }
                     });
                 });
+            }
+        }
+
+        private hlPoint(hlEvent: HlPointEvent) {
+            if (hlEvent.rowIndex === null) {
+                new PointsPlot(hlEvent.scatterPlot).mouseout();
+            }
+            else {
+                new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.rowIndex], hlEvent.rowIndex, this.scatterPlotList);
             }
         }
     

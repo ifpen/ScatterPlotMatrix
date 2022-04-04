@@ -179,4 +179,9 @@ namespace spm {
         brush: d3.BrushBehavior<unknown>;
         initialXYCutoff: XYCutoff | undefined;
     };
+
+    export type HlPointEvent = {
+        rowIndex: number | null,
+        scatterPlot: ScatterPlot
+    };
 }

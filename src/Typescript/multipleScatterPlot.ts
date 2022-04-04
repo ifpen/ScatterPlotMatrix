@@ -111,6 +111,8 @@ namespace spm {
             this.appendMouseModeSelect();
             this.initRegressionCB();
     
+            this.spData.on(SpData.HL_POINT_EVENT, MultipleScatterPlot.prototype.hlPoint.bind(this));
+
             this.updatePlots(ScatterPlot.INIT);
             this.selectionPad.sendSelectionEvent();
     
@@ -123,6 +125,15 @@ namespace spm {
         ) {
             // @ts-ignore
             this.dispatch.on(type, callback);
+        }
+    
+        private hlPoint(hlEvent: HlPointEvent) {
+            if (hlEvent.rowIndex === null) {
+                new PointsPlot(hlEvent.scatterPlot).mouseout();
+            }
+            else {
+                new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.rowIndex], hlEvent.rowIndex, this.scatterPlotList);
+            }
         }
     
         // eslint-disable-next-line max-lines-per-function

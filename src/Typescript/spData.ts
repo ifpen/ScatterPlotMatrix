@@ -23,8 +23,6 @@ namespace spm {
 
         cutRows: boolean[] = [];
 
-        highlightedPoint: number | null = null;
-
         dispatch = d3.dispatch<EventTarget>(SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
 
         rowFilterMap: Map<string, Map<string, RowFilter>> = new Map();
@@ -287,13 +285,8 @@ namespace spm {
             this.dispatch.call(SpData.ROW_FILTER_EVENT, undefined, SpData.ROW_FILTER_EVENT);
         }
 
-        getHlPoint() {
-            return this.highlightedPoint;
-        }
-
-        setHlPoint(hlPoint: number | null) {
-            this.highlightedPoint = hlPoint;
-            this.dispatch.call(SpData.HL_POINT_EVENT, undefined, SpData.HL_POINT_EVENT);
+        dispatchHlPointEvent(hlPointEvent: HlPointEvent) {
+            this.dispatch.call(SpData.HL_POINT_EVENT, undefined, hlPointEvent);
         }
 
         on<T extends EventTarget>(

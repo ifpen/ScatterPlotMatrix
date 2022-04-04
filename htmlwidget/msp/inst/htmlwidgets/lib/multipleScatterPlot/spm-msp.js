@@ -1512,11 +1512,11 @@ var spm;
                             const coloringHtml = `<span class='swatch' style='background:${thisPlot.fillColor(dataIndex, filtering)}'>&nbsp;</span>`;
                             if (data.violinCatDescription) {
                                 tooltip.append("div")
-                                    .html(`and on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                    .html(`and on ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                             }
                             else {
                                 tooltip.append("div")
-                                    .html(`conditional on ${thisPlot.zColumn.labelText()} is: ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
+                                    .html(`conditional on ${thisPlot.zColumn.labelText()} = ${DistributionPlot.brIze(category)} (color ${coloringHtml}&nbsp;)`);
                             }
                         }
                         else {
@@ -2110,6 +2110,7 @@ var spm;
             this.initZAxisUsedCB();
             this.appendMouseModeSelect();
             this.initRegressionCB();
+            this.spData.on(spm.SpData.HL_POINT_EVENT, MultipleScatterPlot.prototype.hlPoint.bind(this));
             this.updatePlots(spm.ScatterPlot.INIT);
             this.selectionPad.sendSelectionEvent();
             return this;
@@ -2117,6 +2118,14 @@ var spm;
         on(type, callback) {
             // @ts-ignore
             this.dispatch.on(type, callback);
+        }
+        hlPoint(hlEvent) {
+            if (hlEvent.rowIndex === null) {
+                new spm.PointsPlot(hlEvent.scatterPlot).mouseout();
+            }
+            else {
+                new spm.PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.rowIndex], hlEvent.rowIndex, this.scatterPlotList);
+            }
         }
         // eslint-disable-next-line max-lines-per-function
         initData(config) {
@@ -2723,7 +2732,8 @@ var spm;
         constructor(scatterPlot) {
             this.scatterPlot = scatterPlot;
         }
-        mouseover(row, i) {
+        // eslint-disable-next-line max-lines-per-function
+        mouseover(row, i, scatterPlotList) {
             if (this.scatterPlot.mouseMode !== spm.SpConst.tooltipMouse.key) {
                 return;
             }
@@ -2741,18 +2751,37 @@ var spm;
             tooltip.append("div")
                 .attr("class", "pointIndex title")
                 .html(tooltipTitle);
-            tooltip.append("div")
-                .html(`<span class="xName">${this.scatterPlot.xColumn.labelText()}</span>: <span class="xValue">${this.scatterPlot.xColumn.formatedRowValue(row)}</span>`);
-            tooltip.append("div")
-                .html(`<span class="yName">${this.scatterPlot.yColumn.labelText()}</span>: <span class="yValue">${this.scatterPlot.yColumn.formatedRowValue(row)}</span>`);
-            if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories) {
-                const catIndex = row[this.scatterPlot.zColumn.dim];
-                const category = this.scatterPlot.zColumn.categories[catIndex];
-                const coloringHtml = `<span class='swatch' style='background:${this.scatterPlot.pointColor(row)}'>&nbsp;</span>`;
-                tooltip.append("div")
-                    .attr("class", "zTooltip")
-                    .html(`<br>Color ${coloringHtml}&nbsp; <br><span class="zName">${this.scatterPlot.zColumn.labelText()}</span> is: ${PointsPlot.brIze(category)}`);
+            const xDimSet = new Set(scatterPlotList.map(sp => sp.xColumn.dim));
+            const yDimSet = new Set(scatterPlotList.map(sp => sp.yColumn.dim));
+            const dimsToPrint = this.scatterPlot.spData.dimensions.filter(dim => xDimSet.has(dim) || yDimSet.has(dim));
+            if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories && !dimsToPrint.includes(this.scatterPlot.zColumn.dim)) {
+                dimsToPrint.push(this.scatterPlot.zColumn.dim);
             }
+            dimsToPrint.forEach(dim => {
+                const column = this.scatterPlot.spData.columns[dim];
+                if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories && dim === this.scatterPlot.zColumn.dim) {
+                    const catIndex = row[this.scatterPlot.zColumn.dim];
+                    const category = this.scatterPlot.zColumn.categories[catIndex];
+                    const coloringHtml = `<span class='swatch' style='background:${this.scatterPlot.pointColor(row)}'>&nbsp;</span>`;
+                    const axisName = (dim === this.scatterPlot.xColumn.dim || dim === this.scatterPlot.yColumn.dim)
+                        ? "axisName"
+                        : "zAxisName";
+                    tooltip.append("div")
+                        .html(`<span class="${axisName}">${this.scatterPlot.zColumn.labelText()}</span> ${coloringHtml}&nbsp;: ${PointsPlot.brIze(category)}`);
+                }
+                else if (dim === this.scatterPlot.xColumn.dim) {
+                    tooltip.append("div")
+                        .html(`<span class="axisName">${column.labelText()}</span>: <span class="xValue">${column.formatedRowValue(row)}</span>`);
+                }
+                else if (dim === this.scatterPlot.yColumn.dim) {
+                    tooltip.append("div")
+                        .html(`<span class="axisName">${column.labelText()}</span>: <span class="yValue">${column.formatedRowValue(row)}</span>`);
+                }
+                else {
+                    tooltip.append("div")
+                        .html(`${column.labelText()}: ${column.formatedRowValue(row)}`);
+                }
+            });
         }
         static brIze(category) {
             const splittedCategory = category.toString().split(", ");
@@ -3368,9 +3397,9 @@ var spm;
                 this.yPlot = ySpRect - yParent;
                 // React to 'HL_POINT_EVENT' to highlight the point which is hovered by mouse
                 const thisPlot = this;
-                this.spData.on(spm.SpData.HL_POINT_EVENT + "." + this.index, function () {
+                this.spData.on(spm.SpData.HL_POINT_EVENT + "." + this.index, function (hlEvent) {
                     if (thisPlot.plotSelection().size() !== 0) {
-                        thisPlot.hlPoint(thisPlot.plotSelection());
+                        thisPlot.hlPoint(thisPlot.plotSelection(), hlEvent);
                     }
                 });
                 // Add 'foreignObject' to use a 'drawing' canvas inside svg
@@ -3402,8 +3431,8 @@ var spm;
             this.drawBrush(updateType, plotSelection);
             this.drawCanvas(false);
         }
-        hlPoint(plotSelection) {
-            const i = this.spData.getHlPoint();
+        hlPoint(plotSelection, hlEvent) {
+            const i = hlEvent.rowIndex;
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
             const color = i === null ? "black" : this.pointColor(this.spData.sampleData[i]);
@@ -4136,13 +4165,11 @@ var spm;
                 this.canvasMouseout();
             }
             else if (code < this.spData.sampleData.length) {
-                this.spData.setHlPoint(code);
-                new spm.PointsPlot(this).mouseover(this.spData.sampleData[code], code);
+                this.spData.dispatchHlPointEvent({ rowIndex: code, scatterPlot: this });
             }
         }
         canvasMouseout() {
-            this.spData.setHlPoint(null);
-            new spm.PointsPlot(this).mouseout();
+            this.spData.dispatchHlPointEvent({ rowIndex: null, scatterPlot: this });
         }
     }
     ScatterPlot.padding = { r: 10, t: 10 };
@@ -4284,6 +4311,7 @@ var spm;
             this.appendMouseModeSelect();
             this.initRegressionCB();
             this.spData.on(spm.SpData.HL_GRAPH_EVENT, ScatterPlotMatrix.prototype.hlGraph.bind(this));
+            this.spData.on(spm.SpData.HL_POINT_EVENT, ScatterPlotMatrix.prototype.hlPoint.bind(this));
             this.updatePlots(spm.ScatterPlot.INIT);
             this.xBrushSlider.update();
             this.yBrushSlider.update();
@@ -4328,6 +4356,14 @@ var spm;
                         }
                     });
                 });
+            }
+        }
+        hlPoint(hlEvent) {
+            if (hlEvent.rowIndex === null) {
+                new spm.PointsPlot(hlEvent.scatterPlot).mouseout();
+            }
+            else {
+                new spm.PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.rowIndex], hlEvent.rowIndex, this.scatterPlotList);
             }
         }
         on(type, callback) {
@@ -5591,7 +5627,6 @@ var spm;
             this.jitterXValues = [];
             this.jitterYValues = [];
             this.cutRows = [];
-            this.highlightedPoint = null;
             this.dispatch = d3.dispatch(SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
             this.rowFilterMap = new Map();
             this.rowLabels = config.rowLabels;
@@ -5817,12 +5852,8 @@ var spm;
         rowFilterChange() {
             this.dispatch.call(SpData.ROW_FILTER_EVENT, undefined, SpData.ROW_FILTER_EVENT);
         }
-        getHlPoint() {
-            return this.highlightedPoint;
-        }
-        setHlPoint(hlPoint) {
-            this.highlightedPoint = hlPoint;
-            this.dispatch.call(SpData.HL_POINT_EVENT, undefined, SpData.HL_POINT_EVENT);
+        dispatchHlPointEvent(hlPointEvent) {
+            this.dispatch.call(SpData.HL_POINT_EVENT, undefined, hlPointEvent);
         }
         on(type, callback) {
             // @ts-ignore

@@ -194,6 +194,10 @@
   padding-right: 1em;
 }
 
+.mspDiv .mspTooltip .axisName {
+  font-weight: bold;
+}
+
 .mspDiv .DistribRepSelect,
 .mspDiv .mouseModeSelect {
   margin-left: 0.5em;

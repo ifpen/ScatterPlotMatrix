@@ -7,7 +7,8 @@ namespace spm {
             this.scatterPlot = scatterPlot;
         }
 
-        public mouseover(row: Row, i: number) {
+        // eslint-disable-next-line max-lines-per-function
+        public mouseover(row: Row, i: number, scatterPlotList: ScatterPlot[]) {
             if (this.scatterPlot.mouseMode !== SpConst.tooltipMouse.key) {
                 return;
             }
@@ -26,18 +27,38 @@ namespace spm {
             tooltip.append("div")
                 .attr("class", "pointIndex title")
                 .html(tooltipTitle);
-            tooltip.append("div")
-                .html(`<span class="xName">${this.scatterPlot.xColumn.labelText()}</span>: <span class="xValue">${this.scatterPlot.xColumn.formatedRowValue(row)}</span>`);
-            tooltip.append("div")
-                .html(`<span class="yName">${this.scatterPlot.yColumn.labelText()}</span>: <span class="yValue">${this.scatterPlot.yColumn.formatedRowValue(row)}</span>`);
-            if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories) {
-                const catIndex = row[this.scatterPlot.zColumn.dim];
-                const category = this.scatterPlot.zColumn.categories[catIndex];
-                const coloringHtml = `<span class='swatch' style='background:${this.scatterPlot.pointColor(row)}'>&nbsp;</span>`;
-                tooltip.append("div")
-                    .attr("class", "zTooltip")
-                    .html(`<br>Color ${coloringHtml}&nbsp; <br><span class="zName">${this.scatterPlot.zColumn.labelText()}</span> is: ${PointsPlot.brIze(category)}`);
+
+            const xDimSet = new Set(scatterPlotList.map(sp => sp.xColumn.dim));
+            const yDimSet = new Set(scatterPlotList.map(sp => sp.yColumn.dim));
+            const dimsToPrint = this.scatterPlot.spData.dimensions.filter(dim => xDimSet.has(dim) || yDimSet.has(dim));
+            if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories && !dimsToPrint.includes(this.scatterPlot.zColumn.dim)) {
+                dimsToPrint.push(this.scatterPlot.zColumn.dim);
             }
+            dimsToPrint.forEach(dim => {
+                const column = this.scatterPlot.spData.columns[dim];
+                if (this.scatterPlot.zColumn !== null && this.scatterPlot.zColumn.categories && dim === this.scatterPlot.zColumn.dim) {
+                    const catIndex = row[this.scatterPlot.zColumn.dim];
+                    const category = this.scatterPlot.zColumn.categories[catIndex];
+                    const coloringHtml = `<span class='swatch' style='background:${this.scatterPlot.pointColor(row)}'>&nbsp;</span>`;
+                    const axisName = (dim === this.scatterPlot.xColumn.dim || dim === this.scatterPlot.yColumn.dim)
+                      ? "axisName"
+                      : "zAxisName";
+                    tooltip.append("div")
+                        .html(`<span class="${axisName}">${this.scatterPlot.zColumn.labelText()}</span> ${coloringHtml}&nbsp;: ${PointsPlot.brIze(category)}`);
+                }
+                else if (dim === this.scatterPlot.xColumn.dim) {
+                    tooltip.append("div")
+                      .html(`<span class="axisName">${column.labelText()}</span>: <span class="xValue">${column.formatedRowValue(row)}</span>`);
+                }
+                else if (dim === this.scatterPlot.yColumn.dim) {
+                    tooltip.append("div")
+                      .html(`<span class="axisName">${column.labelText()}</span>: <span class="yValue">${column.formatedRowValue(row)}</span>`);
+                }
+                else {
+                    tooltip.append("div")
+                      .html(`${column.labelText()}: ${column.formatedRowValue(row)}`);
+                }
+            });
         }
 
         private static brIze(category: string | number) {
