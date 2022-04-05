@@ -72,7 +72,7 @@ Supported values: Empty, Circles, Text, AbsText
 library(scatterPlotMatrix)
 scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
 # Correlation plots use simple texts instead of circle tree maps as previously;
-# Value of correlations is used to attribute the color, using a color scale with a domain [0; 1] and the palette 'RdBu'
+# Value of correlations is used to attribute the color, using a color scale with a domain [-1; 1] and the palette 'RdBu'
 ```
 
 ![`corrPlotType-text`](./snapshots/scatterPlotMatrix/corrPlotType-text.png)
