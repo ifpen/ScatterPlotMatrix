@@ -14,7 +14,7 @@
   * when 'corrPlotType' is 'Text' and if a categorical variable is selected for coloration, don't use a gradient, use the color associated to each category
   * set position of tooltips to the right side
   * when mouse hovers a point, highlighted point just has to be drawn greater, keeping its color (not black)
-  * when mouse hovers a point, print values for all visibles columns
+  * when mouse hovers a point, print values for all visible columns
 
 * Fixed:
   * generating two times a plot with a categorical zAxis, some correlations and distribPlots are wrong

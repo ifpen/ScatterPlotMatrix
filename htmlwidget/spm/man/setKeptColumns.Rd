@@ -2,7 +2,7 @@
 % Please edit documentation in R/scatterPlotMatrix.R
 \name{setKeptColumns}
 \alias{setKeptColumns}
-\title{Column visibitity}
+\title{Column visibility}
 \usage{
 setKeptColumns(id, keptColumns)
 }

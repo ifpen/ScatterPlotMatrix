@@ -62,7 +62,7 @@
 #'   When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
 #'   An event is a list with two named elements 'type' and 'value'.
 #'   If 'type' is 'zAxisChange', it means the coloration of points has changed,
-#'   (problably because an header of column has been clicked), and 'value' is a name of column (or NULL).
+#'   (probably because an header of column has been clicked), and 'value' is a name of column (or NULL).
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
 #'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
@@ -913,7 +913,7 @@ setCutoffs <- function(id, cutoffs) {
   callJS()
 }
 
-#' Column visibitity
+#' Column visibility
 #'
 #' Tells which columns have to be visible.
 #'
