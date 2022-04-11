@@ -188,7 +188,7 @@ multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, cssRules = l
 
 Apply CSS to the plot. CSS is a simple way to describe how elements on a web page should be displayed (position, colour, size, etc.). 
 You can learn the basics at [W3Schools](https://www.w3schools.com/css/).
-You can learn how to examine and edit css at [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Tools/Page_Inspector/How_to/Open_the_Inspector) for Firexox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
+You can learn how to examine and edit css at [MDN Web Docs](https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/open_the_inspector/index.html) for Firexox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
 
 ## `plotProperties` argument
 
