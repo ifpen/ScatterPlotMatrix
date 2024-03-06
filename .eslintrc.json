@@ -12,10 +12,7 @@
     "globals": {
         "Atomics": "readonly",
         "SharedArrayBuffer": "readonly",
-        "d3": true,
-        "$": true,
         "Shiny": true,
-        "LauncherView": true,
         "describe": true,
         "it": true
     },
@@ -27,6 +24,7 @@
     "plugins": [
         "@typescript-eslint"
     ],
+    "ignorePatterns": ["htmlwidget/**/*.js"],
     "rules": {
         "arrow-spacing": "error",
         "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],

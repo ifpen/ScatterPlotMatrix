@@ -1,5 +1,8 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { SpData } from "./spData";
+import { Row } from "./spConst";
+import { ExpFormat } from "./expFormat";
+
     export class Column {
         static readonly INPUT: string = "Input";
 
@@ -63,7 +66,7 @@ namespace spm {
             return this.formatedValue(row[this.dim]);
         }
 
-        formatedValue(value: number | { valueOf(): number; }) {
+        formatedValue(value: number) {
             if (this.categories) {
                 if (value >= 0 && value < this.categories.length) {
                     return Number.isInteger(value.valueOf()) ? this.categories[value.valueOf()].toString() : "";
@@ -97,4 +100,3 @@ namespace spm {
         }
 
     }
-}

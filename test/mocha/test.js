@@ -1,6 +1,6 @@
-const { JSDOM } = require("jsdom");
-const assert = require("assert");
-const stderr = require("test-console").stderr;
+import { JSDOM } from "jsdom";
+import { throws, equal, deepEqual, ok } from "assert";
+import { stderr } from "test-console";
 
 // *********************
 // Properties definition
@@ -22,7 +22,49 @@ async function initJsdom(htmlFile) {
     await new Promise(resolve =>
         jsdom.window.addEventListener("load", resolve)
     );
+    mockCanvas(jsdom.window);
     return jsdom;
+}
+
+function mockCanvas (window) {
+    window.HTMLCanvasElement.prototype.getContext = function () {
+        return {
+            fillRect: function() {},
+            clearRect: function(){},
+            getImageData: function(x, y, w, h) {
+                return {
+                    data: new Array(w*h*4)
+                };
+            },
+            putImageData: function() {},
+            createImageData: function(){ return []},
+            setTransform: function(){},
+            drawImage: function(){},
+            save: function(){},
+            fillText: function(){},
+            restore: function(){},
+            beginPath: function(){},
+            moveTo: function(){},
+            lineTo: function(){},
+            closePath: function(){},
+            stroke: function(){},
+            translate: function(){},
+            scale: function(){},
+            rotate: function(){},
+            arc: function(){},
+            fill: function(){},
+            measureText: function(){
+                return { width: 0 };
+            },
+            transform: function(){},
+            rect: function(){},
+            clip: function(){},
+        };
+    }
+
+    window.HTMLCanvasElement.prototype.toDataURL = function () {
+        return "";
+    }
 }
 
 // ****************
@@ -158,13 +200,13 @@ function args_id_wrongBindTo() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("wrongId", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("wrongId", 1000, 1000);
         `);
 
         const config = {
             data: []
         }
-        assert.throws(
+        throws(
             () => window.scatterPlotMatrix.generate(config), 
             /Error: 'bindto' dom element not found:#wrongId/
         );
@@ -187,14 +229,14 @@ function args_data_validData() {
 function args_data_validData_with(jsdom) {
     const window = jsdom.window;
     window.eval(`
-        scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+        scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
     `);
     const config = {
         data: window.data
     }
     generate(window.scatterPlotMatrix, config, []);
 
-    assert.equal(
+    equal(
         window.scatterPlotMatrix.spData.sampleData.length, 
         window.data.length,
         "'scatterPlotMatrix.spData.sampleData' length should be equal to 'data' row count"
@@ -206,13 +248,13 @@ function args_data_notRowOriented() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const config = {
             data: "invalid data"
         }
-        assert.throws(
+        throws(
             () => window.scatterPlotMatrix.generate(config), 
             /Error: given dataset is not a D3 friendly \(row-oriented\) data/
         );
@@ -224,13 +266,13 @@ function args_data_noLines() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const config = {
             data: []
         }
-        assert.throws(
+        throws(
             () => window.scatterPlotMatrix.generate(config), 
             /Error: given dataset contains no line/
         );
@@ -246,7 +288,7 @@ function args_categorical_validArray() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
         const categorical = [null, null, [4, 6, 8], null, null, null, null, null, [0, 1], [0, 1], [3, 4, 5], [1, 2, 3, 4, 5, 6, 7, 8]];
         const config = {
@@ -255,13 +297,13 @@ function args_categorical_validArray() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        assert.equal(
+        equal(
             window.scatterPlotMatrix.spData.dimensions.length, 
             window.data.columns.length - 1, // 'model' column is removed
             "'scatterPlotMatrix.spData.dimensions' length should be equal to 'data' column count minus one"
         );
         for (let i = 0; i < window.scatterPlotMatrix.spData.dimensions.length; i++) {
-            assert.equal(
+            equal(
                 window.scatterPlotMatrix.spData.columns[window.scatterPlotMatrix.spData.dimensions[i]].categories, 
                 categorical[i + 1], // 'model' column is removed
                 `Categorical ${i} doesn't contain the expected categories`
@@ -275,7 +317,7 @@ function args_categorical_notAnArray() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const categorical = "invalid";
@@ -285,14 +327,14 @@ function args_categorical_notAnArray() {
         }
         generate(window.scatterPlotMatrix, config, [ "'categorical' must be an array\n" ]);
 
-        assert.equal(
+        equal(
             window.scatterPlotMatrix.spData.dimensions.length, 
             window.data.columns.length - 1, // 'model' column is removed
             "'scatterPlotMatrix.spData.dimensions' length should be equal to 'data' column count minus one"
         );
 
         for (let i = 0; i < window.scatterPlotMatrix.spData.dimensions.length; i++) {
-            assert.equal(
+            equal(
                 window.scatterPlotMatrix.spData.columns[window.scatterPlotMatrix.spData.dimensions[i]].categories, 
                 null,
                 `Categorical ${i} is not 'null' as expected`
@@ -306,7 +348,7 @@ function args_categorical_wrongArrayLength() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const categorical = [null, [4, 6, 8], null, null, null, null, null, [0, 1], [0, 1], [3, 4, 5], [1, 2, 3, 4, 5, 6, 7, 8]];
@@ -316,14 +358,14 @@ function args_categorical_wrongArrayLength() {
         }
         generate(window.scatterPlotMatrix, config, [ "Length of 'categorical' must be equal to the number of columns of 'data'\n" ]);
 
-        assert.equal(
+        equal(
             window.scatterPlotMatrix.spData.dimensions.length, 
             window.data.columns.length - 1, // 'model' column is removed
             "'scatterPlotMatrix.spData.dimensions' length should be equal to 'data' column count minus one"
         );
 
         for (let i = 0; i < window.scatterPlotMatrix.spData.dimensions.length; i++) {
-            assert.equal(
+            equal(
                 window.scatterPlotMatrix.spData.columns[window.scatterPlotMatrix.spData.dimensions[i]].categories, 
                 null,
                 `Categorical ${i} is not 'null' as expected`
@@ -341,7 +383,7 @@ function args_inputColumns_validArray() {
         const jsdom = await initMtcarsJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const inputColumns = [true, false, true, true, false, false, true, false, true, true, true, true];
@@ -353,13 +395,13 @@ function args_inputColumns_validArray() {
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).classed("input");
             }),
@@ -370,7 +412,7 @@ function args_inputColumns_validArray() {
             "Some 'dimension' groups doesn't have an 'input' class as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return !window.d3.select(element).classed("output");
             }),
@@ -392,7 +434,7 @@ function args_keptColumns_validArray() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const keptColumns = [true, false, true, true, false];
@@ -406,13 +448,13 @@ function args_keptColumns_validArray() {
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
@@ -431,9 +473,9 @@ function args_zAxisDim_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
-            categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCategoricalCsId = SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
+            categoricalCs = SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
         const zAxisDim = window.data.columns[4]; // "variety"
@@ -446,7 +488,7 @@ function args_zAxisDim_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        assert.equal(
+        equal(
             zAxisDim,
             window.scatterPlotMatrix.zColumn.dim,
             `The 'zAxisDim' (${window.scatterPlotMatrix.zColumn.dim}) is not the provided one`
@@ -456,7 +498,7 @@ function args_zAxisDim_validValue() {
             .selectAll(".Header.zAxis").data().map(function (colIndex) {
                 return window.data.columns[colIndex];
             });
-        assert.deepEqual(
+        deepEqual(
             zAxisHeader,
             [zAxisDim, zAxisDim, zAxisDim, zAxisDim],
             `The 'zAxisHeader' (${zAxisHeader}) is not the expected one`
@@ -475,9 +517,9 @@ function args_corrPlotType_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
-            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
+            corrPlotCs = SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
         const config = {
@@ -496,7 +538,7 @@ function args_corrPlotType_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const corrPlotType = "invalid";
@@ -508,7 +550,7 @@ function args_corrPlotType_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
 
-        assert.equal(
+        equal(
             defaultCorrPlotType,
             window.scatterPlotMatrix.corrPlotType,
             `The default 'corrPlotType' (${window.scatterPlotMatrix.corrPlotType}) is not as expected`
@@ -521,7 +563,7 @@ function args_corrPlotType_fixInvalidValue() {
 function checkCircleAllCount(window) {
     const circleAllCount = window.d3.selectAll(".mspDiv circle.all.corrValues").size();
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
-    assert.equal(
+    equal(
         circleAllCount + naCount,
         window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation circles (${circleAllCount + naCount}) is not as expected`
@@ -537,9 +579,9 @@ function args_corrPlotCS_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
-            corrPlotCs = spm.SpConst.CONTINUOUS_CS[corrPlotCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            corrPlotCsId = SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
+            corrPlotCs = SpConst.CONTINUOUS_CS[corrPlotCsId];
         `);
 
         const config = {
@@ -559,9 +601,9 @@ function args_corrPlotCS_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
-            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
+            corrPlotCs = SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
         const corrPlotCsId = "invalid";
@@ -573,7 +615,7 @@ function args_corrPlotCS_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown correlation color scale: ${corrPlotCsId}\n` ]);
 
-        assert.equal(
+        equal(
             window.defaultCorrPlotCSId,
             window.scatterPlotMatrix.corrPlotCsId,
             `The default 'corrPlotCS' (${window.scatterPlotMatrix.corrPlotCsId}) is not as expected`
@@ -587,7 +629,7 @@ function args_corrPlotCS_fixInvalidValue() {
 function checkCorrelationTextCount(window) {
     const availableCount = window.d3.selectAll(".mspDiv .corrNumber").size();
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
-    assert.equal(
+    equal(
         availableCount + naCount,
         window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation texts (${availableCount + naCount}) is not as expected`
@@ -619,7 +661,7 @@ function args_rotateTitle_validTrue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
@@ -632,14 +674,14 @@ function args_rotateTitle_validTrue() {
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
         topHeader.each(function(dim) {
-            assert.ok(
+            ok(
                 window.d3.select(this).attr("transform").includes("rotate"), 
                 `Axis '${dim}' is not inclined as expected`
             );
@@ -652,7 +694,7 @@ function args_rotateTitle_validFalse() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
@@ -665,7 +707,7 @@ function args_rotateTitle_validFalse() {
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
@@ -673,7 +715,7 @@ function args_rotateTitle_validFalse() {
 
         topHeader.each(function(dim) {
             const transform = window.d3.select(this).attr("transform");
-            assert.ok(
+            ok(
                 transform === null || !transform.includes("rotate"), 
                 `Axis '${dim}' is not horizontal as expected`
             );
@@ -691,7 +733,7 @@ function args_columnLabels_validArray() {
         const window = jsdom.window;
         const columnLabels = window.data.columns.map((_dim, i) => "Col" + i);
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
@@ -704,13 +746,13 @@ function args_columnLabels_validArray() {
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
@@ -726,7 +768,7 @@ function args_columnLabels_invalidArrayType() {
         const window = jsdom.window;
         const columnLabels = "invalid";
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
         const categorical = [null, null, null, null, ["Virginica", "Versicolor", "Setosa"]];
         const config = {
@@ -739,13 +781,13 @@ function args_columnLabels_invalidArrayType() {
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
@@ -764,8 +806,8 @@ function args_continuousCS_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            continuousCsId = SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
         const config = {
@@ -774,7 +816,7 @@ function args_continuousCS_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        assert.equal(
+        equal(
             window.continuousCsId,
             window.scatterPlotMatrix.continuousCsId,
             `The 'continuousCS' (${window.scatterPlotMatrix.continuousCsId}) is not the provided one`
@@ -787,8 +829,8 @@ function args_continuousCS_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultContinuousCsId = SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
         const continuousCsId = "invalid";
@@ -799,7 +841,7 @@ function args_continuousCS_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
 
-        assert.equal(
+        equal(
             window.defaultContinuousCsId,
             window.scatterPlotMatrix.continuousCsId,
             `The default 'continuousCS' (${window.scatterPlotMatrix.continuousCsId}) is not as expected`
@@ -816,9 +858,9 @@ function args_categoricalCS_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
-            categoricalCs = spm.SpConst.CATEGORIAL_CS[categoricalCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            categoricalCsId = SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
+            categoricalCs = SpConst.CATEGORIAL_CS[categoricalCsId];
         `);
 
         const zAxisDim = window.data.columns[4]; // "variety"
@@ -832,7 +874,7 @@ function args_categoricalCS_validValue() {
         }
         generate(window.scatterPlotMatrix, config, []);
 
-        assert.equal(
+        equal(
             window.categoricalCsId,
             window.scatterPlotMatrix.categoricalCsId,
             `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
@@ -848,9 +890,9 @@ function args_categoricalCS_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
-            categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCategoricalCsId = SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
+            categoricalCs = SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
         const zAxisDim = window.data.columns[4]; // "variety"
@@ -865,7 +907,7 @@ function args_categoricalCS_fixInvalidValue() {
         }
         generate(window.scatterPlotMatrix, config, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
 
-        assert.equal(
+        equal(
             window.defaultCategoricalCsId,
             window.scatterPlotMatrix.categoricalCsId,
             `The default 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not as expected`
@@ -878,7 +920,7 @@ function args_categoricalCS_fixInvalidValue() {
 
 function checkCorrelationCircleCount(window) {
     const corrPlot = window.d3.selectAll(".mspDiv .corrPlot");
-    assert.equal(
+    equal(
         corrPlot.size(),
         window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation plots (${corrPlot.size()}) is not as expected`
@@ -886,7 +928,7 @@ function checkCorrelationCircleCount(window) {
 
     const catCircleCount = window.d3.selectAll(".mspDiv .Cat.corrValues").size();
     const naCount = window.d3.selectAll(".mspDiv .naCorrNumber").size();
-    assert.equal(
+    equal(
         catCircleCount / 3 + naCount,
         window.scatterPlotMatrix.visibleDimCount * (window.scatterPlotMatrix.visibleDimCount - 1) /2,
         `The number of correlation plots (${catCircleCount / 3 + naCount}) is not as expected`
@@ -922,7 +964,7 @@ function api_keptColumns_validArray() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const config = {
@@ -936,17 +978,17 @@ function api_keptColumns_validArray() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setKeptColumns(keptColumns);
         inspect.restore();
-        assert.deepEqual(inspect.output, []);
+        deepEqual(inspect.output, []);
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
@@ -963,7 +1005,7 @@ function api_keptColumns_with_inputColumns() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const inputColumns = [true, false, true, true, false];
@@ -979,17 +1021,17 @@ function api_keptColumns_with_inputColumns() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setKeptColumns(keptColumns);
         inspect.restore();
-        assert.deepEqual(inspect.output, []);
+        deepEqual(inspect.output, []);
 
         const topHeader = window.d3.select(".mspDiv")
             .selectAll(".topHeader");
-        assert.equal(
+        equal(
             topHeader.size(),
             window.scatterPlotMatrix.visibleDimCount,
             "The number of 'topHeader' is not as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).text();
             }),
@@ -997,7 +1039,7 @@ function api_keptColumns_with_inputColumns() {
             "Some 'dimension' groups are not labeled as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return window.d3.select(element).classed("input");
             }),
@@ -1005,7 +1047,7 @@ function api_keptColumns_with_inputColumns() {
             "Some 'dimension' groups doesn't have an 'input' class as expected"
         );
 
-        assert.deepEqual(
+        deepEqual(
             topHeader.nodes().map(function (element) {
                 return !window.d3.select(element).classed("output");
             }),
@@ -1024,9 +1066,9 @@ function api_corrPlotType_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
-            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
+            corrPlotCs = SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
         const config = {
@@ -1037,7 +1079,7 @@ function api_corrPlotType_validValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotType("Text");
         inspect.restore();
-        assert.deepEqual(inspect.output, []);
+        deepEqual(inspect.output, []);
 
         checkCorrelationTextCount(window);
         checkCorrelationTextFill(window);
@@ -1049,7 +1091,7 @@ function api_corrPlotType_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
         `);
 
         const corrPlotType = "invalid";
@@ -1063,9 +1105,9 @@ function api_corrPlotType_fixInvalidValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotType(corrPlotType);
         inspect.restore();
-        assert.deepEqual(inspect.output, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
+        deepEqual(inspect.output, [ `Unknown correlation plot type: ${corrPlotType}\n` ]);
 
-        assert.equal(
+        equal(
             defaultCorrPlotType,
             window.scatterPlotMatrix.corrPlotType,
             `The default 'corrPlotType' (${window.scatterPlotMatrix.corrPlotType}) is not as expected`
@@ -1084,9 +1126,9 @@ function api_corrPlotCS_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            corrPlotCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
-            corrPlotCs = spm.SpConst.CONTINUOUS_CS[corrPlotCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            corrPlotCsId = SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
+            corrPlotCs = SpConst.CONTINUOUS_CS[corrPlotCsId];
         `);
 
         const config = {
@@ -1098,7 +1140,7 @@ function api_corrPlotCS_validValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotCS(window.corrPlotCsId);
         inspect.restore();
-        assert.deepEqual(inspect.output, []);
+        deepEqual(inspect.output, []);
 
         checkCorrelationTextCount(window);
         checkCorrelationTextFill(window);
@@ -1110,9 +1152,9 @@ function api_corrPlotCS_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCorrPlotCSId = spm.SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
-            corrPlotCs = spm.SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCorrPlotCSId = SpConst.CONTINUOUS_CS_IDS[21]; // "RdBu"
+            corrPlotCs = SpConst.CONTINUOUS_CS[defaultCorrPlotCSId];
         `);
 
         const corrPlotCsId = "invalid";
@@ -1126,9 +1168,9 @@ function api_corrPlotCS_fixInvalidValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCorrPlotCS(corrPlotCsId);
         inspect.restore();
-        assert.deepEqual(inspect.output, [ `Unknown correlation color scale: ${corrPlotCsId}\n` ]);
+        deepEqual(inspect.output, [ `Unknown correlation color scale: ${corrPlotCsId}\n` ]);
 
-        assert.equal(
+        equal(
             window.defaultCorrPlotCSId,
             window.scatterPlotMatrix.corrPlotCsId,
             `The default 'corrPlotCS' (${window.scatterPlotMatrix.corrPlotCsId}) is not as expected`
@@ -1148,8 +1190,8 @@ function api_continuousCS_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            continuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            continuousCsId = SpConst.CONTINUOUS_CS_IDS[6]; // "Rainbow"
         `);
 
         const config = {
@@ -1160,7 +1202,7 @@ function api_continuousCS_validValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setContinuousColorScale(window.continuousCsId);
         inspect.restore();
-        assert.deepEqual(inspect.output, []);
+        deepEqual(inspect.output, []);
     });
 }
 
@@ -1169,8 +1211,8 @@ function api_continuousCS_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultContinuousCsId = spm.SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultContinuousCsId = SpConst.CONTINUOUS_CS_IDS[0]; // "Viridis"
         `);
 
         const continuousCsId = "invalid";
@@ -1183,9 +1225,9 @@ function api_continuousCS_fixInvalidValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setContinuousColorScale(continuousCsId);
         inspect.restore();
-        assert.deepEqual(inspect.output, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
+        deepEqual(inspect.output, [ `Unknown continuous color scale: ${continuousCsId}\n` ]);
 
-        assert.equal(
+        equal(
             window.defaultContinuousCsId,
             window.scatterPlotMatrix.continuousCsId,
             `The default 'continuousCS' (${window.scatterPlotMatrix.continuousCsId}) is not as expected`
@@ -1202,9 +1244,9 @@ function api_categoricalCS_validValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            categoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
-            categoricalCs = spm.SpConst.CATEGORIAL_CS[categoricalCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            categoricalCsId = SpConst.CATEGORIAL_CS_IDS[4]; // "Set1"
+            categoricalCs = SpConst.CATEGORIAL_CS[categoricalCsId];
         `);
 
         const zAxisDim = window.data.columns[4]; // "variety"
@@ -1220,9 +1262,9 @@ function api_categoricalCS_validValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCategoricalColorScale(window.categoricalCsId);
         inspect.restore();
-        assert.deepEqual(inspect.output, []);
+        deepEqual(inspect.output, []);
 
-        assert.equal(
+        equal(
             window.categoricalCsId,
             window.scatterPlotMatrix.categoricalCsId,
             `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
@@ -1238,9 +1280,9 @@ function api_categoricalCS_fixInvalidValue() {
         const jsdom = await initIrisJsdom();
         const window = jsdom.window;
         window.eval(`
-            scatterPlotMatrix = new spm.ScatterPlotMatrix("mySPM", 1000, 1000);
-            defaultCategoricalCsId = spm.SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
-            categoricalCs = spm.SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
+            scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+            defaultCategoricalCsId = SpConst.CATEGORIAL_CS_IDS[0]; // "Category10"
+            categoricalCs = SpConst.CATEGORIAL_CS[defaultCategoricalCsId];
         `);
 
         const zAxisDim = window.data.columns[4]; // "variety"
@@ -1257,9 +1299,9 @@ function api_categoricalCS_fixInvalidValue() {
         const inspect = stderr.inspect();
         window.scatterPlotMatrix.setCategoricalColorScale(categoricalCsId);
         inspect.restore();
-        assert.deepEqual(inspect.output, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
+        deepEqual(inspect.output, [ `Unknown categorical color scale: ${categoricalCsId}\n` ]);
 
-        assert.equal(
+        equal(
             window.defaultCategoricalCsId,
             window.scatterPlotMatrix.categoricalCsId,
             `The 'categoricalCs' (${window.scatterPlotMatrix.categoricalCsId}) is not the provided one`
@@ -1278,11 +1320,11 @@ function generate(scatterPlotMatrix, config, expectedOutput) {
     const inspect = stderr.inspect();
     scatterPlotMatrix.generate(config);
     inspect.restore();
-    assert.deepEqual(inspect.output, expectedOutput);
+    deepEqual(inspect.output, expectedOutput);
 }
 
 function colorAssertion(window, actual, expected, message) {
-    assert.equal(
+    equal(
         window.d3.color(actual).formatHex(),
         window.d3.color(expected).formatHex(),
         message

@@ -1,5 +1,15 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { Column } from "./column";
+import { DistributionPlot } from "./distributionPlot";
+import { PointsPlot } from "./pointsPlot";
+import { RegressionPlot } from "./regressionPlot";
+import { ScatterPlot } from "./scatterPlot";
+import { SelectionPad } from "./selectionPad";
+import { SpConst, MspConfig, HlPointEvent, UpdateType, SpCutoffs } from "./spConst";
+import { SpData } from "./spData";
+import { Style } from "./style";
+import { VisibilityPad } from "./visibilityPad";
+
     export class MultipleScatterPlot {
         static readonly margin = { t: 15, r: 10, b: 0, l: 0 };
     
@@ -13,7 +23,6 @@ namespace spm {
     
         bindto: string;
     
-        // @ts-ignore
         spData: SpData;
     
         width = 900;
@@ -121,9 +130,8 @@ namespace spm {
     
         on<T extends EventTarget>(
             type: string,
-            callback: (this: T, ...args: any[]) => void
+            callback: (_this: T, ..._args: any[]) => void
         ) {
-            // @ts-ignore
             this.dispatch.on(type, callback);
         }
     
@@ -790,7 +798,7 @@ namespace spm {
         }
         
         getPlotConfig(): MspConfig {
-            const allDimensions = d3.keys(this.spData.sampleData[0]);
+            const allDimensions = Object.keys(this.spData.sampleData[0]);
             return {
                 data: [] as unknown as d3.DSVRowArray<string>,
                 rowLabels: this.spData.rowLabels,
@@ -822,4 +830,3 @@ namespace spm {
             };
         }
     }
-}

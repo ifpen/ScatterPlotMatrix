@@ -1,5 +1,12 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { PlotConfig, SpConst, UpdateType } from "./spConst";
+import { DistributionPlot } from "./distributionPlot";
+import { Style } from "./style";
+import { SpData } from "./spData";
+import { ExpFormat } from "./expFormat";
+import { ScatterPlot } from "./scatterPlot";
+import { Column } from "./column";
+
     export class DiagPlot {
         static readonly margin = { l: 60, r: 10, b: 50, t: 5 };
 
@@ -69,9 +76,10 @@ namespace spm {
 
         catColorScale: d3.ScaleOrdinal<number, string>;
 
+        // eslint-disable-next-line no-use-before-define
         brush: d3.BrushBehavior<DiagPlot> | null = null;
 
-        dblClickTimeout: NodeJS.Timeout | null = null;
+        dblClickTimeout: number | null = null;
 
         distribPlot: DistributionPlot | null = null;
 
@@ -106,11 +114,11 @@ namespace spm {
             this.zColumn = column;
         }
 
-        formatXValue(value: number | { valueOf(): number; }) {
+        formatXValue(value: number) {
             return this.xColumn.formatedValue(value);
         }
 
-        formatZValue(value: number | { valueOf(): number; }) {
+        formatZValue(value: number) {
             return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
         }
 
@@ -341,26 +349,24 @@ namespace spm {
             updateType: UpdateType,
             plotSelection: d3.Selection<SVGGElement, DiagPlot, d3.BaseType, unknown>
         ) {
-            const thisPlot = this;
-
             const spArea = plotSelection.select<SVGGElement>(".spArea");
 
             if (updateType & DiagPlot.INIT || !this.brush) {
                 this.brush = d3.brush<DiagPlot>()
                     // At the end of a brush gesture (such as on mouseup), apply an action according to 'mouseMode'
-                    .on("end", () => { 
-                        const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
-                        thisPlot.brushend(brushZone);
+                    .on("end", (event) => {
+                        const brushZone = event.selection;
+                        this.brushend(brushZone);
                     });
 
                 // Set brushable area
                 const xExtent = [
-                    thisPlot.xScale.range()[0],
-                    thisPlot.yScale.range()[1]
+                    this.xScale.range()[0],
+                    this.yScale.range()[1]
                 ] as [number, number];
                 const yExtent = [
-                    thisPlot.xScale.range()[1],
-                    thisPlot.yScale.range()[0]
+                    this.xScale.range()[1],
+                    this.yScale.range()[0]
                 ] as [number, number];
 
                 this.brush.extent([xExtent, yExtent]);
@@ -449,4 +455,3 @@ namespace spm {
             }
         }
     }
-}

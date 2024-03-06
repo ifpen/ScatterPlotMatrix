@@ -3,12 +3,10 @@
         "**/*"
     ],
     "compilerOptions": {
-        "allowUmdGlobalAccess": true,
         "allowJs": true,
         "checkJs": true,
         "target": "es2017",
-        "module": "none",
-        "outDir": "transpiled",
+        "module": "es6",
         "allowUnreachableCode": false,
         "allowUnusedLabels": false,
         "forceConsistentCasingInFileNames": true,
@@ -20,8 +18,6 @@
         "noUnusedParameters": true,
         "strictNullChecks": true,
         "suppressExcessPropertyErrors": false,
-        "suppressImplicitAnyIndexErrors": false,
-        "strict": true,
-        "outFile": "spm-msp.js"
+        "suppressImplicitAnyIndexErrors": false
     }
 }

@@ -1,16 +1,16 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <link rel="stylesheet" type="text/css" href="../htmlwidget/msp/inst/htmlwidgets/lib/multipleScatterPlot/multipleScatterPlot.css">
+        <link rel="stylesheet" type="text/css" href="../dist/multipleScatterPlot.css">
         <script src="https://d3js.org/d3.v5.js"></script>
-        <script src="../htmlwidget/msp/inst/htmlwidgets/lib/d3-regression/d3-regression.min.js"></script>
-        <script src="../htmlwidget/msp/inst/htmlwidgets/lib/multipleScatterPlot/spm-msp.js"></script>
     </head>
     
     <body>
         <div id="myMSP"></div>
     </body>
-    <script type="text/javascript">
+    <script type="module">
+        import ParallelPlot from "../dist/multipleScatterPlot.esm.js";
+
         const mtcarsCsv = `model,mpg,cyl,disp,hp,drat,wt,qsec,vs,am,gear,carb
 Mazda RX4,21,6,160,110,3.9,2.62,16.46,0,1,4,4
 Mazda RX4 Wag,21,6,160,110,3.9,2.875,17.02,0,1,4,4
@@ -52,6 +52,6 @@ Volvo 142E,21.4,4,121,109,4.11,2.78,18.6,1,1,4,2`
             categorical: [null, null, [4, 6, 8], null, null, null, null, null, [0, 1], [0, 1], [3, 4, 5], [1, 2, 3, 4, 5, 6, 7, 8]],
             controlWidgets: true
         }
-        new spm.MultipleScatterPlot("myMSP", 1000, 1000).generate(config);
+        new MultipleScatterPlot("myMSP", 1000, 1000).generate(config);
     </script>
 </html>

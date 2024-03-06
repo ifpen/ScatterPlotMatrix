@@ -1,5 +1,5 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+
     export class ExpFormat {
 
         static readonly NONBREAKING_SPACE = String.fromCharCode(0xA0);
@@ -36,11 +36,10 @@ namespace spm {
         }
 
         static format(value: number | { valueOf(): number; }) {
-            if (value > 1e3 || value < -1e3 || (value < 1e-3 && value > -1e-3)) {
+            if (value.valueOf() > 1e3 || value.valueOf() < -1e3 || (value.valueOf() < 1e-3 && value.valueOf() > -1e-3)) {
                 return ExpFormat.sToExp(ExpFormat.f2s(value));
             }
             return ExpFormat.f3f(value);
         }
 
     }
-}

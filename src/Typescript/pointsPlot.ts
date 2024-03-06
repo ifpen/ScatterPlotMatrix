@@ -1,5 +1,7 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { ScatterPlot } from "./scatterPlot";
+import { Row, SpConst } from "./spConst";
+
     export class PointsPlot {
         scatterPlot: ScatterPlot;
 
@@ -106,7 +108,7 @@ namespace spm {
                 return;
             }
 
-            const context2d = canvasNode.getContext("2d");
+            const context2d = canvasNode.getContext("2d", { willReadFrequently: true });
             if (!context2d) {
                 console.error("context2d is null")
                 return;
@@ -177,4 +179,3 @@ namespace spm {
         }
 
     }
-}

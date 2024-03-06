@@ -17,12 +17,12 @@ This `scatterPlotMatrix` R package was initially developped as part of the [Lagu
 - Clone the current repository: `git clone https://ifpen.gitlabfr.com/detocs/scatterplotmatrix.git`
 - Install scatterPlotMatrix: `R -e "install.packages('scatterplotmatrix/htmlwidget/spm/', repos = NULL, type = 'source')"`
 
-To generate `htmlwidget` files from source files, use gulp as follows:
+To generate `htmlwidget` files from source files:
 
 ``` sh
 cd scatterplotmatrix
 npm install
-gulp buildScatterPlotMatrix
+npm run build
 ```
 
 See [doc/devGuide.md](./doc/devGuide.md) for more information.

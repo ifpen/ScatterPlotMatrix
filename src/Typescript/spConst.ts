@@ -1,7 +1,9 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { ScatterPlot } from "./scatterPlot";
+import { PlotProperties, Style } from "./style";
+
     export class SpConst {
-        static readonly CONTINUOUS_CS: Record<string, (t: number) => string> = {
+        static readonly CONTINUOUS_CS: Record<string, (_t: number) => string> = {
             // From d3-scale.
             Viridis: d3.interpolateViridis,
             Inferno: d3.interpolateInferno,
@@ -79,6 +81,24 @@ namespace spm {
         static readonly CAT_RATIO = 4;
     }
 
+    export type SlidersPosition = {
+        dimCount?: number;
+        xStartingDimIndex?: number;
+        yStartingDimIndex?: number;
+    };
+
+    /** [min, max] */
+    export type Cutoff = [number, number];
+
+    /** [xCutoff, yCutoff] */
+    export type XYCutoff = [Cutoff | null, Cutoff | null];
+
+    export type SpCutoffs = {
+        xDim: string
+        yDim: string
+        xyCutoffs: XYCutoff[]
+    }
+
     export type SpmConfig = {
         data: d3.DSVRowArray<string>;
         rowLabels: string[] | null | undefined;
@@ -98,13 +118,7 @@ namespace spm {
         controlWidgets: boolean | null | undefined;
         cssRules: Record<string, string | string[]> | null | undefined;
         plotProperties: PlotProperties;
-        slidersPosition: SlidersPosition;
-    };
-
-    export type SlidersPosition = {
-        dimCount: number;
-        xStartingDimIndex: number;
-        yStartingDimIndex: number;
+        slidersPosition: SlidersPosition | null | undefined;
     };
 
     export type MspConfig = {
@@ -159,18 +173,6 @@ namespace spm {
 
     export type UpdateType = number;
 
-    /** [min, max] */
-    export type Cutoff = [number, number];
-
-    /** [xCutoff, yCutoff] */
-    export type XYCutoff = [Cutoff | null, Cutoff | null];
-
-    export type SpCutoffs = {
-        xDim: string
-        yDim: string
-        xyCutoffs: XYCutoff[]
-    }
-
     /** [[left, top][right, bottom]] */
     export type BrushSelection = [[number, number], [number, number]];
 
@@ -184,4 +186,3 @@ namespace spm {
         rowIndex: number | null,
         scatterPlot: ScatterPlot
     };
-}

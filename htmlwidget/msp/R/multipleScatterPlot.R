@@ -267,13 +267,11 @@ checkMspArgs <- function(args) {
                     checkXAxisDim(
                       checkYAxisDim(
                         checkZAxisDim(
-                          checkColumnLabels(
-                            checkInputColumns(
-                              checkCutoffs(
-                                checkKeptColumns(
-                                  checkCategorical(
-                                    checkData(args)
-                                  )
+                          checkInputColumns(
+                            checkCutoffs(
+                              checkKeptColumns(
+                                checkCategorical(
+                                  checkData(args)
                                 )
                               )
                             )
@@ -460,14 +458,6 @@ checkRegressionType <- function(args) {
       message(paste("regressionType:", args$regressionType, "must be one of:", toString(0:3)))
       args["regressionType"] <- 0
     }
-  }
-  return(args)
-}
-
-checkRotateTitle <- function(args) {
-  if (!is.logical(args$rotateTitle)) {
-    message("'rotateTitle' must be of logical type")
-    args["rotateTitle"] <- FALSE
   }
   return(args)
 }

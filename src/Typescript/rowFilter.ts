@@ -1,5 +1,5 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import { XYCutoff, Row } from "./spConst";
+
     export class RowFilter {
         xDim: string;
 
@@ -30,4 +30,3 @@ namespace spm {
             return true;
         }
     }
-}

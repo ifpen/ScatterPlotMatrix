@@ -1,5 +1,11 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { Column } from "./column";
+import { Filtering, RepType } from "./distributionPlot";
+import { ExpFormat } from "./expFormat";
+import { RegressionData, LinearRegression } from "./regressionData";
+import { ScatterPlot } from "./scatterPlot";
+import { SpConst, UpdateType, Row } from "./spConst";
+
     export class RegressionPlot {
         static readonly NO_FILTER: Filtering = 0;
 
@@ -137,11 +143,13 @@ namespace spm {
                 .attr("x2", data => thisPlot.linearRegressionX2(data, filtering))
                 .attr("y1", data => thisPlot.linearRegressionY1(data, filtering))
                 .attr("y2", data => thisPlot.linearRegressionY2(data, filtering))
-                .on("mouseover", function(regressionData: RegressionData, i: number) {
+                .on("mouseover", function(_event, regressionData) {
+                    const i = dataList.indexOf(regressionData);
                     thisPlot.mouseoverLinear(this, regressionData, i, filtering);
                 })
-                .on("mouseout", function(_data, i) {
+                .on("mouseout", function(_event, regressionData) {
                     if (thisPlot.scatterPlot.mouseMode === SpConst.tooltipMouse.key) {
+                        const i = dataList.indexOf(regressionData);
                         d3.select(thisPlot.scatterPlot.bindto + " .mspTooltip").style("display", "none");
                         d3.select(this).attr("stroke", () => thisPlot.strokeColor(i, filtering));
                     }
@@ -294,11 +302,13 @@ namespace spm {
                         .y(d => thisPlot.yScale(d[1]));
                     return lineGenerator(loessRegression);
                 })
-                .on("mouseover", function(regressionData: RegressionData, i: number) {
+                .on("mouseover", function(_event, regressionData) {
+                    const i = dataList.indexOf(regressionData);
                     thisPlot.mouseoverLoess(this, regressionData, i, filtering);
                 })
-                .on("mouseout", function(_data, i) {
+                .on("mouseout", function(_event, regressionData) {
                     if (thisPlot.scatterPlot.mouseMode === SpConst.tooltipMouse.key) {
+                        const i = dataList.indexOf(regressionData);
                         d3.select(thisPlot.scatterPlot.bindto + " .mspTooltip").style("display", "none");
                         d3.select(this).attr("stroke", () => thisPlot.strokeColor(i, filtering));
                     }
@@ -404,4 +414,3 @@ namespace spm {
         }
 
     }
-}

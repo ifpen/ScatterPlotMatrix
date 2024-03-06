@@ -1,9 +1,11 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { MultipleScatterPlot } from "./multipleScatterPlot";
+import { ScatterPlot } from "./scatterPlot";
+
     export class SelectionPad {
         static readonly spSize = 60;
 
-        static readonly spMargin = 1;;
+        static readonly spMargin = 1;
 
         msp: MultipleScatterPlot;
 
@@ -65,13 +67,13 @@ namespace spm {
                 .on("mouseout", function () {
                     d3.select(this).attr("fill-opacity", 0.8);
                 })
-                .on("click", function (plot) {
-                    thisPad.click(plot);
+                .on("click", function (event, plot) {
+                    thisPad.click(event, plot);
                 });
             return this;
         }
 
-        private click(plot: ScatterPlot) {
+        private click(event: MouseEvent, plot: ScatterPlot) {
             const thisPad = this;
 
             let selectionPad = d3.select("#selectionPad");
@@ -81,23 +83,21 @@ namespace spm {
             const svg = selectionPad.select("svg");
 
             const plotIndex = plot.index;
-            if (d3.event.ctrlKey && d3.event.shiftKey && this.lastSelectedPlotIndex !== -1) {
-                // @ts-ignore
+            if (event.ctrlKey && event.shiftKey && this.lastSelectedPlotIndex !== -1) {
                 const range =
                     plotIndex < this.lastSelectedPlotIndex
                         ? d3.range(plotIndex, this.lastSelectedPlotIndex + 1)
                         : d3.range(this.lastSelectedPlotIndex, plotIndex + 1);
                 this.addSelection(range);
                 this.lastSelectedPlotIndex = plotIndex;
-            } else if (d3.event.shiftKey && this.lastSelectedPlotIndex !== -1) {
-                // @ts-ignore
+            } else if (event.shiftKey && this.lastSelectedPlotIndex !== -1) {
                 const range =
                     plotIndex < this.lastSelectedPlotIndex
                         ? d3.range(plotIndex, this.lastSelectedPlotIndex + 1)
                         : d3.range(this.lastSelectedPlotIndex, plotIndex + 1);
                 this.setSelection(range);
                 this.lastSelectedPlotIndex = plotIndex;
-            } else if (d3.event.ctrlKey) {
+            } else if (event.ctrlKey) {
                 if (this.selectedPlots.has(plot)) {
                     this.lastSelectedPlotIndex = -1;
                     this.removeSelection([plotIndex]);
@@ -178,7 +178,7 @@ namespace spm {
             if (zAxisSelectNode) {
                 const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
                 if (selectedIndex === -1) {
-                    const allDimensions = d3.keys(this.msp.spData.sampleData[0]);
+                    const allDimensions = Object.keys(this.msp.spData.sampleData[0]);
                     if (allDimensions.indexOf(dim) === -1) {
                         console.error("Dim of Z axis not found => selectedIndex cannot be updated");
                     }
@@ -277,4 +277,3 @@ namespace spm {
         }
 
     }
-}

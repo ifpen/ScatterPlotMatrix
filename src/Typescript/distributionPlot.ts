@@ -1,5 +1,29 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { Orientation, SpConst, UpdateType } from "./spConst";
+import { DistributionData } from "./distributionData";
+import { Column } from "./column";
+import { Style } from "./style";
+import { RegressionPlot } from "./regressionPlot";
+import { ExpFormat } from "./expFormat";
+import { SpData } from "./spData";
+
+export type RepType = number;
+
+export type Filtering = number;
+
+export type CatDescription = {
+    column: Column, 
+    catIndex: number
+};
+
+type DpConfig = {
+    bindto: string;
+    orientation: Orientation;
+    mouseMode: string;
+    categoricalCsId: string;
+    distribType: number;
+    style: Style
+};
     export class DistributionPlot {
 
         static readonly HOR: Orientation = "Horizontal";
@@ -301,10 +325,11 @@ namespace spm {
 
                 densPath
                     // eslint-disable-next-line max-lines-per-function
-                    .on("mouseover", function(data, dataIndex) {
+                    .on("mouseover", function(_event, data) {
                         if (thisPlot.mouseMode !== SpConst.tooltipMouse.key) {
                             return;
                         }
+                        const dataIndex = densPath.nodes().indexOf(this);
                         d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering, 3));
                         thisPlot.pdfDisplay(filtering, dataIndex, false);
                 
@@ -357,8 +382,9 @@ namespace spm {
                         }
                     
                     })
-                    .on("mouseout", function(_data, dataIndex) {
+                    .on("mouseout", function(_event) {
                         if (thisPlot.mouseMode === SpConst.tooltipMouse.key) {
+                            const dataIndex = densPath.nodes().indexOf(this);
                             d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering));
                             thisPlot.pdfDisplay(filtering, dataIndex, true);
                             d3.select(thisPlot.bindto + " .mspTooltip").style("display", "none");
@@ -594,7 +620,7 @@ namespace spm {
 
                 binRect
                     // eslint-disable-next-line max-lines-per-function
-                    .on("mouseover", function(bin, binIndex) {
+                    .on("mouseover", function(_event, bin) {
                         if (thisPlot.mouseMode !== SpConst.tooltipMouse.key) {
                             return;
                         }
@@ -653,6 +679,7 @@ namespace spm {
                                 tooltip.append("div").html("where zaxis undefined = undefined");
                             }
                         }
+                        const binIndex = binRect.nodes().indexOf(this);
                         const uncutBins = data.uncutBins;
                         const cutInfo = uncutBins 
                             ? `(${uncutBins[binIndex].length - bin.length} filtered points)` 
@@ -737,22 +764,3 @@ namespace spm {
             return domain1[0] === domain2[0] && domain1[1] === domain2[1];
         }
     }
-
-    export type RepType = number;
-
-    export type Filtering = number;
-
-    export type CatDescription = {
-        column: Column, 
-        catIndex: number
-    };
-
-    type DpConfig = {
-        bindto: string;
-        orientation: Orientation;
-        mouseMode: string;
-        categoricalCsId: string;
-        distribType: number;
-        style: Style
-    };
-}

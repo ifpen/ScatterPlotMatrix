@@ -1,9 +1,11 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { MultipleScatterPlot } from "./multipleScatterPlot";
+import { ScatterPlot } from "./scatterPlot";
+
     export class VisibilityPad {
         static readonly vpSize = 60;
 
-        static readonly vpMargin = 1;;
+        static readonly vpMargin = 1;
 
         msp: MultipleScatterPlot;
 
@@ -69,7 +71,7 @@ namespace spm {
                     d3.select(this).attr("fill-opacity", 0.8);
                     d3.selectAll(thisPad.msp.bindto + " .scatterNumber").style("display", "none");
                 })
-                .on("click", function (plot) {
+                .on("click", function (_event, plot) {
                     const visible = thisPad.toogleVisibility(plot);
                     d3.select(this).style("fill", visible ? "steelblue" : "#999");
                     thisPad.displayedPlotsChange();
@@ -129,4 +131,3 @@ namespace spm {
         }
 
     }
-}

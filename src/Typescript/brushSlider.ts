@@ -1,5 +1,6 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { ScatterPlotMatrix } from "./scatterPlotMatrix";
+
     export class BrushSlider {
 
         xOriented: boolean = false;
@@ -145,10 +146,7 @@ namespace spm {
 
         private mouseDown(mouse: [number, number]) {
             const dimIndex = this.dimIndexScaleInvertFn(mouse[this.xOriented ? 0 : 1]);
-            if (dimIndex) {
-                this.centerBrush(dimIndex, true);
-                d3.event.stopPropagation();
-            }
+            this.centerBrush(dimIndex, true);
         }
 
         private mouseMove(mouse: [number, number]) {
@@ -193,7 +191,6 @@ namespace spm {
         }
         
         private createBrush() {
-            const thisBS = this;
             this.inSelectionDrag = false;
 
             d3.select<SVGGElement, any>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g")
@@ -202,63 +199,58 @@ namespace spm {
                 .call(this.brushBehavior())
                 // Listen mouve events of 'overlay' group to center brush (if clicked) or show a tooltip
                 .call(g => g.select(".overlay")
-                        // @ts-ignore
-                        .on("mousedown touchstart", function() { thisBS.mouseDown(d3.mouse(this)); })
-                        // @ts-ignore
-                        .on("mousemove", function() { thisBS.mouseMove(d3.mouse(this)); })
-                        // @ts-ignore
-                        .on("mouseout", function() { thisBS.mouseExit(d3.mouse(this)); })
+                        .on("mousedown touchstart", (event) => { this.mouseDown(d3.pointer(event)); event.stopPropagation(); })
+                        .on("mousemove", (event) => { this.mouseMove(d3.pointer(event)); })
+                        .on("mouseout", () => { this.mouseExit(); })
                 )
                 // Listen mouve events of 'selection' group to update 'drag' flag
                 .call(g => g.select(".selection")
-                        .on("mousedown", function() { thisBS.inSelectionDrag = true; })
-                        .on("mouseup", function() { thisBS.inSelectionDrag = false; })
+                        .on("mousedown", () => { this.inSelectionDrag = true; })
+                        .on("mouseup", () => { this.inSelectionDrag = false; })
                 );
         }
 
         private brushBehavior() {
-            const thisBS = this;
-
             return this.buildBrushBehavior()
                 .handleSize(4)
                 // Set brushable area
                 .extent(this.xOriented
                     ? [
                         [0, -10],
-                        [thisBS.scatterPlotMatrix.width, 10]
+                        [this.scatterPlotMatrix.width, 10]
                     ]
                     : [
                         [-10, 0],
-                        [10, thisBS.scatterPlotMatrix.height]
+                        [10, this.scatterPlotMatrix.height]
                     ]
                 )
                 // When the brush moves (such as on mousemove), brush is dragged or a brush bound is moved
-                .on("brush", function() {
-                    const selection = d3.event.selection as [number, number];
-                    if (thisBS.inSelectionDrag) {
+                .on("brush", (event) => {
+                    const selection = event.selection;
+                    if (this.inSelectionDrag) {
                         // if brush is dragged, use 'centerBrush' to keep unchanged the number of selected columns
                         const brushCenter = (selection[0] + selection[1]) / 2.0;
-                        const centerIndex = thisBS.dimIndexScaleInvertFn(brushCenter);
+                        const centerIndex = this.dimIndexScaleInvertFn(brushCenter);
                         if (centerIndex) {
-                            thisBS.centerBrush(centerIndex, false);
+                            this.centerBrush(centerIndex, false);
                         }
                     } else {
-                        const begin = thisBS.dimIndexScaleInvertFn(selection[0]);
-                        const end = thisBS.dimIndexScaleInvertFn(selection[1]);
+                        const begin = this.dimIndexScaleInvertFn(selection[0]);
+                        const end = this.dimIndexScaleInvertFn(selection[1]);
                         if (
-                            begin !== thisBS.startingDimIndex() || 
-                            end !== thisBS.startingDimIndex() + thisBS.scatterPlotMatrix.visibleDimCount - 1
+                            begin !== this.startingDimIndex() || 
+                            end !== this.startingDimIndex() + this.scatterPlotMatrix.visibleDimCount - 1
                         ) {
-                            thisBS.scatterPlotMatrix.updateVisibleDimensions(begin, end, thisBS.xOriented);
+                            this.scatterPlotMatrix.updateVisibleDimensions(begin, end, this.xOriented);
                         }
                     }
-                    thisBS.adjustOtherBrushSelection();
+                    this.adjustOtherBrushSelection();
                 })
                 // At the end of a brush gesture (such as on mouseup), adjust brush selection
-                .on("end", function() {
-                    thisBS.inSelectionDrag = false;
-                    thisBS.adjustBrushSelection();
-                    thisBS.adjustOtherBrushSelection();
+                .on("end", () => {
+                    this.inSelectionDrag = false;
+                    this.adjustBrushSelection();
+                    this.adjustOtherBrushSelection();
                 });
         }
 
@@ -267,8 +259,8 @@ namespace spm {
             d3.select<SVGGElement, any>(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .brushDim`).call(
                 this.buildBrushBehavior().move, 
                 [
-                    this.dimIndexScale(this.startingDimIndex()), 
-                    this.dimIndexScale(this.startingDimIndex() + this.scatterPlotMatrix.visibleDimCount - 1)
+                    this.dimIndexScale(this.startingDimIndex()) as number, 
+                    this.dimIndexScale(this.startingDimIndex() + this.scatterPlotMatrix.visibleDimCount - 1) as number
                 ]
             );
         }
@@ -281,8 +273,8 @@ namespace spm {
             d3.select<SVGGElement, any>(`${this.scatterPlotMatrix.bindto} .${otherSlideClass} .brushDim`).call(
                 otherBrushBehavior.move, 
                 [
-                    this.dimIndexScale(this.scatterPlotMatrix.brushSlidersLinked ? this.startingDimIndex() : otherVisibleDimIndex), 
-                    this.dimIndexScale(otherVisibleDimIndex + this.scatterPlotMatrix.visibleDimCount - 1)
+                    this.dimIndexScale(this.scatterPlotMatrix.brushSlidersLinked ? this.startingDimIndex() : otherVisibleDimIndex) as number, 
+                    this.dimIndexScale(otherVisibleDimIndex + this.scatterPlotMatrix.visibleDimCount - 1) as number
                 ]
             );
         }
@@ -299,4 +291,3 @@ namespace spm {
             return this.xOriented ? d3.brushX<any>() : d3.brushY<any>();
         }
     }
-}

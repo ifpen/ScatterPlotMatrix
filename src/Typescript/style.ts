@@ -1,5 +1,20 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+
+export type PointPlotProperties = {
+    radius: number;
+    alpha: number;
+};
+
+export type RegressionPlotProperties = {
+    strokeWidth: number;
+};
+
+export type PlotProperties = {
+    noCatColor: string;
+    watermarkColor: string;
+    point: PointPlotProperties;
+    regression: RegressionPlotProperties;
+};
     export class Style {
 
         bindto: string;
@@ -142,20 +157,3 @@ namespace spm {
             }
         }
     }
-
-    export type PointPlotProperties = {
-        radius: number;
-        alpha: number;
-    };
-
-    export type RegressionPlotProperties = {
-        strokeWidth: number;
-    };
-
-    export type PlotProperties = {
-        noCatColor: string;
-        watermarkColor: string;
-        point: spm.PointPlotProperties;
-        regression: spm.RegressionPlotProperties;
-    };
-}

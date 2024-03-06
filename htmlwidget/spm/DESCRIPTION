@@ -1,6 +1,6 @@
 Package: scatterPlotMatrix
 Title: 'Htmlwidget' for a Scatter Plot Matrix
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person("Mike", "Bostock", role = c("aut", "cph"), comment = "d3.js library in htmlwidgets/lib, http://d3js.org"),
     person("David", "Chazalviel", email = "david.chazalviel@club-internet.fr", role = c("aut", "cre")),
@@ -13,7 +13,7 @@ Depends: R (>= 3.5.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: false
-RoxygenNote: 7.1.2
+RoxygenNote: 7.2.3
 Imports: htmlwidgets
 Suggests: 
     testthat,

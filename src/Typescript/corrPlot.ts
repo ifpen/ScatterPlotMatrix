@@ -1,5 +1,20 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { SpData } from "./spData";
+import { Column } from "./column";
+import { PlotConfig, SpConst, UpdateType } from "./spConst";
+import { ExpFormat } from "./expFormat";
+import { Style } from "./style";
+
+type CorrValues = {
+    label: string;
+    catIndex: number;
+    clazz: string;
+    children: CorrValues[];
+    value: number;
+    pointsCount: number;
+    keptCount: number;
+}
+
     export class CorrPlot {
         
         static readonly EMPTY_REP: string = "Empty";
@@ -80,22 +95,20 @@ namespace spm {
             this.zColumn = column;
         }
 
-        formatXValue(value: number | { valueOf(): number; }) {
+        formatXValue(value: number) {
             return this.xColumn.formatedValue(value);
         }
 
-        formatYValue(value: number | { valueOf(): number; }) {
+        formatYValue(value: number) {
             return this.yColumn.formatedValue(value);
         }
 
-        formatZValue(value: number | { valueOf(): number; }) {
+        formatZValue(value: number) {
             return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
         }
 
         // eslint-disable-next-line max-lines-per-function
         draw(updateType: UpdateType) {
-            const thisPlot = this;
-
             const plotSelection = this.plotSelection();
 
             plotSelection.select(".corrPlotArea").remove();
@@ -114,14 +127,14 @@ namespace spm {
                 .attr("class", "cpBorder")
                 .attr("width", this.width - CorrPlot.padding.r)
                 .attr("height", this.height - CorrPlot.padding.t)
-                .on("mouseover", function() {
-                    thisPlot.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, thisPlot);
+                .on("mouseover", () => {
+                    this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
                 })
-                .on("mouseout", function() {
-                    const coord = d3.mouse(this);
-                    if (coord[0] < 0 || coord[0] > thisPlot.width 
-                    || coord[1] < 0 || coord[0] > thisPlot.width) {
-                        thisPlot.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, null);
+                .on("mouseout", (event) => {
+                    const coord = d3.pointer(event);
+                    if (coord[0] < 0 || coord[0] > this.width 
+                    || coord[1] < 0 || coord[0] > this.width) {
+                        this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, null);
                     }
                 })
 
@@ -646,14 +659,3 @@ namespace spm {
                 return isFinite(answer) ? answer : NaN;
         }
     }
-
-    type CorrValues = {
-        label: string;
-        catIndex: number;
-        clazz: string;
-        children: CorrValues[];
-        value: number;
-        pointsCount: number;
-        keptCount: number;
-    }
-}

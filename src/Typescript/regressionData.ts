@@ -1,12 +1,18 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+// @ts-ignore
+import * as d3 from "../../node_modules/d3-regression/dist/d3-regression.esm";
+import { RegressionPlot } from "./regressionPlot";
+import { Row } from "./spConst";
+
+export type LinearRegression = [number, number][] &{
+    rSquared: number
+};
     export class RegressionData {
 
         static readonly bandwidth = 0.75;
 
         plot: RegressionPlot;
 
-        zFilter?: (row: Row) => boolean;
+        zFilter?: (_row: Row) => boolean;
 
         uncutLinearRegression: LinearRegression | null = null;
 
@@ -16,7 +22,7 @@ namespace spm {
 
         cutLoessRegression: [number, number][] | null = null;
 
-        constructor(regressionPlot: RegressionPlot, zFilter?: (row: Row) => boolean) {
+        constructor(regressionPlot: RegressionPlot, zFilter?: (_row: Row) => boolean) {
             this.plot = regressionPlot;
             this.zFilter = zFilter;
         }
@@ -64,8 +70,3 @@ namespace spm {
             return this.zFilter ? data.filter(this.zFilter) : data;
         }
     }
-
-    export type LinearRegression = [number, number][] &{
-        rSquared: number
-    };
-}

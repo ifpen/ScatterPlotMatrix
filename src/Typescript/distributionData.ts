@@ -1,5 +1,7 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { CatDescription, DistributionPlot } from "./distributionPlot";
+import { Row, SpConst } from "./spConst";
+
     export class DistributionData {
 
         plot: DistributionPlot;
@@ -139,7 +141,7 @@ namespace spm {
                 ? d3.range(SpConst.CAT_RATIO * this.plot.column.categories.length)
                     .map(t => (t - 0.5) / SpConst.CAT_RATIO)
                 : this.equiDepthThresholds(domain[0], domain[1], false);
-            const bins = d3.histogram<number, number>()
+            const bins = d3.bin<number, number>()
                 .domain(domain)
                 .thresholds(thresholds)(data);
             const binMax = d3.max(bins, bin => bin.length);
@@ -174,7 +176,7 @@ namespace spm {
             return this;
         }
 
-        private static kde(kernel: (t: number) => number, thresholds: number[], data: ArrayLike<number>) {
+        private static kde(kernel: (_t: number) => number, thresholds: number[], data: number[]) {
             return thresholds.map(t => [t, d3.mean(data, d => kernel(t - d))]);
         }
 
@@ -185,4 +187,3 @@ namespace spm {
             }
         }
     }
-}

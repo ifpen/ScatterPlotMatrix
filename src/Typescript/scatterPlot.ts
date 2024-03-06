@@ -1,5 +1,14 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { Column } from "./column";
+import { DistributionPlot } from "./distributionPlot";
+import { MultiBrush } from "./multiBrush";
+import { PointsPlot } from "./pointsPlot";
+import { RegressionData } from "./regressionData";
+import { RegressionPlot } from "./regressionPlot";
+import { UpdateType, PlotConfig, SpConst, HlPointEvent, Row, XYCutoff, BrushSelection } from "./spConst";
+import { SpData } from "./spData";
+import { Style } from "./style";
+
     export class ScatterPlot {
         static readonly padding = { r: 10, t: 10 };
         static readonly DISTRIB_RATIO = 0.15;
@@ -85,9 +94,10 @@ namespace spm {
 
         catColorScale: d3.ScaleOrdinal<number, string>;
 
+        // eslint-disable-next-line no-use-before-define
         zoomBrush: d3.BrushBehavior<ScatterPlot> | null = null;
 
-        dblClickTimeout: NodeJS.Timeout | null = null;
+        dblClickTimeout: number | null = null;
 
         regressionPlot: RegressionPlot | null = null;
 
@@ -152,15 +162,15 @@ namespace spm {
             this.zColumn = column;
         }
 
-        formatXValue(value: number | { valueOf(): number; }) {
+        formatXValue(value: number) {
             return this.xColumn.formatedValue(value);
         }
 
-        formatYValue(value: number | { valueOf(): number; }) {
+        formatYValue(value: number) {
             return this.yColumn.formatedValue(value);
         }
 
-        formatZValue(value: number | { valueOf(): number; }) {
+        formatZValue(value: number) {
             return this.zColumn === null ? "No Z axis" : this.zColumn.formatedValue(value);
         }
 
@@ -200,16 +210,16 @@ namespace spm {
                     .attr("height", yScaleRange[0] - yScaleRange[1])
                     .attr("fill", "none")
                     .attr("pointer-events", "fill")
-                    .on("mousemove", function(plot) {
-                        plot.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, plot);
-                        plot.canvasMousemove(d3.mouse(this));
+                    .on("mousemove", (event) => {
+                        this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, this);
+                        this.canvasMousemove(d3.pointer(event));
                     })
-                    .on("mouseout", function(plot) {
-                        plot.canvasMouseout();
-                        const coord = d3.mouse(this);
+                    .on("mouseout", (event) => {
+                        this.canvasMouseout();
+                        const coord = d3.pointer(event);
                         if (coord[0] < xScaleRange[0] || coord[0] > xScaleRange[1] 
                             || coord[1] < yScaleRange[1] || coord[0] > yScaleRange[0]) {
-                                plot.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, null);
+                                this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, null);
                         }
                     });
 
@@ -231,7 +241,7 @@ namespace spm {
                 const thisPlot = this;
                 this.spData.on(SpData.HL_POINT_EVENT + "." + this.index, function(hlEvent) {
                     if (thisPlot.plotSelection().size() !== 0) {
-                        thisPlot.hlPoint(thisPlot.plotSelection(), hlEvent);
+                        thisPlot.hlPoint(thisPlot.plotSelection(), hlEvent as HlPointEvent);
                     }
                 });
                 
@@ -952,8 +962,8 @@ namespace spm {
 
             this.zoomBrush = d3.brush<ScatterPlot>()
                 // At the end of a brush gesture (such as on mouseup), apply zoom action if 'mouseMode' is 'zoom'
-                .on("end", () => { 
-                    const brushZone = d3.event.selection as [[number, number], [number, number]] | null;
+                .on("end", (event) => { 
+                    const brushZone = event.selection;
                     thisPlot.applyZoom(brushZone);
                 });
 
@@ -1174,7 +1184,7 @@ namespace spm {
                 return;
             }
 
-            const context2d = canvasNode.getContext("2d");
+            const context2d = canvasNode.getContext("2d", { willReadFrequently: true });
             if (!context2d) {
                 console.error("context2d is null")
                 return;
@@ -1196,7 +1206,7 @@ namespace spm {
                 return;
             }
 
-            const context2d = canvasNode.getContext("2d");
+            const context2d = canvasNode.getContext("2d", { willReadFrequently: true });
             if (!context2d) {
                 console.error("context2d is null")
                 return;
@@ -1221,4 +1231,3 @@ namespace spm {
             this.spData.dispatchHlPointEvent({ rowIndex: null, scatterPlot: this });
         }
     }
-}

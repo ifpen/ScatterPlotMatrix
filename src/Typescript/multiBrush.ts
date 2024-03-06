@@ -1,5 +1,7 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { ScatterPlot } from "./scatterPlot";
+import { BrushDef, BrushSelection, XYCutoff } from "./spConst";
+
     export class MultiBrush {
         // Keep the actual d3-brush functions and their IDs in a list
         brushDefList: BrushDef[] = [];
@@ -185,4 +187,3 @@ namespace spm {
             this.applyDataJoin();
         }
     }
-}

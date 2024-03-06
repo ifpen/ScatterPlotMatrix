@@ -1,5 +1,8 @@
-// eslint-disable-next-line no-unused-vars
-namespace spm {
+import * as d3 from "d3";
+import { Column } from "./column";
+import { RowFilter } from "./rowFilter";
+import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPointEvent } from "./spConst";
+
     export class SpData {
         static readonly ROW_FILTER_EVENT = "rowFilterEvent";
 
@@ -75,7 +78,7 @@ namespace spm {
             }
 
             // Build 'Column' instances and init jitter values
-            const allDimensions = d3.keys(this.sampleData[0]);
+            const allDimensions = Object.keys(this.sampleData[0]);
             const nanColumns = allDimensions.map(dim => this.sampleData.every(row => isNaN(row[dim])))
 
             this.dimensions = allDimensions.filter(
@@ -110,7 +113,7 @@ namespace spm {
             }
 
             if (typeof config.data.columns === "undefined") {
-                config.data.columns = d3.keys(config.data[0]);
+                config.data.columns = Object.keys(config.data[0]);
             }
         }
 
@@ -162,7 +165,7 @@ namespace spm {
         private checkCutoffs(cutoffs: SpCutoffs[] | null | undefined) {
             if (cutoffs) {
                 if (Array.isArray(cutoffs)) {
-                    const allDimensions = d3.keys(this.sampleData[0]);
+                    const allDimensions = Object.keys(this.sampleData[0]);
                     for (let spcIndex = 0; spcIndex < cutoffs.length; spcIndex++) {
                         const spCutoffs = cutoffs[spcIndex];
                         if (typeof spCutoffs.xDim === "undefined") {
@@ -289,12 +292,12 @@ namespace spm {
             this.dispatch.call(SpData.HL_POINT_EVENT, undefined, hlPointEvent);
         }
 
-        on<T extends EventTarget>(
-            type: string,
-            callback: ((this: T, ...args: any[]) => void) | null
+        on(
+            typenames: string,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            callback: ((_this: object, ..._args: any[]) => void) | null
         ) {
-            // @ts-ignore
-            this.dispatch.on(type, callback);
+            this.dispatch.on(typenames, callback);
         }
 
         setCutoffs(spCutoffsList: SpCutoffs[] | null) {
@@ -388,4 +391,3 @@ namespace spm {
                 });
         }
     }
-}
