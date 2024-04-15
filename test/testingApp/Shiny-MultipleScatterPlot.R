@@ -1,5 +1,6 @@
 library(shiny)
 library(shinyjs)
+library(shinyBS)
 # To unload 'multipleScatterPlot' (only useful for development),
 # use: \code{detach("package:multipleScatterPlot", unload=TRUE)}
 library(multipleScatterPlot)
@@ -21,191 +22,196 @@ ui <- fluidPage(
   ),
   # Populate with some widgets
   titlePanel("MultiScatterPlot"),
-  wellPanel(
-    fluidRow(
-      column(
-        2,
-        tags$div(
-          em("'data' argument"),
-          numericInput("sampleSize", "Sample Size:", "1000")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'data' argument"),
-          numericInput("columnCount", "Column Count:", "12")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'columnLabels' argument"),
-          checkboxInput("columnLabelsCB", "Provide labels to use in place of column names", FALSE)
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'inputColumns' argument"),
-          selectInput(
-            "inputColumnsSelect",
-            "Input Columns:",
-            choices = list("All" = 1, "Odd" = 2, "Even" = 3),
-            selected = "All"
+  br(),
+  bsCollapse(
+    bsCollapsePanel(
+      "Arguments",
+      style = "primary",
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            em("'data' argument"),
+            numericInput("sampleSize", "Sample Size:", "1000")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'data' argument"),
+            numericInput("columnCount", "Column Count:", "12")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'columnLabels' argument"),
+            checkboxInput("columnLabelsCB", "Provide labels to use in place of column names", FALSE)
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'inputColumns' argument"),
+            selectInput(
+              "inputColumnsSelect",
+              "Input Columns:",
+              choices = list("All" = 1, "Odd" = 2, "Even" = 3),
+              selected = "All"
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'categorical' argument"),
+            selectInput(
+              "categoricalColumnsSelect",
+              "Categorical Columns:",
+              choices = list("1/3" = 3, "1/4" = 4),
+              selected = "1/3"
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'keptColumns' argument"),
+            selectInput(
+              "colSelect",
+              "Available Columns:",
+              choices = list("All" = 1, "Odd" = 2, "Even" = 3),
+              selected = "All"
+            )
           )
         )
       ),
-      column(
-        2,
-        tags$div(
-          em("'categorical' argument"),
-          selectInput(
-            "categoricalColumnsSelect",
-            "Categorical Columns:",
-            choices = list("1/3" = 3, "1/4" = 4),
-            selected = "1/3"
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            em("'distribType' argument"),
+            selectInput(
+              "distribType",
+              "Distribution Representation:",
+              choices = list("Histogram" = 2, "Density Plot" = 1),
+              selected = 2
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'regressionType' argument"),
+            checkboxInput("linearRegressionCB", "Linear Regression", FALSE)
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'regressionType' argument"),
+            checkboxInput("loessCB", "Local Polynomial Regression", FALSE)
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'continuousCS' argument"),
+            selectInput(
+              "continuousCsSelect",
+              "Continuous Color Scale:",
+              choices = list(
+                "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma",
+                "Warm" = "Warm", "Cool" = "Cool", "Rainbow" = "Rainbow",
+                "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens",
+                "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds",
+                "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd",
+                "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu",
+                "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr",
+                "YlOrRd" = "YlOrRd"
+              ),
+              selected = "Viridis")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'categoricalCS' argument"),
+            selectInput(
+              "categoricalCsSelect",
+              "Categorical Color Scale:",
+              choices = list(
+                "Category10" = "Category10", "Accent" = "Accent",
+                "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"
+              ),
+              selected = "Category10")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'legendVisibility' argument"),
+            checkboxInput("legendVisibilityCB", "Display Legend", TRUE)
           )
         )
       ),
-      column(
-        2,
-        tags$div(
-          em("'keptColumns' argument"),
-          selectInput(
-            "colSelect",
-            "Available Columns:",
-            choices = list("All" = 1, "Odd" = 2, "Even" = 3),
-            selected = "All"
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            em("'visiblePlots' argument"),
+            selectInput(
+              "visiblePlotsSelect",
+              "Plots to display:",
+              choices = list("All" = 1, "Odd" = 2, "Even" = 3),
+              selected = "All"
+            )
           )
-        )
-      )
-    ),
-    fluidRow(
-      column(
-        2,
-        tags$div(
-          em("'distribType' argument"),
-          selectInput(
-            "distribType",
-            "Distribution Representation:",
-            choices = list("Histogram" = 2, "Density Plot" = 1),
-            selected = 2
+        ),
+        column(
+          2,
+          tags$div(
+            em("'xAxisDim' argument"),
+            selectInput("xAxisSelect", "X Axis:",
+              choices = list(
+                "All the same" = 1,
+                "One by one" = 2,
+                "Two by two" = 3,
+                "Three by three" = 4
+              ),
+              selected = 2
+            )
           )
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'regressionType' argument"),
-          checkboxInput("linearRegressionCB", "Linear Regression", FALSE)
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'regressionType' argument"),
-          checkboxInput("loessCB", "Local Polynomial Regression", FALSE)
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'continuousCS' argument"),
-          selectInput(
-            "continuousCsSelect",
-            "Continuous Color Scale:",
-            choices = list(
-              "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma",
-              "Warm" = "Warm", "Cool" = "Cool", "Rainbow" = "Rainbow",
-              "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues", "Greens" = "Greens",
-              "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds",
-              "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd",
-              "PuBuGn" = "PuBuGn", "PuBu" = "PuBu", "PuRd" = "PuRd", "RdBu" = "RdBu",
-              "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn", "YlOrBr" = "YlOrBr",
-              "YlOrRd" = "YlOrRd"
-            ),
-            selected = "Viridis")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'categoricalCS' argument"),
-          selectInput(
-            "categoricalCsSelect",
-            "Categorical Color Scale:",
-            choices = list(
-              "Category10" = "Category10", "Accent" = "Accent",
-              "Dark2" = "Dark2", "Paired" = "Paired", "Set1" = "Set1"
-            ),
-            selected = "Category10")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'legendVisibility' argument"),
-          checkboxInput("legendVisibilityCB", "Display Legend", TRUE)
-        )
-      )
-    ),
-    fluidRow(
-      column(
-        2,
-        tags$div(
-          em("'visiblePlots' argument"),
-          selectInput(
-            "visiblePlotsSelect",
-            "Plots to display:",
-            choices = list("All" = 1, "Odd" = 2, "Even" = 3),
-            selected = "All"
+        ),
+        column(
+          2,
+          tags$div(
+            em("'yAxisDim' argument"),
+            selectInput("yAxisSelect", "Y Axis:",
+              choices = list(
+                "All the same" = 1,
+                "One by one" = 2,
+                "Two by two" = 3,
+                "Three by three" = 4
+              ),
+              selected = 3
+            )
           )
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'xAxisDim' argument"),
-          selectInput("xAxisSelect", "X Axis:",
-            choices = list(
-              "All the same" = 1,
-              "One by one" = 2,
-              "Two by two" = 3,
-              "Three by three" = 4
-            ),
-            selected = 2
-          )
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'yAxisDim' argument"),
-          selectInput("yAxisSelect", "Y Axis:",
-            choices = list(
-              "All the same" = 1,
-              "One by one" = 2,
-              "Two by two" = 3,
-              "Three by three" = 4
-            ),
-            selected = 3
-          )
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'zAxisDim' argument"),
-          selectInput("zAxisSelect", "Z Axis:",
-            choices = list(
-              "All the same" = 1,
-              "One by one" = 2,
-              "Two by two" = 3,
-              "Three by three" = 4,
-              "Not used" = 5
-            ),
-            selected = 4
+        ),
+        column(
+          2,
+          tags$div(
+            em("'zAxisDim' argument"),
+            selectInput("zAxisSelect", "Z Axis:",
+              choices = list(
+                "All the same" = 1,
+                "One by one" = 2,
+                "Two by two" = 3,
+                "Three by three" = 4,
+                "Not used" = 5
+              ),
+              selected = 4
+            )
           )
         )
       )
@@ -214,141 +220,145 @@ ui <- fluidPage(
   actionButton("buildAction", "Generate Sampling & Build Multiple Scatter Plot"),
   br(),
   br(),
-  wellPanel(
-    fluidRow(
-      column(
-        2,
-        tags$div(
-          em("'setDistribType'"),
-          selectInput(
-            "distribType2",
-            "Distribution Representation:",
-            choices = list("Histogram" = 2, "Density Plot" = 1),
-            selected = 2
+  bsCollapse(
+    bsCollapsePanel(
+      "Functions",
+      style = "primary",
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            em("'setDistribType'"),
+            selectInput(
+              "distribType2",
+              "Distribution Representation:",
+              choices = list("Histogram" = 2, "Density Plot" = 1),
+              selected = 2
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setRegressionType'"),
+            checkboxInput("linearRegressionCB2", "Linear Regression", FALSE)
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setRegressionType'"),
+            checkboxInput("loessCB2", "Local Polynomial Regression", FALSE)
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setContinuousColorScale'"),
+            selectInput(
+              "continuousCsSelect2",
+              "Continuous Color Scale:",
+              choices = list(
+                "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm",
+                "Cool" = "Cool", "Rainbow" = "Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues",
+                "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds",
+                "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu",
+                "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn",
+                "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
+              ),
+              selected = "Viridis"
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setCategoricalColorScale'"),
+            selectInput(
+              "categoricalCsSelect2",
+              "Categorical Color Scale:",
+              choices = list(
+                "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2",
+                "Paired" = "Paired", "Set1" = "Set1"
+              ),
+              selected = "Category10")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'changeLegendVisibility'"),
+            checkboxInput("legendVisibilityCB2", "Display Legend", TRUE)
           )
         )
       ),
-      column(
-        2,
-        tags$div(
-          em("'setRegressionType'"),
-          checkboxInput("linearRegressionCB2", "Linear Regression", FALSE)
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'setRegressionType'"),
-          checkboxInput("loessCB2", "Local Polynomial Regression", FALSE)
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'setContinuousColorScale'"),
-          selectInput(
-            "continuousCsSelect2",
-            "Continuous Color Scale:",
-            choices = list(
-              "Viridis" = "Viridis", "Inferno" = "Inferno", "Magma" = "Magma", "Plasma" = "Plasma", "Warm" = "Warm",
-              "Cool" = "Cool", "Rainbow" = "Rainbow", "CubehelixDefault" = "CubehelixDefault", "Blues" = "Blues",
-              "Greens" = "Greens", "Greys" = "Greys", "Oranges" = "Oranges", "Purples" = "Purples", "Reds" = "Reds",
-              "BuGn" = "BuGn", "BuPu" = "BuPu", "GnBu" = "GnBu", "OrRd" = "OrRd", "PuBuGn" = "PuBuGn", "PuBu" = "PuBu",
-              "PuRd" = "PuRd", "RdBu" = "RdBu", "RdPu" = "RdPu", "YlGnBu" = "YlGnBu", "YlGn" = "YlGn",
-              "YlOrBr" = "YlOrBr", "YlOrRd" = "YlOrRd"
-            ),
-            selected = "Viridis"
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            tags$label(class = "control-label", "Toggle plots to display:"),
+            tags$div(id = "visibilityPad")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            tags$label(class = "control-label", "Select plots to customize:"),
+            tags$div(id = "selectionPad")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setXAxis'"),
+            selectInput("xAxisSelect2", "X Axis:", character(0))
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setYAxis'"),
+            selectInput("yAxisSelect2", "Y Axis:", character(0))
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setZAxis'"),
+            selectInput("zAxisSelect2", "Z Axis:", character(0))
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'setZAxis'"),
+            checkboxInput("zAxisUsedCB2", "Use Z Axis", FALSE)
           )
         )
       ),
-      column(
-        2,
-        tags$div(
-          em("'setCategoricalColorScale'"),
-          selectInput(
-            "categoricalCsSelect2",
-            "Categorical Color Scale:",
-            choices = list(
-              "Category10" = "Category10", "Accent" = "Accent", "Dark2" = "Dark2",
-              "Paired" = "Paired", "Set1" = "Set1"
-            ),
-            selected = "Category10")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'changeLegendVisibility'"),
-          checkboxInput("legendVisibilityCB2", "Display Legend", TRUE)
-        )
-      )
-    ),
-    fluidRow(
-      column(
-        2,
-        tags$div(
-          tags$label(class = "control-label", "Toggle plots to display:"),
-          tags$div(id = "visibilityPad")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          tags$label(class = "control-label", "Select plots to customize:"),
-          tags$div(id = "selectionPad")
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'setXAxis'"),
-          selectInput("xAxisSelect2", "X Axis:", character(0))
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'setYAxis'"),
-          selectInput("yAxisSelect2", "Y Axis:", character(0))
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'setZAxis'"),
-          selectInput("zAxisSelect2", "Z Axis:", character(0))
-        )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'setZAxis'"),
-          checkboxInput("zAxisUsedCB2", "Use Z Axis", FALSE)
-        )
-      )
-    ),
-    fluidRow(
-      column(
-        2,
-        tags$div(
-          em("'changeMouseMode'"),
-          selectInput(
-            "mouseMode",
-            "Mouse Interactions:",
-            c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            em("'changeMouseMode'"),
+            selectInput(
+              "mouseMode",
+              "Mouse Interactions:",
+              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+            )
           )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'getPlotConfig/saveWidget'"),
+            actionButton("downloadButton", "Download Widget")
+          )
+        ),
+        column(
+          2,
+          downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
         )
-      ),
-      column(
-        2,
-        tags$div(
-          em("'getPlotConfig/saveWidget'"),
-          actionButton("downloadButton", "Download Widget")
-        )
-      ),
-      column(
-        2,
-        downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
       )
     )
   ),
