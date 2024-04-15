@@ -39,11 +39,12 @@ HTMLWidgets.widget({
                     });
 
                     // Listen event sent by the scatterPlotMatrix
-                    const eventInputId = config.eventInputId === null ? ScatterPlotMatrix.PLOT_EVENT : config.eventInputId;
-                    scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function (event) {
-                        // Forward 'event' to Shiny through the reactive input 'eventInputId'
-                        Shiny.setInputValue(eventInputId, event, {priority: "event"});
-                    });
+                    if (config.eventInputId !== null) {
+                        scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function (event) {
+                            // Forward 'event' to Shiny through the reactive input 'eventInputId'
+                            Shiny.setInputValue(config.eventInputId, event, {priority: "event"});
+                        });
+                    }
                 }
 
                 const controlWidgets = (config.controlWidgets === null) 

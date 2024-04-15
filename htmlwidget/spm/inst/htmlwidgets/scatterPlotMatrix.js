@@ -10425,10 +10425,11 @@ HTMLWidgets.widget({
               }
             });
           });
-          const eventInputId = config.eventInputId === null ? ScatterPlotMatrix.PLOT_EVENT : config.eventInputId;
-          scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function(event) {
-            Shiny.setInputValue(eventInputId, event, { priority: "event" });
-          });
+          if (config.eventInputId !== null) {
+            scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function(event) {
+              Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
+            });
+          }
         }
         const controlWidgets = config.controlWidgets === null ? !HTMLWidgets.shinyMode : config.controlWidgets;
         const slidersPosition = config.slidersPosition ? {} : null;
