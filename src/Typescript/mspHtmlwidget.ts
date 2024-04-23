@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { MultipleScatterPlot } from "./multipleScatterPlot";
 import { MspConfig } from "./spConst";
+import { SpData } from "./spData";
 
 HTMLWidgets.widget({
 
@@ -22,31 +23,6 @@ HTMLWidgets.widget({
                 // Add a reference to the widget from the HTML element
                 // @ts-ignore
                 document.getElementById(multipleScatterPlot.id()).widget = this;
-
-                // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
-                if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
-                        Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
-                            const elem = document.getElementById(message.id);
-                            if (elem) {
-                                elem.widget[func](message);
-                            }
-                        });
-                    });
-
-                    // Listen event sent by the multipleScatterPlot
-                    const eventInputId = config.eventInputId === null ? MultipleScatterPlot.PLOT_EVENT : config.eventInputId;
-                    multipleScatterPlot.on(MultipleScatterPlot.PLOT_EVENT, function (event) {
-                        if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
-                            event.value.forEach(selection => {
-                                selection.plotIndex = js2RIndex(selection.plotIndex);
-
-                            })
-                        }
-                        // Forward 'event' to Shiny through the reactive input 'eventInputId'
-                        Shiny.setInputValue(eventInputId, event, {priority: "event"});
-                    });
-                }
 
                 const controlWidgets = (config.controlWidgets === null) 
                     ? !HTMLWidgets.shinyMode : 
@@ -74,6 +50,32 @@ HTMLWidgets.widget({
                     cssRules: config.cssRules,
                     plotProperties: config.plotProperties
                 });
+
+                // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
+                if (HTMLWidgets.shinyMode) {
+                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                        Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
+                            const elem = document.getElementById(message.id);
+                            if (elem) {
+                                elem.widget[func](message);
+                            }
+                        });
+                    });
+
+                    // Listen event sent by the multipleScatterPlot
+                    if (config.eventInputId !== null) {
+                        multipleScatterPlot.on(SpData.PLOT_EVENT, function(event) {
+                            if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
+                                event.value.forEach(selection => {
+                                    selection.plotIndex = js2RIndex(selection.plotIndex);
+
+                                })
+                            }
+                            // Forward 'event' to Shiny through the reactive input 'eventInputId'
+                            Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
+                        });
+                      }
+                }
             }, // End 'renderValue'
 
             setDistribType: function(params) {

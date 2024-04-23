@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { ScatterPlotMatrix } from "./scatterPlotMatrix";
 import { SlidersPosition, SpmConfig } from "./spConst";
+import { SpData } from "./spData";
 
 HTMLWidgets.widget({
 
@@ -26,26 +27,6 @@ HTMLWidgets.widget({
                 // Add a reference to the widget from the HTML element
                 // @ts-ignore
                 document.getElementById(scatterPlotMatrix.id()).widget = this;
-
-                // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
-                if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach(func => {
-                        Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
-                            const elem = document.getElementById(message.id);
-                            if (elem) {
-                                elem.widget[func](message);
-                            }
-                        });
-                    });
-
-                    // Listen event sent by the scatterPlotMatrix
-                    if (config.eventInputId !== null) {
-                        scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function (event) {
-                            // Forward 'event' to Shiny through the reactive input 'eventInputId'
-                            Shiny.setInputValue(config.eventInputId, event, {priority: "event"});
-                        });
-                    }
-                }
 
                 const controlWidgets = (config.controlWidgets === null) 
                     ? !HTMLWidgets.shinyMode : 
@@ -87,6 +68,27 @@ HTMLWidgets.widget({
                     plotProperties: config.plotProperties,
                     slidersPosition: slidersPosition
                 });
+
+                // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
+                if (HTMLWidgets.shinyMode) {
+                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach(func => {
+                        Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
+                            const elem = document.getElementById(message.id);
+                            if (elem) {
+                                elem.widget[func](message);
+                            }
+                        });
+                    });
+
+                    // Listen event sent by the scatterPlotMatrix
+                    if (config.eventInputId !== null) {
+                        scatterPlotMatrix.on(SpData.PLOT_EVENT, function (event) {
+                            console.log("event:", event);
+                            // Forward 'event' to Shiny through the reactive input 'eventInputId'
+                            Shiny.setInputValue(config.eventInputId, event, {priority: "event"});
+                        });
+                    }
+                }
             }, // End 'renderValue'
 
             setDistribType: function(params) {

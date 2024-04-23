@@ -52,8 +52,6 @@ import { VisibilityPad } from "./visibilityPad";
     
         categoricalCsId: string = SpConst.CATEGORIAL_CS_IDS[0];
     
-        dispatch = d3.dispatch<EventTarget>(MultipleScatterPlot.PLOT_EVENT);
-    
         selectionPad: SelectionPad;
     
         visibilityPad: VisibilityPad;
@@ -132,7 +130,7 @@ import { VisibilityPad } from "./visibilityPad";
             type: string,
             callback: (_this: T, ..._args: any[]) => void
         ) {
-            this.dispatch.on(type, callback);
+            this.spData.dispatch.on(type, callback);
         }
     
         private hlPoint(hlEvent: HlPointEvent) {
@@ -189,7 +187,7 @@ import { VisibilityPad } from "./visibilityPad";
             this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
 
             this.spData = new SpData(config);
-            this.spData.updateCutRowsMask();
+            this.spData.updateCutRowsAttributes();
             this.spData.on(SpData.ROW_FILTER_EVENT, MultipleScatterPlot.prototype.rowFilterChange.bind(this));
     
             for (let j = 0; j < MultipleScatterPlot.grid.nRow; j++) {
@@ -260,7 +258,7 @@ import { VisibilityPad } from "./visibilityPad";
         }
     
         private rowFilterChange() {
-            this.spData.updateCutRowsMask();
+            this.spData.updateCutRowsAttributes();
     
             this.scatterPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();

@@ -16,8 +16,6 @@ import { Style } from "./style";
     
         static readonly zAxisClass = "ZAxis";
     
-        static readonly PLOT_EVENT = "plotEvent";
-    
         static readonly ZAXIS_EVENT = "zAxisChange";
     
         static readonly MAX_VISIBLE_DIMS = 16;
@@ -64,8 +62,6 @@ import { Style } from "./style";
         categoricalCsId: string = SpConst.CATEGORIAL_CS_IDS[0];
     
         corrPlotCsId: string = SpConst.CONTINUOUS_CS_IDS[0];
-    
-        dispatch = d3.dispatch<EventTarget>(ScatterPlotMatrix.PLOT_EVENT);
     
         scatterPlotList: ScatterPlot[] = [];
         
@@ -266,7 +262,7 @@ import { Style } from "./style";
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             callback: (_this: T, ..._args: any[]) => void
         ) {
-            this.dispatch.on(type, callback);
+            this.spData.dispatch.on(type, callback);
         }
     
         // eslint-disable-next-line max-lines-per-function
@@ -339,7 +335,7 @@ import { Style } from "./style";
             this.rotateTitle = config.rotateTitle ? config.rotateTitle : false;
     
             this.spData = new SpData(config);
-            this.spData.updateCutRowsMask();
+            this.spData.updateCutRowsAttributes();
             this.spData.on(SpData.ROW_FILTER_EVENT, ScatterPlotMatrix.prototype.rowFilterChange.bind(this));
         }
     
@@ -377,7 +373,7 @@ import { Style } from "./style";
         }
     
         private rowFilterChange() {
-            this.spData.updateCutRowsMask();
+            this.spData.updateCutRowsAttributes();
     
             this.scatterPlotList.forEach(plot => {
                 const plotSelection = plot.plotSelection();
@@ -1136,7 +1132,7 @@ import { Style } from "./style";
                 }
             });
     
-            this.dispatch.call(ScatterPlotMatrix.PLOT_EVENT, undefined, {
+            this.spData.dispatch.call(SpData.PLOT_EVENT, undefined, {
                 type: ScatterPlotMatrix.ZAXIS_EVENT,
                 value: dim
             });

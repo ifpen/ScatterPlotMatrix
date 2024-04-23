@@ -45,11 +45,15 @@ import { BrushDef, BrushSelection, XYCutoff } from "./spConst";
                 // Set brushable area
                 .extent([tlCorner, brCorner])
                 // When the brush moves (such as on mousemove), update cutoffs of scatter plots
-                .on("brush", function() { thisMB.updatePlotCutoffs(false); })
+                .on("brush", function() {
+                    thisMB.updatePlotCutoffs();
+                    thisMB.plot.spData.sendCutoffEvent(true);
+                })
                 // At the end of a brush gesture (such as on mouseup), update cutoffs of scatter plots and 'brushDefList'
                 .on("end", function() {
-                    thisMB.updatePlotCutoffs(true);
+                    thisMB.updatePlotCutoffs();
                     thisMB.updateBrushDefList();
+                    thisMB.plot.spData.sendCutoffEvent(false);
                 });
 
             const newBrushDef: BrushDef = {
@@ -119,7 +123,7 @@ import { BrushDef, BrushSelection, XYCutoff } from "./spConst";
 
         private removeBrushes() {
             const brushSelections: BrushSelection[] = [];
-            this.plot.setContCutoff(brushSelections, true);
+            this.plot.setContCutoff(brushSelections);
 
             // Remove all brushes
             this.brushDefList = [];
@@ -128,6 +132,7 @@ import { BrushDef, BrushSelection, XYCutoff } from "./spConst";
             // Add new empty BrushDef
             this.addNewBrushDef();
             this.applyDataJoin();
+            this.plot.spData.sendCutoffEvent(false);
         }
 
         initFrom(xyCutoffs: XYCutoff[] | null) {
@@ -150,7 +155,7 @@ import { BrushDef, BrushSelection, XYCutoff } from "./spConst";
             thisMB.applyDataJoin();
         }
 
-        private updatePlotCutoffs(end: boolean) {
+        private updatePlotCutoffs() {
             const thisMB = this;
             const brushSelections: BrushSelection[] = [];
 
@@ -165,12 +170,10 @@ import { BrushDef, BrushSelection, XYCutoff } from "./spConst";
                 }
             });
 
-            this.plot.setContCutoff(brushSelections, end);
+            this.plot.setContCutoff(brushSelections);
         }
 
         private updateBrushDefList() {
-            this.updatePlotCutoffs(true);
-
             // If our latest brush has a selection, that means we need to add a new empty BrushDef
             const lastBrushDef = this.brushDefList[this.brushDefList.length - 1];
             const lastBrushGroup = 

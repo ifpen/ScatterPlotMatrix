@@ -392,6 +392,8 @@ ui <- fluidPage(
       )
     )
   ),
+  textOutput("selectedTraces"),
+  br(),
   scatterPlotMatrixOutput("scatterPlotMatrix", height = 960)
 )
 
@@ -453,14 +455,11 @@ server <- function(input, output, session) { # nolint
     shiny::updateSelectInput(session, inputId = "zAxisSelect", choices = columnNames, selected = character(0))
   })
 
-  dataForDownload <- NULL
   spmForDownload <- NULL
 
   # If 'buildAction' has been clicked ...
   output$scatterPlotMatrix <- renderScatterPlotMatrix({
-    args <- fakeData()
-    dataForDownload <<- args$data
-    dimNames <- colnames(args$data)
+    dimNames <- colnames(fakeData()$data)
 
     inputColumnsIndex <- as.numeric(shiny::isolate(input$inputColumnsSelect))
     inputColumns <- as.logical(inputColumnsSelectFnList[[inputColumnsIndex]](dimNames))
@@ -506,8 +505,8 @@ server <- function(input, output, session) { # nolint
         NULL
 
     scatterPlotMatrix(
-      data = args$data,
-      categorical = args$categorical,
+      data = fakeData()$data,
+      categorical = fakeData()$categorical,
       inputColumns = inputColumns,
       keptColumns = keptColumns,
       zAxisDim = if (shiny::isolate(input$zAxisUsedCB)) shiny::isolate(input$zAxisSelect) else NULL,
@@ -516,7 +515,7 @@ server <- function(input, output, session) { # nolint
       corrPlotType = as.character(shiny::isolate(input$corrPlotTypeSelect)),
       corrPlotCS = as.character(shiny::isolate(input$corrPlotCsSelect)),
       rotateTitle = shiny::isolate(input$rotateTitleCB),
-      columnLabels = if (shiny::isolate(input$columnLabelsCB)) args$columnLabels else NULL,
+      columnLabels = if (shiny::isolate(input$columnLabelsCB)) fakeData()$columnLabels else NULL,
       continuousCS = as.character(shiny::isolate(input$continuousCsSelect)),
       categoricalCS = as.character(shiny::isolate(input$categoricalCsSelect)),
       eventInputId = "myPlotEvent",
@@ -586,8 +585,7 @@ server <- function(input, output, session) { # nolint
 
   # If 'colSelect2' has been changed ...
   observeEvent(input$colSelect2, {
-    args <- fakeData()
-    dimNames <- colnames(args$data)
+    dimNames <- colnames(fakeData()$data)
     colFnIndex <- as.numeric(shiny::isolate(input$colSelect2))
     if (colFnIndex == 4) {
       keptColumns <- list()
@@ -616,7 +614,7 @@ server <- function(input, output, session) { # nolint
   # create a scatterPlotMatrix and save it by emulating a click on 'associatedDownloadButton'.
   observeEvent(input$ConfigForDownload, {
     spmForDownload <<- scatterPlotMatrix(
-      data = dataForDownload,
+      data = fakeData()$data,
       categorical = input$ConfigForDownload$categorical,
       inputColumns = input$ConfigForDownload$inputColumns,
       cutoffs = input$ConfigForDownload$cutoffs,
@@ -656,6 +654,55 @@ server <- function(input, output, session) { # nolint
 
   observeEvent(input$zAxisUsedCB2, {
     scatterPlotMatrix::setZAxis("scatterPlotMatrix", if (input$zAxisUsedCB2) input$zAxisSelect2 else NULL)
+  })
+
+  # When the 'myPlotEvent' reactive input is changed, if type is "cutoffChange", update 'selectedTraces' text field
+  tracesContent <- "Selected lines:"
+  output$selectedTraces <- renderText({
+    if (!is.null(input$myPlotEvent) && input$myPlotEvent$type == "cutoffChange") {
+      cutoffs <- input$myPlotEvent$value$cutoffs
+      dimNames <- colnames(fakeData()$data)
+      cutRow <- apply(fakeData()$data, 1, function(row) {
+        for (i in seq_along(cutoffs)) {
+          xDim <- cutoffs[[i]]$xDim
+          xCat = fakeData()$categorical[[which(dimNames == xDim)]]
+          yDim <- cutoffs[[i]]$yDim
+          yCat = fakeData()$categorical[[which(dimNames == yDim)]]
+          xyCutoffs <- cutoffs[[i]]$xyCutoffs
+          
+          toKeepFromXY <- FALSE
+          for (j in seq_along(xyCutoffs)) {
+            xMin <- xyCutoffs[[j]][[1]][[1]]
+            xMax <- xyCutoffs[[j]][[1]][[2]]
+            yMin <- xyCutoffs[[j]][[2]][[1]]
+            yMax <- xyCutoffs[[j]][[2]][[2]]
+
+            xValue <- ifelse(is.vector(xCat), which(xCat == row[[xDim]]) - 1, as.numeric(row[[xDim]]))
+            yValue <- ifelse(is.vector(yCat), which(yCat == row[[yDim]]) - 1, as.numeric(row[[yDim]]))
+            if (xMin <= xValue && xValue <= xMax && yMin <= yValue && yValue <= yMax) {
+              toKeepFromXY <- TRUE
+              break
+            }
+          }
+          if (!toKeepFromXY) {
+            return(FALSE)
+          }
+        }
+        return(TRUE)
+      })
+
+      selectedTraces <- seq_len(nrow(fakeData()$data))[cutRow]
+      if (length(selectedTraces) > 10) {
+        stringRep <- paste(toString(selectedTraces[c(1, 2, 3, 4)]),
+                           "...",
+                           toString(selectedTraces[c(-3, -2, -1, 0) + length(selectedTraces)]))
+        tracesContent <<- paste("Selected lines:", stringRep, "(", length(selectedTraces), " lines )")
+      }
+      else {
+        tracesContent <<- paste("Selected lines:", toString(selectedTraces), "(", length(selectedTraces), " lines )")
+      }
+    }
+    tracesContent
   })
 
 }

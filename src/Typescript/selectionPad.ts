@@ -1,6 +1,7 @@
 import * as d3 from "d3";
 import { MultipleScatterPlot } from "./multipleScatterPlot";
 import { ScatterPlot } from "./scatterPlot";
+import { SpData } from "./spData";
 
     export class SelectionPad {
         static readonly spSize = 60;
@@ -273,7 +274,7 @@ import { ScatterPlot } from "./scatterPlot";
                 type: MultipleScatterPlot.SELECTION_EVENT,
                 value: selectionValue
             }
-            this.msp.dispatch.call(MultipleScatterPlot.PLOT_EVENT, undefined, eventDescr);
+            this.msp.spData.dispatch.call(SpData.PLOT_EVENT, undefined, eventDescr);
         }
 
     }

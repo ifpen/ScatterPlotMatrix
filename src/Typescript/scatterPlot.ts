@@ -876,7 +876,7 @@ import { Style } from "./style";
                 });
         }
 
-        setContCutoff(brushSelections: BrushSelection[], _brushEnd: boolean) {
+        setContCutoff(brushSelections: BrushSelection[]) {
             const xyCutoffs = brushSelections
                 .map(brushSelection => [
                     [brushSelection[0][0], brushSelection[1][0]].map(this.xScale.invert).sort((a, b) => a - b),
@@ -889,8 +889,7 @@ import { Style } from "./style";
                 this.spData.setXYCutoffs(this.xColumn.dim, this.yColumn.dim, xyCutoffs);
             }
 
-            this.spData.rowFilterChange();
-            // this.sendCutoffEvent(dim, brushEnd);
+            this.spData.dispatchRowFilterEvent();
         }
 
         fixBrush() {

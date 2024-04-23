@@ -6561,10 +6561,12 @@
         this.plot.yScale.range()[0]
       ];
       const brush2 = brush_default().handleSize(4).extent([tlCorner, brCorner]).on("brush", function() {
-        thisMB.updatePlotCutoffs(false);
+        thisMB.updatePlotCutoffs();
+        thisMB.plot.spData.sendCutoffEvent(true);
       }).on("end", function() {
-        thisMB.updatePlotCutoffs(true);
+        thisMB.updatePlotCutoffs();
         thisMB.updateBrushDefList();
+        thisMB.plot.spData.sendCutoffEvent(false);
       });
       const newBrushDef = {
         id: this.brushDefList.length,
@@ -6609,11 +6611,12 @@
     }
     removeBrushes() {
       const brushSelections = [];
-      this.plot.setContCutoff(brushSelections, true);
+      this.plot.setContCutoff(brushSelections);
       this.brushDefList = [];
       this.applyDataJoin();
       this.addNewBrushDef();
       this.applyDataJoin();
+      this.plot.spData.sendCutoffEvent(false);
     }
     initFrom(xyCutoffs) {
       const thisMB = this;
@@ -6628,7 +6631,7 @@
       thisMB.addNewBrushDef();
       thisMB.applyDataJoin();
     }
-    updatePlotCutoffs(end) {
+    updatePlotCutoffs() {
       const thisMB = this;
       const brushSelections = [];
       this.brushDefList.forEach((brushDef) => {
@@ -6640,10 +6643,9 @@
           brushSelections.push(brushSelection2);
         }
       });
-      this.plot.setContCutoff(brushSelections, end);
+      this.plot.setContCutoff(brushSelections);
     }
     updateBrushDefList() {
-      this.updatePlotCutoffs(true);
       const lastBrushDef = this.brushDefList[this.brushDefList.length - 1];
       const lastBrushGroup = select_default2(this.plot.bindto + " ." + this.brushClass(lastBrushDef));
       const lastBrushSelection = brushSelection(
@@ -6693,7 +6695,8 @@
       this.jitterXValues = [];
       this.jitterYValues = [];
       this.cutRows = [];
-      this.dispatch = dispatch_default(_SpData.ROW_FILTER_EVENT, _SpData.HL_POINT_EVENT, _SpData.HL_GRAPH_EVENT);
+      this.dispatch = dispatch_default(_SpData.PLOT_EVENT, _SpData.ROW_FILTER_EVENT, _SpData.HL_POINT_EVENT, _SpData.HL_GRAPH_EVENT);
+      /** Map which associates to a x axis dim a map which associates to a y axis dim a 'RowFilter' (a list of couples of cutoffs) */
       this.rowFilterMap = /* @__PURE__ */ new Map();
       this.rowLabels = config.rowLabels;
       const thisData = this;
@@ -6751,6 +6754,9 @@
       });
     }
     static {
+      this.PLOT_EVENT = "plotEvent";
+    }
+    static {
       this.ROW_FILTER_EVENT = "rowFilterEvent";
     }
     static {
@@ -6758,6 +6764,9 @@
     }
     static {
       this.HL_GRAPH_EVENT = "hlGraphEvent";
+    }
+    static {
+      this.CUTOFF_EVENT = "cutoffChange";
     }
     static checkData(config) {
       if (!Array.isArray(config.data)) {
@@ -6894,7 +6903,7 @@
       }
       return true;
     }
-    updateCutRowsMask() {
+    updateCutRowsAttributes() {
       const thisData = this;
       if (this.cutRows.length !== this.sampleData.length) {
         this.cutRows = new Array(this.sampleData.length);
@@ -6918,26 +6927,37 @@
       }
       return this.cutSampleData;
     }
-    rowFilterChange() {
+    dispatchRowFilterEvent() {
       this.dispatch.call(_SpData.ROW_FILTER_EVENT, void 0, _SpData.ROW_FILTER_EVENT);
     }
     dispatchHlPointEvent(hlPointEvent) {
       this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, hlPointEvent);
     }
+    sendCutoffEvent(adjusting) {
+      console.log("sendCutoffEvent");
+      this.dispatch.call(
+        _SpData.PLOT_EVENT,
+        void 0,
+        {
+          type: _SpData.CUTOFF_EVENT,
+          value: { adjusting, cutoffs: this.getXYCutoffs() }
+        }
+      );
+    }
     on(typenames, callback) {
       this.dispatch.on(typenames, callback);
     }
     setCutoffs(spCutoffsList) {
+      this.rowFilterMap.clear();
       if (spCutoffsList) {
         if (this.checkCutoffs(spCutoffsList)) {
           spCutoffsList.forEach((spCutoffs) => {
             this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
           });
-          this.rowFilterChange();
+          this.dispatchRowFilterEvent();
         }
       } else {
-        this.rowFilterMap.clear();
-        this.rowFilterChange();
+        this.dispatchRowFilterEvent();
       }
     }
     getRowFilter(xDim, yDim) {
@@ -7544,7 +7564,7 @@
         return Math.abs(yZoneRange[index][1] - yZoneRange[index][0]);
       });
     }
-    setContCutoff(brushSelections, _brushEnd) {
+    setContCutoff(brushSelections) {
       const xyCutoffs = brushSelections.map((brushSelection2) => [
         [brushSelection2[0][0], brushSelection2[1][0]].map(this.xScale.invert).sort((a, b) => a - b),
         [brushSelection2[0][1], brushSelection2[1][1]].map(this.yScale.invert).sort((a, b) => a - b)
@@ -7554,7 +7574,7 @@
       } else {
         this.spData.setXYCutoffs(this.xColumn.dim, this.yColumn.dim, xyCutoffs);
       }
-      this.spData.rowFilterChange();
+      this.spData.dispatchRowFilterEvent();
     }
     fixBrush() {
       const plotSelection = this.plotSelection();
@@ -8006,7 +8026,7 @@
         type: MultipleScatterPlot.SELECTION_EVENT,
         value: selectionValue
       };
-      this.msp.dispatch.call(MultipleScatterPlot.PLOT_EVENT, void 0, eventDescr);
+      this.msp.spData.dispatch.call(SpData.PLOT_EVENT, void 0, eventDescr);
     }
   };
 
@@ -8229,7 +8249,6 @@
       // RegressionPlot.LINEAR_REP;
       this.continuousCsId = SpConst.CONTINUOUS_CS_IDS[0];
       this.categoricalCsId = SpConst.CATEGORIAL_CS_IDS[0];
-      this.dispatch = dispatch_default(_MultipleScatterPlot.PLOT_EVENT);
       this.bindto = "#" + id2;
       this.style = new Style(this.bindto);
       this.setSize(width, height);
@@ -8296,7 +8315,7 @@
       return this;
     }
     on(type2, callback) {
-      this.dispatch.on(type2, callback);
+      this.spData.dispatch.on(type2, callback);
     }
     hlPoint(hlEvent) {
       if (hlEvent.rowIndex === null) {
@@ -8337,7 +8356,7 @@
       }
       this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
       this.spData = new SpData(config);
-      this.spData.updateCutRowsMask();
+      this.spData.updateCutRowsAttributes();
       this.spData.on(SpData.ROW_FILTER_EVENT, _MultipleScatterPlot.prototype.rowFilterChange.bind(this));
       for (let j = 0; j < _MultipleScatterPlot.grid.nRow; j++) {
         for (let i = 0; i < _MultipleScatterPlot.grid.nCol; i++) {
@@ -8400,7 +8419,7 @@
       return true;
     }
     rowFilterChange() {
-      this.spData.updateCutRowsMask();
+      this.spData.updateCutRowsAttributes();
       this.scatterPlotList.forEach((plot) => {
         const plotSelection = plot.plotSelection();
         plot.drawRegressionPlots(ScatterPlot.DOMAIN, plotSelection);
@@ -8791,25 +8810,6 @@
         // eslint-disable-next-line max-lines-per-function
         renderValue: function(config) {
           document.getElementById(multipleScatterPlot.id()).widget = this;
-          if (HTMLWidgets.shinyMode) {
-            ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach((func) => {
-              Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
-                const elem = document.getElementById(message.id);
-                if (elem) {
-                  elem.widget[func](message);
-                }
-              });
-            });
-            const eventInputId = config.eventInputId === null ? MultipleScatterPlot.PLOT_EVENT : config.eventInputId;
-            multipleScatterPlot.on(MultipleScatterPlot.PLOT_EVENT, function(event) {
-              if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
-                event.value.forEach((selection2) => {
-                  selection2.plotIndex = js2RIndex(selection2.plotIndex);
-                });
-              }
-              Shiny.setInputValue(eventInputId, event, { priority: "event" });
-            });
-          }
           const controlWidgets = config.controlWidgets === null ? !HTMLWidgets.shinyMode : config.controlWidgets;
           multipleScatterPlot.generate({
             data: HTMLWidgets.dataframeToD3(config.data),
@@ -8834,6 +8834,26 @@
             cssRules: config.cssRules,
             plotProperties: config.plotProperties
           });
+          if (HTMLWidgets.shinyMode) {
+            ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach((func) => {
+              Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
+                const elem = document.getElementById(message.id);
+                if (elem) {
+                  elem.widget[func](message);
+                }
+              });
+            });
+            if (config.eventInputId !== null) {
+              multipleScatterPlot.on(SpData.PLOT_EVENT, function(event) {
+                if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
+                  event.value.forEach((selection2) => {
+                    selection2.plotIndex = js2RIndex(selection2.plotIndex);
+                  });
+                }
+                Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
+              });
+            }
+          }
         },
         // End 'renderValue'
         setDistribType: function(params) {

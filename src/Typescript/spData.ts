@@ -4,12 +4,16 @@ import { RowFilter } from "./rowFilter";
 import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPointEvent } from "./spConst";
 
     export class SpData {
+        static readonly PLOT_EVENT = "plotEvent";
+    
         static readonly ROW_FILTER_EVENT = "rowFilterEvent";
 
         static readonly HL_POINT_EVENT = "hlPointEvent";
 
         static readonly HL_GRAPH_EVENT = "hlGraphEvent";
 
+        static readonly CUTOFF_EVENT = "cutoffChange";
+    
         dimensions: string[] = [];
 
         rowLabels: string[] | null | undefined = null;
@@ -26,8 +30,9 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
 
         cutRows: boolean[] = [];
 
-        dispatch = d3.dispatch<EventTarget>(SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
+        dispatch = d3.dispatch<EventTarget>(SpData.PLOT_EVENT, SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
 
+        /** Map which associates to a x axis dim a map which associates to a y axis dim a 'RowFilter' (a list of couples of cutoffs) */
         rowFilterMap: Map<string, Map<string, RowFilter>> = new Map();
 
         // eslint-disable-next-line max-lines-per-function
@@ -257,7 +262,7 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
             return true;
         }
 
-        updateCutRowsMask() {
+        updateCutRowsAttributes() {
             const thisData = this;
 
             if (this.cutRows.length !== this.sampleData.length) {
@@ -284,12 +289,23 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
             return this.cutSampleData;
         }
 
-        rowFilterChange() {
+        dispatchRowFilterEvent() {
             this.dispatch.call(SpData.ROW_FILTER_EVENT, undefined, SpData.ROW_FILTER_EVENT);
         }
 
         dispatchHlPointEvent(hlPointEvent: HlPointEvent) {
             this.dispatch.call(SpData.HL_POINT_EVENT, undefined, hlPointEvent);
+        }
+
+        sendCutoffEvent(adjusting: boolean) {
+            console.log("sendCutoffEvent");
+            this.dispatch.call(
+                SpData.PLOT_EVENT,
+                undefined, { 
+                    type: SpData.CUTOFF_EVENT,
+                    value: { adjusting: adjusting, cutoffs: this.getXYCutoffs() }
+                }
+            );
         }
 
         on(
@@ -301,17 +317,17 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
         }
 
         setCutoffs(spCutoffsList: SpCutoffs[] | null) {
+            this.rowFilterMap.clear();
             if (spCutoffsList) {
                 if (this.checkCutoffs(spCutoffsList)) {
                     spCutoffsList.forEach(spCutoffs => {
                         this.setXYCutoffs(spCutoffs.xDim, spCutoffs.yDim, spCutoffs.xyCutoffs);
                     });
-                    this.rowFilterChange();
+                    this.dispatchRowFilterEvent();
                 }
             }
             else {
-                this.rowFilterMap.clear();
-                this.rowFilterChange();
+                this.dispatchRowFilterEvent();
             }
         }
         
