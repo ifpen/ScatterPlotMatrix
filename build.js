@@ -46,7 +46,7 @@ build({
 });
 
 build({
-  entryPoints: ["src/Typescript/spmIndex.ts"],
+  entryPoints: ["src/Typescript/mspIndex.ts"],
   bundle: true,
   minify: false,
   outfile: "dist/msp.iife.js",
