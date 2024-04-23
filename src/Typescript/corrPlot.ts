@@ -302,7 +302,7 @@ type CorrValues = {
                 })
                 .attr("fill", "none")
                 .attr("stroke", categoriesCount ? "black" : "none")
-                .on("mouseover", function(node: d3.HierarchyNode<CorrValues>) {
+                .on("mouseover", function(_event, node: d3.HierarchyNode<CorrValues>) {
                     thisPlot.mouseoverCircle(node);
                 })
                 .on("mouseout", function() {
@@ -325,7 +325,7 @@ type CorrValues = {
             const corrGroup = areaSelection.selectAll<SVGGElement, CorrValues>("g.corrGroup").data(corrValues).enter()
                 .append("g")
                 .attr("class", "corrGroup")
-                .on("mouseover", function(cv: CorrValues) {
+                .on("mouseover", function(_event, cv: CorrValues) {
                     thisPlot.mouseoverText(cv);
                 })
                 .on("mouseout", function() {

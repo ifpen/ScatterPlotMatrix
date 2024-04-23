@@ -60,8 +60,8 @@ build({
   minify: false,
   external: ["Shiny", "HTMLWidgets"],
   outfile: "htmlwidget/spm/inst/htmlwidgets/scatterPlotMatrix.js",
-  platform: "node",
-  format: "cjs",
+  platform: "browser",
+  format: "iife"
 });
 
 build({
@@ -70,6 +70,6 @@ build({
     minify: false,
     external: ["Shiny", "HTMLWidgets"],
     outfile: "htmlwidget/msp/inst/htmlwidgets/multipleScatterPlot.js",
-    platform: "node",
-    format: "cjs",
-  });
+    platform: "browser",
+    format: "iife"
+});

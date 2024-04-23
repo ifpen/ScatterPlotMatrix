@@ -382,7 +382,7 @@ type DpConfig = {
                         }
                     
                     })
-                    .on("mouseout", function(_event) {
+                    .on("mouseout", function() {
                         if (thisPlot.mouseMode === SpConst.tooltipMouse.key) {
                             const dataIndex = densPath.nodes().indexOf(this);
                             d3.select(this).attr("fill", thisPlot.fillColor(dataIndex, filtering));

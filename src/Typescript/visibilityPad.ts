@@ -63,7 +63,7 @@ import { ScatterPlot } from "./scatterPlot";
                 })
                 .attr("height", VisibilityPad.vpSize / MultipleScatterPlot.grid.nCol)
                 .attr("width", VisibilityPad.vpSize / MultipleScatterPlot.grid.nRow)
-                .on("mouseover", function (plot) {
+                .on("mouseover", function (_event, plot) {
                     d3.select(this).attr("fill-opacity", 1);
                     thisPad.showScatterNumber(plot);
                 })

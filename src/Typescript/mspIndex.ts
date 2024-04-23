@@ -1,4 +1,5 @@
 import { MultipleScatterPlot } from "./multipleScatterPlot";
+import { SpConst } from "./spConst";
 import * as d3 from "d3";
 
 // @ts-ignore
