@@ -3,14 +3,14 @@
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
         <link rel="stylesheet" type="text/css" href="../dist/scatterPlotMatrix.css">
         <script src="https://d3js.org/d3.v5.js"></script>
+        <script src="../dist/spm.iife.js"></script>
     </head>
     
     <body>
         <div id="mySPM"></div>
+        <div id="info"></div>
     </body>
-    <script type="module">
-        import ParallelPlot from "../dist/spm.esm.js";
-
+    <script type="text/javascript">
         const mtcarsCsv = `model,mpg,cyl,disp,hp,drat,wt,qsec,vs,am,gear,carb
 Mazda RX4,21,6,160,110,3.9,2.62,16.46,0,1,4,4
 Mazda RX4 Wag,21,6,160,110,3.9,2.875,17.02,0,1,4,4
@@ -52,6 +52,16 @@ Volvo 142E,21.4,4,121,109,4.11,2.78,18.6,1,1,4,2`
             categorical: [null, null, [4, 6, 8], null, null, null, null, null, [0, 1], [0, 1], [3, 4, 5], [1, 2, 3, 4, 5, 6, 7, 8]],
             controlWidgets: true
         }
-        new ScatterPlotMatrix("mySPM", 1000, 1000).generate(config);
+        const scatterPlotMatrix = new ScatterPlotMatrix("mySPM", 1000, 1000);
+        scatterPlotMatrix.generate(config);
+        
+        scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function(event) {
+            if (event.type === ScatterPlotMatrix.ZAXIS_EVENT) {
+                d3.select("#info").text("reference column has changed");
+            }
+            if (event.type === ScatterPlotMatrix.CUTOFF_EVENT && !event.value.adjusting) {
+                d3.select("#info").text("cutoffs have changed");
+            }
+        });
     </script>
 </html>
