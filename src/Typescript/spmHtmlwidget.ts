@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { ScatterPlotMatrix } from "./scatterPlotMatrix";
 import { SlidersPosition, SpmConfig } from "./spConst";
-import { SpData } from "./spData";
 
 HTMLWidgets.widget({
 
@@ -82,7 +81,7 @@ HTMLWidgets.widget({
 
                     // Listen event sent by the scatterPlotMatrix
                     if (config.eventInputId !== null) {
-                        scatterPlotMatrix.on(SpData.PLOT_EVENT, function (event) {
+                        scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function (event) {
                             console.log("event:", event);
                             // Forward 'event' to Shiny through the reactive input 'eventInputId'
                             Shiny.setInputValue(config.eventInputId, event, {priority: "event"});

@@ -17,7 +17,9 @@ import { VisibilityPad } from "./visibilityPad";
     
         static readonly grid = { nCol: 3, nRow: 3 };
     
-        static readonly PLOT_EVENT = "plotEvent";
+        static readonly PLOT_EVENT = SpData.PLOT_EVENT;
+    
+        static readonly CUTOFF_EVENT = SpData.CUTOFF_EVENT;
     
         static readonly SELECTION_EVENT = "selectionChange";
     

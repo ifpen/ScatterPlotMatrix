@@ -6340,7 +6340,6 @@
       this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, hlPointEvent);
     }
     sendCutoffEvent(adjusting) {
-      console.log("sendCutoffEvent");
       this.dispatch.call(
         _SpData.PLOT_EVENT,
         void 0,
@@ -9480,7 +9479,13 @@
       this.zAxisClass = "ZAxis";
     }
     static {
+      this.PLOT_EVENT = SpData.PLOT_EVENT;
+    }
+    static {
       this.ZAXIS_EVENT = "zAxisChange";
+    }
+    static {
+      this.CUTOFF_EVENT = SpData.CUTOFF_EVENT;
     }
     static {
       this.MAX_VISIBLE_DIMS = 16;
@@ -10257,7 +10262,7 @@
           }
         }
       });
-      this.spData.dispatch.call(SpData.PLOT_EVENT, void 0, {
+      this.spData.dispatch.call(_ScatterPlotMatrix.PLOT_EVENT, void 0, {
         type: _ScatterPlotMatrix.ZAXIS_EVENT,
         value: dim
       });
@@ -10477,7 +10482,7 @@
               });
             });
             if (config.eventInputId !== null) {
-              scatterPlotMatrix.on(SpData.PLOT_EVENT, function(event) {
+              scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function(event) {
                 console.log("event:", event);
                 Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
               });

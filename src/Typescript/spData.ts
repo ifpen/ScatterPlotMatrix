@@ -298,7 +298,6 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
         }
 
         sendCutoffEvent(adjusting: boolean) {
-            console.log("sendCutoffEvent");
             this.dispatch.call(
                 SpData.PLOT_EVENT,
                 undefined, { 

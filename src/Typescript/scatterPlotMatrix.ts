@@ -16,7 +16,11 @@ import { Style } from "./style";
     
         static readonly zAxisClass = "ZAxis";
     
+        static readonly PLOT_EVENT = SpData.PLOT_EVENT;
+    
         static readonly ZAXIS_EVENT = "zAxisChange";
+    
+        static readonly CUTOFF_EVENT = SpData.CUTOFF_EVENT;
     
         static readonly MAX_VISIBLE_DIMS = 16;
 
@@ -1132,7 +1136,7 @@ import { Style } from "./style";
                 }
             });
     
-            this.spData.dispatch.call(SpData.PLOT_EVENT, undefined, {
+            this.spData.dispatch.call(ScatterPlotMatrix.PLOT_EVENT, undefined, {
                 type: ScatterPlotMatrix.ZAXIS_EVENT,
                 value: dim
             });

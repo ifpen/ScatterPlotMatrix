@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { MultipleScatterPlot } from "./multipleScatterPlot";
 import { MspConfig } from "./spConst";
-import { SpData } from "./spData";
 
 HTMLWidgets.widget({
 
@@ -64,7 +63,7 @@ HTMLWidgets.widget({
 
                     // Listen event sent by the multipleScatterPlot
                     if (config.eventInputId !== null) {
-                        multipleScatterPlot.on(SpData.PLOT_EVENT, function(event) {
+                        multipleScatterPlot.on(MultipleScatterPlot.PLOT_EVENT, function(event) {
                             if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
                                 event.value.forEach(selection => {
                                     selection.plotIndex = js2RIndex(selection.plotIndex);

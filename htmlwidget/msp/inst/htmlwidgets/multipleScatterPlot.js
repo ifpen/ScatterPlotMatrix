@@ -6934,7 +6934,6 @@
       this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, hlPointEvent);
     }
     sendCutoffEvent(adjusting) {
-      console.log("sendCutoffEvent");
       this.dispatch.call(
         _SpData.PLOT_EVENT,
         void 0,
@@ -8265,7 +8264,10 @@
       this.grid = { nCol: 3, nRow: 3 };
     }
     static {
-      this.PLOT_EVENT = "plotEvent";
+      this.PLOT_EVENT = SpData.PLOT_EVENT;
+    }
+    static {
+      this.CUTOFF_EVENT = SpData.CUTOFF_EVENT;
     }
     static {
       this.SELECTION_EVENT = "selectionChange";
@@ -8844,7 +8846,7 @@
               });
             });
             if (config.eventInputId !== null) {
-              multipleScatterPlot.on(SpData.PLOT_EVENT, function(event) {
+              multipleScatterPlot.on(MultipleScatterPlot.PLOT_EVENT, function(event) {
                 if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
                   event.value.forEach((selection2) => {
                     selection2.plotIndex = js2RIndex(selection2.plotIndex);
