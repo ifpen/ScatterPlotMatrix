@@ -13,8 +13,8 @@
 #'   List of boolean (one for each data column), \code{FALSE} if column has to be ignored;
 #'   \code{NULL} is allowed, meaning all columns are available.
 #' @param cutoffs
-#'   List of 'SpCutoff'; a 'SpCutoff' is a list definis, one forng a 'xDim', 'yDim' and a list of 'xyCutoff';
-#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axi y axis);
+#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
+#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 #'   a 'cutoff' is a list containing two values (min and max values)
 #'   or \code{NULL} if there is no cutoff to apply for this axis;
 #'   \code{NULL} is allowed, meaning there is no cutoff to apply.

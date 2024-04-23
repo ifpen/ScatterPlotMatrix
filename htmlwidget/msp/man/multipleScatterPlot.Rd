@@ -41,8 +41,8 @@ or \code{NULL} if column corresponds to continuous data;
 \item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
 \code{NULL} is allowed, meaning all columns are inputs.}
 
-\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list definis, one forng a 'xDim', 'yDim' and a list of 'xyCutoff';
-a 'xyCutoff' is a pair of 'cutoff' (one for x axi y axis);
+\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
+a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 a 'cutoff' is a list containing two values (min and max values)
 or \code{NULL} if there is no cutoff to apply for this axis;
 \code{NULL} is allowed, meaning there is no cutoff to apply.}
