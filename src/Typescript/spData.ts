@@ -14,6 +14,8 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
 
         static readonly CUTOFF_EVENT = "cutoffChange";
     
+        static readonly POINT_CLICK_EVENT = "pointClicked";
+    
         dimensions: string[] = [];
 
         rowLabels: string[] | null | undefined = null;
@@ -303,6 +305,16 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
                 undefined, { 
                     type: SpData.CUTOFF_EVENT,
                     value: { adjusting: adjusting, cutoffs: this.getXYCutoffs() }
+                }
+            );
+        }
+
+        sendClickEvent(rowIndex: number) {
+            this.dispatch.call(
+                SpData.PLOT_EVENT,
+                undefined, { 
+                    type: SpData.POINT_CLICK_EVENT,
+                    value: { rowIndex: rowIndex }
                 }
             );
         }

@@ -522,6 +522,9 @@ server <- function(input, output, session) { # nolint
         }
       }
     }
+    if (!is.null(input$myPlotEvent) && input$myPlotEvent$type == "pointClicked") {
+      shiny::showNotification("a point has been clicked")
+    }
   })
 
   # If 'distribType2' has been changed ...

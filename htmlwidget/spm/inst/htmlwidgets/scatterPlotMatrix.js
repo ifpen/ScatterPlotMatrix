@@ -6174,6 +6174,9 @@
     static {
       this.CUTOFF_EVENT = "cutoffChange";
     }
+    static {
+      this.POINT_CLICK_EVENT = "pointClicked";
+    }
     static checkData(config) {
       if (!Array.isArray(config.data)) {
         throw new Error("given dataset is not a D3 friendly (row-oriented) data");
@@ -6346,6 +6349,16 @@
         {
           type: _SpData.CUTOFF_EVENT,
           value: { adjusting, cutoffs: this.getXYCutoffs() }
+        }
+      );
+    }
+    sendClickEvent(rowIndex) {
+      this.dispatch.call(
+        _SpData.PLOT_EVENT,
+        void 0,
+        {
+          type: _SpData.POINT_CLICK_EVENT,
+          value: { rowIndex }
         }
       );
     }
@@ -8364,6 +8377,8 @@
           if (coord[0] < xScaleRange[0] || coord[0] > xScaleRange[1] || coord[1] < yScaleRange[1] || coord[0] > yScaleRange[0]) {
             this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, void 0, null);
           }
+        }).on("click", (event) => {
+          this.canvasClick(pointer_default(event));
         });
         const mspDivNode = select_default2(this.bindto + " .mspDiv").node();
         const parentBounds = mspDivNode === null ? null : mspDivNode.getBoundingClientRect();
@@ -8992,7 +9007,7 @@
       context2d.clearRect(0, 0, this.width, this.height);
       new PointsPlot(this).drawCanvas(picking);
     }
-    canvasMousemove(coords) {
+    codeAt(coords) {
       if (!this.pickingReady) {
         this.drawCanvas(true);
       }
@@ -9000,12 +9015,12 @@
       const canvasNode = select_default2(canvasSelector).node();
       if (!canvasNode) {
         console.error("canvasNode is null for:", canvasSelector);
-        return;
+        return void 0;
       }
       const context2d = canvasNode.getContext("2d", { willReadFrequently: true });
       if (!context2d) {
         console.error("context2d is null");
-        return;
+        return void 0;
       }
       const xScaleRange = this.xScale.range();
       const yScaleRange = this.yScale.range();
@@ -9013,7 +9028,14 @@
       const yPlot = -yScaleRange[1];
       const color2 = context2d.getImageData(xPlot + coords[0], yPlot + coords[1], 1, 1).data;
       const code = color2[2] + (color2[1] << 8) + (color2[0] << 16);
-      if (color2[3] === 0) {
+      if (color2[3] !== 0 && code < this.spData.sampleData.length) {
+        return code;
+      }
+      return void 0;
+    }
+    canvasMousemove(coords) {
+      const code = this.codeAt(coords);
+      if (typeof code === "undefined") {
         this.canvasMouseout();
       } else if (code < this.spData.sampleData.length) {
         this.spData.dispatchHlPointEvent({ rowIndex: code, scatterPlot: this });
@@ -9021,6 +9043,12 @@
     }
     canvasMouseout() {
       this.spData.dispatchHlPointEvent({ rowIndex: null, scatterPlot: this });
+    }
+    canvasClick(coords) {
+      const code = this.codeAt(coords);
+      if (typeof code !== "undefined" && code < this.spData.sampleData.length) {
+        this.spData.sendClickEvent(code);
+      }
     }
   };
 
@@ -9486,6 +9514,9 @@
     }
     static {
       this.CUTOFF_EVENT = SpData.CUTOFF_EVENT;
+    }
+    static {
+      this.POINT_CLICK_EVENT = SpData.POINT_CLICK_EVENT;
     }
     static {
       this.MAX_VISIBLE_DIMS = 16;
@@ -10483,7 +10514,9 @@
             });
             if (config.eventInputId !== null) {
               scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function(event) {
-                console.log("event:", event);
+                if (event.type === ScatterPlotMatrix.POINT_CLICK_EVENT) {
+                  event.value.rowIndex = js2RIndex(event.value.rowIndex);
+                }
                 Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
               });
             }

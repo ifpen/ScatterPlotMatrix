@@ -221,6 +221,9 @@ import { Style } from "./style";
                             || coord[1] < yScaleRange[1] || coord[0] > yScaleRange[0]) {
                                 this.spData.dispatch.call(SpData.HL_GRAPH_EVENT, undefined, null);
                         }
+                    })
+                    .on("click", (event) => {
+                        this.canvasClick(d3.pointer(event));
                     });
 
                 // Compute 'xPlot' and 'yPlot' (useful for canvas)
@@ -1194,7 +1197,7 @@ import { Style } from "./style";
             new PointsPlot(this).drawCanvas(picking);
         }
 
-        private canvasMousemove(coords: [number, number]) {
+        private codeAt(coords: [number, number]) {
             if (!this.pickingReady) {
                 this.drawCanvas(true);
             }
@@ -1202,13 +1205,13 @@ import { Style } from "./style";
             const canvasNode = d3.select<HTMLCanvasElement, unknown>(canvasSelector).node();
             if (!canvasNode) {
                 console.error("canvasNode is null for:", canvasSelector)
-                return;
+                return undefined;
             }
 
             const context2d = canvasNode.getContext("2d", { willReadFrequently: true });
             if (!context2d) {
                 console.error("context2d is null")
-                return;
+                return undefined;
             }
 
             const xScaleRange = this.xScale.range();
@@ -1218,7 +1221,15 @@ import { Style } from "./style";
             
             const color = context2d.getImageData(xPlot + coords[0], yPlot + coords[1], 1, 1).data;
             const code = (color[2] + (color[1] << 8) + (color[0] << 16));
-            if (color[3] === 0) {
+            if (color[3] !== 0 && code < this.spData.sampleData.length) {
+                return code;
+            }
+            return undefined;
+        }
+
+        private canvasMousemove(coords: [number, number]) {
+            const code = this.codeAt(coords);
+            if (typeof code === "undefined") {
                 this.canvasMouseout();
             }
             else if (code < this.spData.sampleData.length) {
@@ -1228,5 +1239,12 @@ import { Style } from "./style";
 
         private canvasMouseout() {
             this.spData.dispatchHlPointEvent({ rowIndex: null, scatterPlot: this });
+        }
+
+        private canvasClick(coords: [number, number]) {
+            const code = this.codeAt(coords);
+            if (typeof code !== "undefined" && code < this.spData.sampleData.length) {
+                this.spData.sendClickEvent(code);
+            }
         }
     }

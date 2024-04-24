@@ -56,7 +56,13 @@
 #' @param legendVisibility
 #'   Tells to show or hide legend of the scatter plots.
 #' @param eventInputId
-#'   When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.
+#'   When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
+#'   An event is a list with two named elements 'type' and 'value'.
+#'   * If `type` is equal to `cutoffChange`:
+#'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff;
+#'     * `value$cutoffs` gives the new values for the cutoffs.
+#'   * If `type` is equal to `pointClicked`:
+#'     * `value$rowIndex` is the index of the clicked row.
 #' @param visibilityPadId
 #'   Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget;
 #'   default value is \code{NULL}, meaning the visibility widget is to add to the control widget

@@ -59,10 +59,15 @@
 #'   supported names: Category10, Accent, Dark2, Paired, Set1;
 #'   default value is \code{Category10}.
 #' @param eventInputId
-#'   When plot event occurred, reactive input to write to; `NULL` is allowed, meaning no event is sent.
+#'   When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
-#'   If 'type' is 'zAxisChange', it means the coloration of points has changed,
-#'   (probably because an header of column has been clicked), and 'value' is a name of column (or NULL).
+#'   * If `type` is equal to `zAxisChange`:
+#'     * `value` is the new column to use as reference (see `zAxisDim` argument).
+#'   * If `type` is equal to `cutoffChange`:
+#'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff; 
+#'     * `value$cutoffs` gives the new values for the cutoffs.
+#'   * If `type` is equal to `pointClicked`:
+#'     * `value$rowIndex` is the index of the clicked row.
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
 #'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;

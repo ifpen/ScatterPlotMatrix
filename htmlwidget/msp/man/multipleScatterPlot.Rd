@@ -87,7 +87,19 @@ default value is \code{Category10}.}
 \item{visiblePlots}{List of nine boolean values, telling which plots are visible or not
 \code{NULL} is allowed (meaning all plots are visible).}
 
-\item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, default value is 'plotEvent'.}
+\item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
+An event is a list with two named elements 'type' and 'value'.
+\itemize{
+\item If \code{type} is equal to \code{cutoffChange}:
+\itemize{
+\item \code{value$adjusting} is \code{TRUE} when pointer is moving, changing a cutoff;
+\item \code{value$cutoffs} gives the new values for the cutoffs.
+}
+\item If \code{type} is equal to \code{pointClicked}:
+\itemize{
+\item \code{value$rowIndex} is the index of the clicked row.
+}
+}}
 
 \item{visibilityPadId}{Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget;
 default value is \code{NULL}, meaning the visibility widget is to add to the control widget
@@ -107,17 +119,17 @@ where selector is a valid CSS selector and declarations is a string or vector of
 
 \item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 Default value is \code{NULL} which is equivalent to:
-  list(
-      noCatColor = "#43665e",
-      watermarkColor = "#ddd",
-      point = list(
-        alpha = 0.5,
-        radius = 2
-      ),
-      regression = list(
-        strokeWidth = 4
-      )
-    )}
+list(
+noCatColor = "#43665e",
+watermarkColor = "#ddd",
+point = list(
+alpha = 0.5,
+radius = 2
+),
+regression = list(
+strokeWidth = 4
+)
+)}
 
 \item{width}{Integer in pixels defining the width of the widget.}
 

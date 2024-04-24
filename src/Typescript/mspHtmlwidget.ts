@@ -67,8 +67,10 @@ HTMLWidgets.widget({
                             if (event.type === MultipleScatterPlot.SELECTION_EVENT) {
                                 event.value.forEach(selection => {
                                     selection.plotIndex = js2RIndex(selection.plotIndex);
-
                                 })
+                            }
+                            if (event.type === MultipleScatterPlot.POINT_CLICK_EVENT) {
+                                event.value.rowIndex = js2RIndex(event.value.rowIndex);
                             }
                             // Forward 'event' to Shiny through the reactive input 'eventInputId'
                             Shiny.setInputValue(config.eventInputId, event, { priority: "event" });

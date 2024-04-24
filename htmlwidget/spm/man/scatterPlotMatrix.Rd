@@ -57,8 +57,8 @@ or \code{NULL} if there is no cutoff to apply for this axis;
 
 \item{corrPlotType}{String indicating the type of correlation plots to use.
 Supported values: \code{Circles} to use a circle tree map;
-\code{Text} to display values of correlation as colored text labels (color scale domain is [-1; 1]);
-\code{AbsText} to display values of correlation as colored text labels (color scale domain is [0; 1],
+\code{Text} to display values of correlation as colored text labels (color scale domain is \link{-1; 1});
+\code{AbsText} to display values of correlation as colored text labels (color scale domain is \link{0; 1},
 absolute value of correlations is used);
 \code{Empty} to not display values of correlation;
 default value is \code{Circles}.}
@@ -88,10 +88,23 @@ default value is \code{Viridis}.}
 supported names: Category10, Accent, Dark2, Paired, Set1;
 default value is \code{Category10}.}
 
-\item{eventInputId}{When plot event occurred, reactive input to write to; `NULL` is allowed, meaning no event is sent.
+\item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
 An event is a list with two named elements 'type' and 'value'.
-If 'type' is 'zAxisChange', it means the coloration of points has changed,
-(probably because an header of column has been clicked), and 'value' is a name of column (or NULL).}
+\itemize{
+\item If \code{type} is equal to \code{zAxisChange}:
+\itemize{
+\item \code{value} is the new column to use as reference (see \code{zAxisDim} argument).
+}
+\item If \code{type} is equal to \code{cutoffChange}:
+\itemize{
+\item \code{value$adjusting} is \code{TRUE} when pointer is moving, changing a cutoff;
+\item \code{value$cutoffs} gives the new values for the cutoffs.
+}
+\item If \code{type} is equal to \code{pointClicked}:
+\itemize{
+\item \code{value$rowIndex} is the index of the clicked row.
+}
+}}
 
 \item{controlWidgets}{Tells if some widgets must be available to control plot;
 \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
@@ -103,25 +116,25 @@ where selector is a valid CSS selector and declarations is a string or vector of
 
 \item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 Default value is \code{NULL} which is equivalent to:
-  list(
-    noCatColor = "#43665e",
-    watermarkColor = "#ddd",
-    point = list(
-      alpha = 0.5,
-      radius = 2
-    ),
-    regression = list(
-      strokeWidth = 4
-    )
-  )}
+list(
+noCatColor = "#43665e",
+watermarkColor = "#ddd",
+point = list(
+alpha = 0.5,
+radius = 2
+),
+regression = list(
+strokeWidth = 4
+)
+)}
 
 \item{slidersPosition}{Set initial position of sliders, specifying which columns intervals are visible.
 Default value is \code{NULL} which is equivalent to:
-  list(
-    dimCount = 8,
-    xStartingDimIndex = 1,
-    yStartingDimIndex = 1
-  )}
+list(
+dimCount = 8,
+xStartingDimIndex = 1,
+yStartingDimIndex = 1
+)}
 
 \item{width}{Integer in pixels defining the width of the widget.}
 

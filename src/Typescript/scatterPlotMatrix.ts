@@ -22,6 +22,8 @@ import { Style } from "./style";
     
         static readonly CUTOFF_EVENT = SpData.CUTOFF_EVENT;
     
+        static readonly POINT_CLICK_EVENT = SpData.POINT_CLICK_EVENT;
+    
         static readonly MAX_VISIBLE_DIMS = 16;
 
         static readonly DEFAULT_SLIDERS_POSITION = {
