@@ -8,7 +8,7 @@
     
     <body>
         <div id="myMSP"></div>
-        <div id="info"></div>
+        <div id="info">-</div>
     </body>
     <script type="text/javascript">
         const mtcarsCsv = `model,mpg,cyl,disp,hp,drat,wt,qsec,vs,am,gear,carb
@@ -58,6 +58,12 @@ Volvo 142E,21.4,4,121,109,4.11,2.78,18.6,1,1,4,2`
         multipleScatterPlot.on(MultipleScatterPlot.PLOT_EVENT, function(event) {
             if (event.type === MultipleScatterPlot.CUTOFF_EVENT && !event.value.adjusting) {
                 d3.select("#info").text("cutoffs have changed");
+            }
+            if (event.type === MultipleScatterPlot.POINT_CLICK_EVENT) {
+                d3.select("#info").text("a point has been clicked");
+            }
+            if (event.type === MultipleScatterPlot.HL_POINT_EVENT) {
+                d3.select("#info").text(event.value.rowIndex === null ? "-" : "High light point: " + event.value.rowIndex);
             }
         });
     </script>

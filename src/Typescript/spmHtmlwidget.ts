@@ -83,7 +83,7 @@ HTMLWidgets.widget({
                     if (config.eventInputId !== null) {
                         scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function (event) {
                             // Forward 'event' to Shiny through the reactive input 'eventInputId'
-                            if (event.type === ScatterPlotMatrix.POINT_CLICK_EVENT) {
+                            if (event.type === ScatterPlotMatrix.POINT_CLICK_EVENT || event.type === ScatterPlotMatrix.HL_POINT_EVENT) {
                                 event.value.rowIndex = js2RIndex(event.value.rowIndex);
                             }
                             Shiny.setInputValue(config.eventInputId, event, {priority: "event"});

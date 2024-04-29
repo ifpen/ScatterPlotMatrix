@@ -2,6 +2,7 @@ import * as d3 from "d3";
 import { Column } from "./column";
 import { RowFilter } from "./rowFilter";
 import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPointEvent } from "./spConst";
+import { ScatterPlot } from "./scatterPlot";
 
     export class SpData {
         static readonly PLOT_EVENT = "plotEvent";
@@ -31,6 +32,8 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
         jitterYValues: number[] = [];
 
         cutRows: boolean[] = [];
+
+        hlPointIndex: number | null = null;
 
         dispatch = d3.dispatch<EventTarget>(SpData.PLOT_EVENT, SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
 
@@ -291,6 +294,14 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
             return this.cutSampleData;
         }
 
+        changeHlPoint(rowIndex: number | null, scatterPlot: ScatterPlot) {
+            if (this.hlPointIndex !== rowIndex) {
+                this.hlPointIndex = rowIndex;
+                this.dispatchHlPointEvent({ rowIndex: rowIndex, scatterPlot: scatterPlot });
+                this.sendHlPointEvent(rowIndex);
+            }
+        }
+
         dispatchRowFilterEvent() {
             this.dispatch.call(SpData.ROW_FILTER_EVENT, undefined, SpData.ROW_FILTER_EVENT);
         }
@@ -314,6 +325,16 @@ import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPoin
                 SpData.PLOT_EVENT,
                 undefined, { 
                     type: SpData.POINT_CLICK_EVENT,
+                    value: { rowIndex: rowIndex }
+                }
+            );
+        }
+
+        sendHlPointEvent(rowIndex: number | null) {
+            this.dispatch.call(
+                SpData.PLOT_EVENT,
+                undefined, { 
+                    type: SpData.HL_POINT_EVENT,
                     value: { rowIndex: rowIndex }
                 }
             );

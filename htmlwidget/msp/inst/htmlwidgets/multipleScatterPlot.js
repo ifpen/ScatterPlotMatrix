@@ -6695,6 +6695,7 @@
       this.jitterXValues = [];
       this.jitterYValues = [];
       this.cutRows = [];
+      this.hlPointIndex = null;
       this.dispatch = dispatch_default(_SpData.PLOT_EVENT, _SpData.ROW_FILTER_EVENT, _SpData.HL_POINT_EVENT, _SpData.HL_GRAPH_EVENT);
       /** Map which associates to a x axis dim a map which associates to a y axis dim a 'RowFilter' (a list of couples of cutoffs) */
       this.rowFilterMap = /* @__PURE__ */ new Map();
@@ -6930,6 +6931,13 @@
       }
       return this.cutSampleData;
     }
+    changeHlPoint(rowIndex, scatterPlot) {
+      if (this.hlPointIndex !== rowIndex) {
+        this.hlPointIndex = rowIndex;
+        this.dispatchHlPointEvent({ rowIndex, scatterPlot });
+        this.sendHlPointEvent(rowIndex);
+      }
+    }
     dispatchRowFilterEvent() {
       this.dispatch.call(_SpData.ROW_FILTER_EVENT, void 0, _SpData.ROW_FILTER_EVENT);
     }
@@ -6952,6 +6960,16 @@
         void 0,
         {
           type: _SpData.POINT_CLICK_EVENT,
+          value: { rowIndex }
+        }
+      );
+    }
+    sendHlPointEvent(rowIndex) {
+      this.dispatch.call(
+        _SpData.PLOT_EVENT,
+        void 0,
+        {
+          type: _SpData.HL_POINT_EVENT,
           value: { rowIndex }
         }
       );
@@ -7840,11 +7858,11 @@
       if (typeof code === "undefined") {
         this.canvasMouseout();
       } else if (code < this.spData.sampleData.length) {
-        this.spData.dispatchHlPointEvent({ rowIndex: code, scatterPlot: this });
+        this.spData.changeHlPoint(code, this);
       }
     }
     canvasMouseout() {
-      this.spData.dispatchHlPointEvent({ rowIndex: null, scatterPlot: this });
+      this.spData.changeHlPoint(null, this);
     }
     canvasClick(coords) {
       const code = this.codeAt(coords);
@@ -8296,6 +8314,9 @@
     }
     static {
       this.CUTOFF_EVENT = SpData.CUTOFF_EVENT;
+    }
+    static {
+      this.HL_POINT_EVENT = SpData.HL_POINT_EVENT;
     }
     static {
       this.POINT_CLICK_EVENT = SpData.POINT_CLICK_EVENT;
@@ -8883,7 +8904,7 @@
                     selection2.plotIndex = js2RIndex(selection2.plotIndex);
                   });
                 }
-                if (event.type === MultipleScatterPlot.POINT_CLICK_EVENT) {
+                if (event.type === MultipleScatterPlot.POINT_CLICK_EVENT || event.type === MultipleScatterPlot.HL_POINT_EVENT) {
                   event.value.rowIndex = js2RIndex(event.value.rowIndex);
                 }
                 Shiny.setInputValue(config.eventInputId, event, { priority: "event" });

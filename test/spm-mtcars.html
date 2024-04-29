@@ -8,7 +8,7 @@
     
     <body>
         <div id="mySPM"></div>
-        <div id="info"></div>
+        <div id="info">-</div>
     </body>
     <script type="text/javascript">
         const mtcarsCsv = `model,mpg,cyl,disp,hp,drat,wt,qsec,vs,am,gear,carb
@@ -64,6 +64,9 @@ Volvo 142E,21.4,4,121,109,4.11,2.78,18.6,1,1,4,2`
             }
             if (event.type === ScatterPlotMatrix.POINT_CLICK_EVENT) {
                 d3.select("#info").text("a point has been clicked");
+            }
+            if (event.type === ScatterPlotMatrix.HL_POINT_EVENT) {
+                d3.select("#info").text(event.value.rowIndex === null ? "-" : "High light point: " + event.value.rowIndex);
             }
         });
     </script>

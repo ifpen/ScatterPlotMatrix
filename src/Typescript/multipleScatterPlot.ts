@@ -21,6 +21,8 @@ import { VisibilityPad } from "./visibilityPad";
     
         static readonly CUTOFF_EVENT = SpData.CUTOFF_EVENT;
     
+        static readonly HL_POINT_EVENT = SpData.HL_POINT_EVENT;
+
         static readonly POINT_CLICK_EVENT = SpData.POINT_CLICK_EVENT;
     
         static readonly SELECTION_EVENT = "selectionChange";
