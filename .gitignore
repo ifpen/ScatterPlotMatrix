@@ -1,6 +1,5 @@
 node_modules/
 !.gitignore
-dist/
 shinyClusterDendrogram.zip
 .Rhistory
 htmlwidget/inst/htmlwidgets/lib/clusterDendrogram
