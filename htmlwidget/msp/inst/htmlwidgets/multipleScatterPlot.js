@@ -6696,7 +6696,7 @@
       this.jitterYValues = [];
       this.cutRows = [];
       this.hlPointIndex = null;
-      this.dispatch = dispatch_default(_SpData.PLOT_EVENT, _SpData.ROW_FILTER_EVENT, _SpData.HL_POINT_EVENT, _SpData.HL_GRAPH_EVENT);
+      this.dispatch = dispatch_default(_SpData.PLOT_EVENT, _SpData.ROW_FILTER_EVENT, _SpData.HL_POINT_EVENT, _SpData.MOUSE_OVER_POINT_EVENT, _SpData.HL_GRAPH_EVENT);
       /** Map which associates to a x axis dim a map which associates to a y axis dim a 'RowFilter' (a list of couples of cutoffs) */
       this.rowFilterMap = /* @__PURE__ */ new Map();
       this.rowLabels = config.rowLabels;
@@ -6762,6 +6762,9 @@
     }
     static {
       this.HL_POINT_EVENT = "hlPointEvent";
+    }
+    static {
+      this.MOUSE_OVER_POINT_EVENT = "mouseOverPointEvent";
     }
     static {
       this.HL_GRAPH_EVENT = "hlGraphEvent";
@@ -6931,18 +6934,17 @@
       }
       return this.cutSampleData;
     }
-    changeHlPoint(rowIndex, scatterPlot) {
+    changeHlPoint(rowIndex, scatterPlot, fireMouseEvent) {
       if (this.hlPointIndex !== rowIndex) {
         this.hlPointIndex = rowIndex;
-        this.dispatchHlPointEvent({ rowIndex, scatterPlot });
-        this.sendHlPointEvent(rowIndex);
+        this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, { rowIndex, scatterPlot });
+        if (fireMouseEvent) {
+          this.dispatch.call(_SpData.MOUSE_OVER_POINT_EVENT, void 0, { rowIndex, scatterPlot });
+        }
       }
     }
     dispatchRowFilterEvent() {
       this.dispatch.call(_SpData.ROW_FILTER_EVENT, void 0, _SpData.ROW_FILTER_EVENT);
-    }
-    dispatchHlPointEvent(hlPointEvent) {
-      this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, hlPointEvent);
     }
     sendCutoffEvent(adjusting) {
       this.dispatch.call(
@@ -7858,11 +7860,13 @@
       if (typeof code === "undefined") {
         this.canvasMouseout();
       } else if (code < this.spData.sampleData.length) {
-        this.spData.changeHlPoint(code, this);
+        this.spData.changeHlPoint(code, this, true);
+        this.spData.sendHlPointEvent(code);
       }
     }
     canvasMouseout() {
-      this.spData.changeHlPoint(null, this);
+      this.spData.changeHlPoint(null, this, true);
+      this.spData.sendHlPointEvent(null);
     }
     canvasClick(coords) {
       const code = this.codeAt(coords);
@@ -8363,7 +8367,7 @@
       this.initZAxisUsedCB();
       this.appendMouseModeSelect();
       this.initRegressionCB();
-      this.spData.on(SpData.HL_POINT_EVENT, _MultipleScatterPlot.prototype.hlPoint.bind(this));
+      this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, _MultipleScatterPlot.prototype.mouseOverEvent.bind(this));
       this.updatePlots(ScatterPlot.INIT);
       this.selectionPad.sendSelectionEvent();
       return this;
@@ -8371,7 +8375,7 @@
     on(type2, callback) {
       this.spData.dispatch.on(type2, callback);
     }
-    hlPoint(hlEvent) {
+    mouseOverEvent(hlEvent) {
       if (hlEvent.rowIndex === null) {
         new PointsPlot(hlEvent.scatterPlot).mouseout();
       } else {
@@ -8818,6 +8822,11 @@
       this.spData.setCutoffs(spCutoffsList);
       this.fixBrush();
     }
+    highlightRow(rowIndex) {
+      if (this.scatterPlotList.length > 0) {
+        this.spData.changeHlPoint(rowIndex, this.scatterPlotList[0], false);
+      }
+    }
     getPlotConfig() {
       const allDimensions = Object.keys(this.spData.sampleData[0]);
       return {
@@ -8859,6 +8868,9 @@
       function js2RIndex(index) {
         return typeof index === "number" ? index + 1 : index;
       }
+      function r2JsIndex(index) {
+        return typeof index === "number" ? index - 1 : index;
+      }
       const multipleScatterPlot = new MultipleScatterPlot(el.id, width, height);
       return {
         // eslint-disable-next-line max-lines-per-function
@@ -8889,7 +8901,7 @@
             plotProperties: config.plotProperties
           });
           if (HTMLWidgets.shinyMode) {
-            ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach((func) => {
+            ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightRow", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach((func) => {
               Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
                 const elem = document.getElementById(message.id);
                 if (elem) {
@@ -8927,6 +8939,9 @@
         },
         setCutoffs: function(params) {
           multipleScatterPlot.setCutoffs(params.cutoffs);
+        },
+        highlightRow: function(params) {
+          multipleScatterPlot.highlightRow(r2JsIndex(params.rowIndex), params.newValues);
         },
         changeMouseMode: function(params) {
           multipleScatterPlot.changeMouseMode(params.interactionType);

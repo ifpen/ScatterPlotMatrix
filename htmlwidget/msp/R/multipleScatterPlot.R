@@ -826,6 +826,53 @@ setCutoffs <- function(id, cutoffs) {
   callJS()
 }
 
+#' Row highlight
+#'
+#' Asks to change the highlighted row.
+#'
+#' @param id
+#'   output variable to read from (id which references the requested plot)
+#' @param rowIndex
+#'   index of the row to highlight; `NULL` means no row is to highlight.
+#'
+#' @return
+#'   No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive() && require(shiny)) {
+#'    library(shiny)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        actionButton("highlightRowAction", "Highlight Last Row"),
+#'        actionButton("clearHlRowAction", "Remove Highlighting"),
+#'        p("These buttons sets/unsets a selected line"),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris)
+#'        })
+#'        observeEvent(input$highlightRowAction, {
+#'            lastRowIndex <- nrow(iris)
+#'            multipleScatterPlot::highlightRow("multipleSP", lastRowIndex)
+#'        })
+#'      
+#'        observeEvent(input$clearHlRowAction, {
+#'            multipleScatterPlot::highlightRow("multipleSP", NULL)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+highlightRow <- function(id, rowIndex) {
+  method <- "highlightRow" # nolint
+  callJS()
+}
+
 #' This function allows to set the type of interactions;
 #' three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
 #' @param id

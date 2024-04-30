@@ -370,6 +370,20 @@ ui <- fluidPage(
         column(
           2,
           tags$div(
+            em("'highlightRow'"),
+            actionButton("highlightRowAction", "Highlight Last Row")
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'highlightRow'"),
+            actionButton("clearHlRowAction", "Remove Highlighting")
+          )
+        ),
+        column(
+          2,
+          tags$div(
             em("'changeMouseMode'"),
             selectInput(
               "mouseMode",
@@ -608,6 +622,17 @@ server <- function(input, output, session) { # nolint
     scatterPlotMatrix::setCutoffs("scatterPlotMatrix", NULL)
   })
 
+  # If 'highlightRowAction' has been clicked ...
+  observeEvent(input$highlightRowAction, {
+    lastRowIndex <- nrow(fakeData()$data)
+    scatterPlotMatrix::highlightRow("scatterPlotMatrix", lastRowIndex)
+  })
+  
+  # If 'clearHlRowAction' has been clicked ...
+  observeEvent(input$clearHlRowAction, {
+    scatterPlotMatrix::highlightRow("scatterPlotMatrix", NULL)
+  })
+  
   # If 'downloadButton' has been clicked, send a 'getPlotConfig' message
   observeEvent(input$downloadButton, {
       scatterPlotMatrix::getPlotConfig("scatterPlotMatrix", "ConfigForDownload")

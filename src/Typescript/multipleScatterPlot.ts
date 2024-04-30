@@ -124,7 +124,7 @@ import { VisibilityPad } from "./visibilityPad";
             this.appendMouseModeSelect();
             this.initRegressionCB();
     
-            this.spData.on(SpData.HL_POINT_EVENT, MultipleScatterPlot.prototype.hlPoint.bind(this));
+            this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, MultipleScatterPlot.prototype.mouseOverEvent.bind(this));
 
             this.updatePlots(ScatterPlot.INIT);
             this.selectionPad.sendSelectionEvent();
@@ -139,7 +139,7 @@ import { VisibilityPad } from "./visibilityPad";
             this.spData.dispatch.on(type, callback);
         }
     
-        private hlPoint(hlEvent: HlPointEvent) {
+        private mouseOverEvent(hlEvent: HlPointEvent) {
             if (hlEvent.rowIndex === null) {
                 new PointsPlot(hlEvent.scatterPlot).mouseout();
             }
@@ -801,6 +801,12 @@ import { VisibilityPad } from "./visibilityPad";
             this.fixBrush();
         }
         
+        public highlightRow(rowIndex: number | null) {
+            if (this.scatterPlotList.length > 0) {
+                this.spData.changeHlPoint(rowIndex, this.scatterPlotList[0], false);
+            }
+        }
+
         getPlotConfig(): MspConfig {
             const allDimensions = Object.keys(this.spData.sampleData[0]);
             return {

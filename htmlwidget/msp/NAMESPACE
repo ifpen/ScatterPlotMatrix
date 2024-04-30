@@ -3,6 +3,7 @@
 export(changeLegendVisibility)
 export(changeMouseMode)
 export(getPlotConfig)
+export(highlightRow)
 export(multipleScatterPlot)
 export(multipleScatterPlotOutput)
 export(renderMultipleScatterPlot)

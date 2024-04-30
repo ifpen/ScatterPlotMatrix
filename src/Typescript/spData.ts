@@ -1,7 +1,7 @@
 import * as d3 from "d3";
 import { Column } from "./column";
 import { RowFilter } from "./rowFilter";
-import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff, HlPointEvent } from "./spConst";
+import { Row, SpmConfig, MspConfig, SpConst, SpCutoffs, XYCutoff, Cutoff } from "./spConst";
 import { ScatterPlot } from "./scatterPlot";
 
     export class SpData {
@@ -10,6 +10,8 @@ import { ScatterPlot } from "./scatterPlot";
         static readonly ROW_FILTER_EVENT = "rowFilterEvent";
 
         static readonly HL_POINT_EVENT = "hlPointEvent";
+
+        static readonly MOUSE_OVER_POINT_EVENT = "mouseOverPointEvent";
 
         static readonly HL_GRAPH_EVENT = "hlGraphEvent";
 
@@ -35,7 +37,7 @@ import { ScatterPlot } from "./scatterPlot";
 
         hlPointIndex: number | null = null;
 
-        dispatch = d3.dispatch<EventTarget>(SpData.PLOT_EVENT, SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.HL_GRAPH_EVENT);
+        dispatch = d3.dispatch<EventTarget>(SpData.PLOT_EVENT, SpData.ROW_FILTER_EVENT, SpData.HL_POINT_EVENT, SpData.MOUSE_OVER_POINT_EVENT, SpData.HL_GRAPH_EVENT);
 
         /** Map which associates to a x axis dim a map which associates to a y axis dim a 'RowFilter' (a list of couples of cutoffs) */
         rowFilterMap: Map<string, Map<string, RowFilter>> = new Map();
@@ -294,20 +296,18 @@ import { ScatterPlot } from "./scatterPlot";
             return this.cutSampleData;
         }
 
-        changeHlPoint(rowIndex: number | null, scatterPlot: ScatterPlot) {
+        changeHlPoint(rowIndex: number | null, scatterPlot: ScatterPlot, fireMouseEvent: boolean) {
             if (this.hlPointIndex !== rowIndex) {
                 this.hlPointIndex = rowIndex;
-                this.dispatchHlPointEvent({ rowIndex: rowIndex, scatterPlot: scatterPlot });
-                this.sendHlPointEvent(rowIndex);
+                this.dispatch.call(SpData.HL_POINT_EVENT, undefined, { rowIndex: rowIndex, scatterPlot: scatterPlot });
+                if (fireMouseEvent) {
+                    this.dispatch.call(SpData.MOUSE_OVER_POINT_EVENT, undefined, { rowIndex: rowIndex, scatterPlot: scatterPlot });
+                }
             }
         }
 
         dispatchRowFilterEvent() {
             this.dispatch.call(SpData.ROW_FILTER_EVENT, undefined, SpData.ROW_FILTER_EVENT);
-        }
-
-        dispatchHlPointEvent(hlPointEvent: HlPointEvent) {
-            this.dispatch.call(SpData.HL_POINT_EVENT, undefined, hlPointEvent);
         }
 
         sendCutoffEvent(adjusting: boolean) {

@@ -918,6 +918,53 @@ setCutoffs <- function(id, cutoffs) {
   callJS()
 }
 
+#' Row highlight
+#'
+#' Asks to change the highlighted row.
+#'
+#' @param id
+#'   output variable to read from (id which references the requested plot)
+#' @param rowIndex
+#'   index of the row to highlight; `NULL` means no row is to highlight.
+#'
+#' @return
+#'   No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#'  if(interactive() && require(shiny)) {
+#'    library(shiny)
+#'    library(scatterPlotMatrix)
+#'
+#'    ui <- fluidPage(
+#'        actionButton("highlightRowAction", "Highlight Last Row"),
+#'        actionButton("clearHlRowAction", "Remove Highlighting"),
+#'        p("These buttons sets/unsets a selected line"),
+#'        scatterPlotMatrixOutput("spMatrix")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$spMatrix <- renderScatterPlotMatrix({
+#'            scatterPlotMatrix(iris)
+#'        })
+#'        observeEvent(input$highlightRowAction, {
+#'            lastRowIndex <- nrow(iris)
+#'            scatterPlotMatrix::highlightRow("spMatrix", lastRowIndex)
+#'        })
+#'      
+#'        observeEvent(input$clearHlRowAction, {
+#'            scatterPlotMatrix::highlightRow("spMatrix", NULL)
+#'        })
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
+#'
+#' @export
+highlightRow <- function(id, rowIndex) {
+  method <- "highlightRow" # nolint
+  callJS()
+}
+
 #' Column visibility
 #'
 #' Tells which columns have to be visible.

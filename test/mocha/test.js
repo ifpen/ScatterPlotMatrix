@@ -184,6 +184,7 @@ describe("API", function () {
     });
 
     // 'setCutoffs'
+    // 'highlightRow'
     // 'setZAxis'
 });
 

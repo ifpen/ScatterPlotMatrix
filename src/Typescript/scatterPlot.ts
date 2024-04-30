@@ -1233,12 +1233,14 @@ import { Style } from "./style";
                 this.canvasMouseout();
             }
             else if (code < this.spData.sampleData.length) {
-                this.spData.changeHlPoint(code, this);
+                this.spData.changeHlPoint(code, this, true);
+                this.spData.sendHlPointEvent(code);
             }
         }
 
         private canvasMouseout() {
-            this.spData.changeHlPoint(null, this);
+            this.spData.changeHlPoint(null, this, true);
+            this.spData.sendHlPointEvent(null);
         }
 
         private canvasClick(coords: [number, number]) {

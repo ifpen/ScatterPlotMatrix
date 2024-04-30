@@ -14,6 +14,10 @@ HTMLWidgets.widget({
             return (typeof index === "number") ? index + 1 : index;
         }
 
+        function r2JsIndex(index: number) {
+            return (typeof index === "number") ? index - 1 : index;
+        }
+
         const multipleScatterPlot = new MultipleScatterPlot(el.id, width, height);
 
         return {
@@ -52,7 +56,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightRow", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
                             const elem = document.getElementById(message.id);
                             if (elem) {
@@ -97,6 +101,10 @@ HTMLWidgets.widget({
             
             setCutoffs: function(params) {
                 multipleScatterPlot.setCutoffs(params.cutoffs);
+            },
+
+            highlightRow: function(params) {
+                multipleScatterPlot.highlightRow(r2JsIndex(params.rowIndex), params.newValues);
             },
 
             changeMouseMode: function(params) {

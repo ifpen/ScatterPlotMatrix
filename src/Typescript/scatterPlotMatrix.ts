@@ -203,7 +203,7 @@ import { Style } from "./style";
             this.initRegressionCB();
     
             this.spData.on(SpData.HL_GRAPH_EVENT, ScatterPlotMatrix.prototype.hlGraph.bind(this));
-            this.spData.on(SpData.HL_POINT_EVENT, ScatterPlotMatrix.prototype.hlPoint.bind(this));
+            this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, ScatterPlotMatrix.prototype.mouseOverEvent.bind(this));
             
             this.updatePlots(ScatterPlot.INIT);
             this.xBrushSlider.update();
@@ -256,7 +256,7 @@ import { Style } from "./style";
             }
         }
 
-        private hlPoint(hlEvent: HlPointEvent) {
+        private mouseOverEvent(hlEvent: HlPointEvent) {
             if (hlEvent.rowIndex === null) {
                 new PointsPlot(hlEvent.scatterPlot).mouseout();
             }
@@ -1255,6 +1255,12 @@ import { Style } from "./style";
             this.fixBrush();
         }
         
+        public highlightRow(rowIndex: number | null) {
+            if (this.scatterPlotList.length > 0) {
+                this.spData.changeHlPoint(rowIndex, this.scatterPlotList[0], false);
+            }
+        }
+
         setKeptColumns(keptColumns: boolean[] | Record<string, boolean>) {
             const thisPlot = this;
             if (Array.isArray(keptColumns)) {
