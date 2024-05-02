@@ -159,6 +159,17 @@ ui <- fluidPage(
         column(
           2,
           tags$div(
+            em("'mouseMode' argument"),
+            selectInput(
+              "mouseMode",
+              "Mouse Interactions:",
+              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
             em("'visiblePlots' argument"),
             selectInput(
               "visiblePlotsSelect",
@@ -340,6 +351,17 @@ ui <- fluidPage(
         column(
           2,
           tags$div(
+            em("'changeMouseMode'"),
+            selectInput(
+              "mouseMode2",
+              "Mouse Interactions:",
+              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
             em("'highlightRow'"),
             actionButton("highlightRowAction", "Highlight Last Row")
           )
@@ -349,17 +371,6 @@ ui <- fluidPage(
           tags$div(
             em("'highlightRow'"),
             actionButton("clearHlRowAction", "Remove Highlighting")
-          )
-        ),
-        column(
-          2,
-          tags$div(
-            em("'changeMouseMode'"),
-            selectInput(
-              "mouseMode",
-              "Mouse Interactions:",
-              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
-            )
           )
         ),
         column(
@@ -488,6 +499,7 @@ server <- function(input, output, session) { # nolint
       columnLabels = if (shiny::isolate(input$columnLabelsCB)) args$columnLabels else NULL,
       continuousCS = as.character(shiny::isolate(input$continuousCsSelect)),
       categoricalCS = as.character(shiny::isolate(input$categoricalCsSelect)),
+      mouseMode = as.character(shiny::isolate(input$mouseMode)),
       legendVisibility = shiny::isolate(input$legendVisibilityCB),
       visibilityPadId = "visibilityPad",
       selectionPadId = "selectionPad",
@@ -575,7 +587,7 @@ server <- function(input, output, session) { # nolint
   })
   
   observe({
-    multipleScatterPlot::changeMouseMode("multipleScatterPlot", input$mouseMode)
+    multipleScatterPlot::changeMouseMode("multipleScatterPlot", input$mouseMode2)
   })
 
   observe({
@@ -607,6 +619,7 @@ server <- function(input, output, session) { # nolint
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
       categoricalCS = input$ConfigForDownload$categoricalCS,
+      mouseMode = input$ConfigForDownload$mouseMode,
       legendVisibility = input$ConfigForDownload$legendVisibility,
       controlWidgets = NULL,
       cssRules = input$ConfigForDownload$cssRules,

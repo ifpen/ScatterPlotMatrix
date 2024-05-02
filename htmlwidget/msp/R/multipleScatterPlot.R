@@ -53,6 +53,8 @@
 #'   Name of the color Scale to use for categorical data;
 #'   supported names: Category10, Accent, Dark2, Paired, Set1;
 #'   default value is \code{Category10}.
+#' @param mouseMode
+#'   Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.
 #' @param legendVisibility
 #'   Tells to show or hide legend of the scatter plots.
 #' @param eventInputId
@@ -174,6 +176,7 @@ multipleScatterPlot <- function(
   columnLabels = NULL,
   continuousCS = "Viridis",
   categoricalCS = "Category10",
+  mouseMode = "tooltip",
   legendVisibility = TRUE,
   visiblePlots = NULL,
   eventInputId = NULL,
@@ -203,6 +206,7 @@ multipleScatterPlot <- function(
       columnLabels = columnLabels,
       continuousCS = continuousCS,
       categoricalCS = categoricalCS,
+      mouseMode = mouseMode,
       legendVisibility = legendVisibility,
       visiblePlots = visiblePlots,
       eventInputId = eventInputId,
@@ -265,19 +269,21 @@ checkMspArgs <- function(args) {
     checkEventInputId(
       checkVisiblePlots(
         checkPlotProperties(
-          checkCategoricalCS(
-            checkContinuousCS(
-              checkColumnLabels(
-                checkRegressionType(
-                  checkDistribType(
-                    checkXAxisDim(
-                      checkYAxisDim(
-                        checkZAxisDim(
-                          checkInputColumns(
-                            checkCutoffs(
-                              checkKeptColumns(
-                                checkCategorical(
-                                  checkData(args)
+          checkMouseMode(
+            checkCategoricalCS(
+              checkContinuousCS(
+                checkColumnLabels(
+                  checkRegressionType(
+                    checkDistribType(
+                      checkXAxisDim(
+                        checkYAxisDim(
+                          checkZAxisDim(
+                            checkInputColumns(
+                              checkCutoffs(
+                                checkKeptColumns(
+                                  checkCategorical(
+                                    checkData(args)
+                                  )
                                 )
                               )
                             )
@@ -519,6 +525,20 @@ checkCategoricalCS <- function(args) {
       toString(categoricalCSList)
     ))
     args["categoricalCS"] <- categoricalCSList[1]
+  }
+  return(args)
+}
+
+checkMouseMode <- function(args) {
+  mouseModeList <- c("tooltip", "filter", "zoom")
+  if (is.na(match(args$mouseMode, mouseModeList))) {
+    message(paste(
+      "mouseMode:",
+      args$mouseMode,
+      "must be a valid mouse mode, it must be one of:",
+      toString(mouseModeList)
+    ))
+    args$mouseMode <- "tooltip"
   }
   return(args)
 }

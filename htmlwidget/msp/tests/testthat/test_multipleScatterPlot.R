@@ -466,6 +466,31 @@ describe("options", {
         })
     })
 
+    # ********************
+    # 'mouseMode' argument
+    # ********************
+    describe("mouseMode", {
+        mouseModeList <- c("tooltip", "filter", "zoom")
+        for (mouseMode in mouseModeList) {
+            it(paste("should keep unchanged a valid value", mouseMode), {
+                expect_equal(
+                    scatterPlotMatrix(mtcars, mouseMode = mouseMode)$x$mouseMode,
+                    mouseMode
+                )
+            })
+        }
+        it("should fix invalid value and print a message", {
+            expect_message(
+                out <- scatterPlotMatrix(mtcars, mouseMode = 1),
+                paste("must be a valid mouse mode, it must be one of:", toString(mouseModeList))
+            )
+            expect_equal(
+                out$x$mouseMode,
+                mouseModeList[1]
+            )
+        })
+    })
+
     # ************************
     # 'eventInputId' argument
     # ************************

@@ -62,6 +62,7 @@ HTMLWidgets.widget({
                     columnLabels: config.columnLabels,
                     continuousCS: config.continuousCS,
                     categoricalCS: config.categoricalCS,
+                    mouseMode: config.mouseMode,
                     controlWidgets: controlWidgets,
                     cssRules: config.cssRules,
                     plotProperties: config.plotProperties,

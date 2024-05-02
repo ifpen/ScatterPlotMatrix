@@ -21420,6 +21420,13 @@
       } else {
         console.error("Unknown categorical color scale: " + config.categoricalCS);
       }
+      if (!config.mouseMode) {
+        this.mouseMode = SpConst.mouseModeList[0].key;
+      } else if (SpConst.mouseModeList.findIndex((mode2) => mode2.key === config.mouseMode) === -1) {
+        console.error("Invalid mouse mode: " + config.mouseMode);
+      } else {
+        this.mouseMode = config.mouseMode;
+      }
       if (!config.distribType) {
         this.distribType = 2;
       } else if ([0, 1, 2, 3].includes(config.distribType)) {
@@ -21704,7 +21711,8 @@
       }).attr("value", function(d) {
         return d.key;
       });
-      this.mouseModeChange();
+      const modeIndex = SpConst.mouseModeList.findIndex((mode2) => mode2.key === this.mouseMode);
+      select_default2(this.bindto + " .mouseModeSelect > select").property("selectedIndex", modeIndex);
     }
     mouseModeChange() {
       const mouseModeSelect = select_default2(this.bindto + " .mouseModeSelect > select").node();
@@ -21713,11 +21721,15 @@
       }
     }
     changeMouseMode(mouseMode) {
+      const modeIndex = SpConst.mouseModeList.findIndex((mode2) => mode2.key === mouseMode);
+      if (modeIndex === -1) {
+        console.error("Invalid mouse mode: " + mouseMode);
+        return;
+      }
       this.mouseMode = mouseMode;
       this.scatterPlotList.forEach((plot) => {
         plot.changeMouseMode(mouseMode);
       });
-      const modeIndex = SpConst.mouseModeList.findIndex((mode2) => mode2.key === mouseMode);
       select_default2(this.bindto + " .mouseModeSelect > select").property("selectedIndex", modeIndex);
       this.fixBrush();
     }
@@ -21871,6 +21883,7 @@
         ),
         continuousCS: this.continuousCsId,
         categoricalCS: this.categoricalCsId,
+        mouseMode: this.mouseMode,
         legendVisibility: this.legendVisibility,
         visibilityPadId: "",
         selectionPadId: "",

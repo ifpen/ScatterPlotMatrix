@@ -18,6 +18,7 @@ multipleScatterPlot(
   columnLabels = NULL,
   continuousCS = "Viridis",
   categoricalCS = "Category10",
+  mouseMode = "tooltip",
   legendVisibility = TRUE,
   visiblePlots = NULL,
   eventInputId = NULL,
@@ -81,6 +82,8 @@ default value is \code{Viridis}.}
 \item{categoricalCS}{Name of the color Scale to use for categorical data;
 supported names: Category10, Accent, Dark2, Paired, Set1;
 default value is \code{Category10}.}
+
+\item{mouseMode}{Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.}
 
 \item{legendVisibility}{Tells to show or hide legend of the scatter plots.}
 

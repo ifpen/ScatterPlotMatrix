@@ -96,6 +96,7 @@ server <- function(input, output, session) {
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
       categoricalCS = input$ConfigForDownload$categoricalCS,
+      mouseMode = input$ConfigForDownload$mouseMode,
       controlWidgets = NULL,
       cssRules = input$ConfigForDownload$cssRules
     )

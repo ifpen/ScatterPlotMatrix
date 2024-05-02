@@ -170,6 +170,16 @@ import { VisibilityPad } from "./visibilityPad";
                 console.error("Unknown categorical color scale: " + config.categoricalCS);
             }
     
+            if (!config.mouseMode) {
+                this.mouseMode = SpConst.mouseModeList[0].key;
+            }
+            else if (SpConst.mouseModeList.findIndex(mode => mode.key === config.mouseMode) === -1) {
+                console.error("Invalid mouse mode: " + config.mouseMode);
+            }
+            else {
+                this.mouseMode = config.mouseMode;
+            }
+    
             if (!config.distribType) {
                 this.distribType = 2;
             }
@@ -613,7 +623,9 @@ import { VisibilityPad } from "./visibilityPad";
                 .text(function (d) { return d.label; })
                 .attr("value", function (d) { return d.key; });
     
-            this.mouseModeChange();
+            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === this.mouseMode);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select")
+                .property("selectedIndex", modeIndex);
         }
     
         mouseModeChange() {
@@ -624,12 +636,16 @@ import { VisibilityPad } from "./visibilityPad";
         }
     
         changeMouseMode(mouseMode: string) {
+            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === mouseMode);
+            if (modeIndex === -1) {
+                console.error("Invalid mouse mode: " + mouseMode);
+                return;
+            }
             this.mouseMode = mouseMode;
             this.scatterPlotList.forEach(plot => {
                 plot.changeMouseMode(mouseMode);
             });
     
-            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === mouseMode);
             d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select")
                 .property("selectedIndex", modeIndex);
     
@@ -831,6 +847,7 @@ import { VisibilityPad } from "./visibilityPad";
                 ),
                 continuousCS: this.continuousCsId,
                 categoricalCS: this.categoricalCsId,
+                mouseMode: this.mouseMode,
                 legendVisibility: this.legendVisibility,
                 visibilityPadId: "",
                 selectionPadId: "",

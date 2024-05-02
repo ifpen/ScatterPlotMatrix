@@ -19,6 +19,7 @@ scatterPlotMatrix(
   columnLabels = NULL,
   continuousCS = "Viridis",
   categoricalCS = "Category10",
+  mouseMode = "tooltip",
   eventInputId = NULL,
   controlWidgets = FALSE,
   cssRules = NULL,
@@ -87,6 +88,8 @@ default value is \code{Viridis}.}
 \item{categoricalCS}{Name of the color Scale to use for categorical data;
 supported names: Category10, Accent, Dark2, Paired, Set1;
 default value is \code{Category10}.}
+
+\item{mouseMode}{Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.}
 
 \item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
 An event is a list with two named elements 'type' and 'value'.

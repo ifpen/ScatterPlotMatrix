@@ -58,6 +58,8 @@
 #'   Name of the color Scale to use for categorical data;
 #'   supported names: Category10, Accent, Dark2, Paired, Set1;
 #'   default value is \code{Category10}.
+#' @param mouseMode
+#'   Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.
 #' @param eventInputId
 #'   When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
@@ -163,6 +165,7 @@ scatterPlotMatrix <- function(
   columnLabels = NULL,
   continuousCS = "Viridis",
   categoricalCS = "Category10",
+  mouseMode = "tooltip",
   eventInputId = NULL,
   controlWidgets = FALSE,
   cssRules = NULL,
@@ -190,6 +193,7 @@ scatterPlotMatrix <- function(
       columnLabels = columnLabels,
       continuousCS = continuousCS,
       categoricalCS = categoricalCS,
+      mouseMode = mouseMode,
       eventInputId = eventInputId,
       controlWidgets = controlWidgets,
       cssRules = cssRules,
@@ -245,21 +249,23 @@ checkSpmArgs <- function(args) {
     checkEventInputId(
       checkSlidersPosition(
         checkScatterPlotProperties(
-          checkCategoricalCS(
-            checkContinuousCS(
-              checkColumnLabels(
+          checkMouseMode(
+            checkCategoricalCS(
+              checkContinuousCS(
                 checkColumnLabels(
-                  checkRotateTitle(
-                    checkRegressionType(
-                      checkCorrPlotCS(
-                        checkCorrPlotType(
-                          checkDistribType(
-                            checkZAxisDim(
-                              checkInputColumns(
-                                checkCutoffs(
-                                  checkKeptColumns(
-                                    checkCategorical(
-                                      checkData(args)
+                  checkColumnLabels(
+                    checkRotateTitle(
+                      checkRegressionType(
+                        checkCorrPlotCS(
+                          checkCorrPlotType(
+                            checkDistribType(
+                              checkZAxisDim(
+                                checkInputColumns(
+                                  checkCutoffs(
+                                    checkKeptColumns(
+                                      checkCategorical(
+                                        checkData(args)
+                                      )
                                     )
                                   )
                                 )
@@ -530,7 +536,21 @@ checkCategoricalCS <- function(args) {
   }
   return(args)
 }
-  
+
+checkMouseMode <- function(args) {
+  mouseModeList <- c("tooltip", "filter", "zoom")
+  if (is.na(match(args$mouseMode, mouseModeList))) {
+    message(paste(
+      "mouseMode:",
+      args$mouseMode,
+      "must be a valid mouse mode, it must be one of:",
+      toString(mouseModeList)
+    ))
+    args$mouseMode <- "tooltip"
+  }
+  return(args)
+}
+
 checkScatterPlotProperties <- function(args) {
   if (!is.null(args$plotProperties) && !is.list(args$plotProperties)) {
     message("'plotProperties' must be a list")

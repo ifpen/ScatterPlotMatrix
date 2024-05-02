@@ -46,6 +46,7 @@ HTMLWidgets.widget({
                     columnLabels: config.columnLabels,
                     continuousCS: config.continuousCS,
                     categoricalCS: config.categoricalCS,
+                    mouseMode: config.mouseMode,
                     legendVisibility: config.legendVisibility,
                     visibilityPadId: config.visibilityPadId,
                     selectionPadId: config.selectionPadId,

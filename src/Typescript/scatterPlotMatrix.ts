@@ -295,6 +295,16 @@ import { Style } from "./style";
                 console.error("Unknown categorical color scale: " + config.categoricalCS);
             }
     
+            if (!config.mouseMode) {
+                this.mouseMode = SpConst.mouseModeList[0].key;
+            }
+            else if (SpConst.mouseModeList.findIndex(mode => mode.key === config.mouseMode) === -1) {
+                console.error("Invalid mouse mode: " + config.mouseMode);
+            }
+            else {
+                this.mouseMode = config.mouseMode;
+            }
+    
             if (!config.distribType) {
                 this.distribType = 2;
             }
@@ -918,11 +928,13 @@ import { Style } from "./style";
                 .enter().append("option")
                 .text(function (d) { return d.label; })
                 .attr("value", function (d) { return d.key; });
-    
-            this.mouseModeChange();
+
+            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === this.mouseMode);
+            d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select")
+                .property("selectedIndex", modeIndex);
         }
     
-        mouseModeChange() {
+        private mouseModeChange() {
             const mouseModeSelect = d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select").node() ;
             if (mouseModeSelect) {
                 this.changeMouseMode(mouseModeSelect.options[mouseModeSelect.selectedIndex].value);
@@ -930,6 +942,11 @@ import { Style } from "./style";
         }
     
         changeMouseMode(mouseMode: string) {
+            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === mouseMode);
+            if (modeIndex === -1) {
+                console.error("Invalid mouse mode: " + mouseMode);
+                return;
+            }
             this.mouseMode = mouseMode;
             this.scatterPlotList.forEach(plot => {
                 plot.changeMouseMode(mouseMode);
@@ -938,7 +955,6 @@ import { Style } from "./style";
                 plot.changeMouseMode(mouseMode);
             });
     
-            const modeIndex = SpConst.mouseModeList.findIndex(mode => mode.key === mouseMode);
             d3.select<HTMLSelectElement, string>(this.bindto + " .mouseModeSelect > select")
                 .property("selectedIndex", modeIndex);
     
@@ -1322,6 +1338,7 @@ import { Style } from "./style";
                 columnLabels: columnLabels,
                 continuousCS: this.continuousCsId,
                 categoricalCS: this.categoricalCsId,
+                mouseMode: this.mouseMode,
                 controlWidgets: controlWidgets,
                 cssRules: this.style.cssRules,
                 plotProperties: this.style.plotProperties,

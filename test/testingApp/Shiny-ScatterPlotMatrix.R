@@ -146,13 +146,6 @@ ui <- fluidPage(
               selected = "Magma"
             )
           )
-        ),
-        column(
-          2,
-          tags$div(
-            em("'cssRules/plotProperties' arguments"),
-            checkboxInput("customStyleCB", "Use Custom Style", FALSE)
-          )
         )
       ),
       fluidRow(
@@ -215,12 +208,32 @@ ui <- fluidPage(
               selected = "Category10"
             )
           )
+        )
+      ),
+      fluidRow(
+        column(
+          2,
+          tags$div(
+            em("'mouseMode' argument"),
+            selectInput(
+              "mouseMode",
+              "Mouse Interactions:",
+              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+            )
+          )
         ),
         column(
           2,
           tags$div(
             em("'slidersPosition' argument"),
             checkboxInput("slidersPositionCB", "Use Custom Sliders Position", FALSE)
+          )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'cssRules/plotProperties' arguments"),
+            checkboxInput("customStyleCB", "Use Custom Style", FALSE)
           )
         )
       )
@@ -363,6 +376,17 @@ ui <- fluidPage(
         column(
           2,
           tags$div(
+            em("'changeMouseMode'"),
+            selectInput(
+              "mouseMode2",
+              "Mouse Interactions:",
+              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
+            )
+          )
+        ),
+        column(
+          2,
+          tags$div(
             em("'setCutoffs'"),
             actionButton("clearCutoffsAction", "Remove All Cutoffs")
           )
@@ -379,17 +403,6 @@ ui <- fluidPage(
           tags$div(
             em("'highlightRow'"),
             actionButton("clearHlRowAction", "Remove Highlighting")
-          )
-        ),
-        column(
-          2,
-          tags$div(
-            em("'changeMouseMode'"),
-            selectInput(
-              "mouseMode",
-              "Mouse Interactions:",
-              c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
-            )
           )
         ),
         column(
@@ -532,6 +545,7 @@ server <- function(input, output, session) { # nolint
       columnLabels = if (shiny::isolate(input$columnLabelsCB)) fakeData()$columnLabels else NULL,
       continuousCS = as.character(shiny::isolate(input$continuousCsSelect)),
       categoricalCS = as.character(shiny::isolate(input$categoricalCsSelect)),
+      mouseMode = as.character(shiny::isolate(input$mouseMode)),
       eventInputId = "myPlotEvent",
       controlWidgets = NULL,
       cssRules = cssRules,
@@ -597,7 +611,7 @@ server <- function(input, output, session) { # nolint
   })
 
   observe({
-    scatterPlotMatrix::changeMouseMode("scatterPlotMatrix", input$mouseMode)
+    scatterPlotMatrix::changeMouseMode("scatterPlotMatrix", input$mouseMode2)
   })
 
   # If 'colSelect2' has been changed ...
@@ -656,6 +670,7 @@ server <- function(input, output, session) { # nolint
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
       categoricalCS = input$ConfigForDownload$categoricalCS,
+      mouseMode = input$ConfigForDownload$mouseMode,
       controlWidgets = NULL,
       cssRules = input$ConfigForDownload$cssRules,
       plotProperties = input$ConfigForDownload$plotProperties,
