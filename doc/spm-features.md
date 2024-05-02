@@ -1,5 +1,24 @@
 # Features
 
+## Mouse interactions
+
+- Hovering over a point (when `mouseMode` is `tooltip`) => Highlight and display information
+
+![`hovering`](./snapshots/scatterPlotMatrix/hovering.gif)
+
+- single click on a column header => Assign a color to each point depending on its position on the column
+
+![`coloring`](./snapshots/scatterPlotMatrix/coloring.gif)
+
+- drag and drop inside a scatterplot (when `mouseMode` is `filter`) => Define an area outside of which points must be filtered
+- single click outside this area => Remove all filtering areas
+
+![`filtering-values`](./snapshots/scatterPlotMatrix/filtering-values.gif)
+
+- vertical drag and drop the column slider => Set position of the slider, specifying which columns interval is visible
+
+![`slider`](./snapshots/scatterPlotMatrix/slider.gif)
+
 ## Basic usage (dataset uses `factor` type)
 
 ``` R
