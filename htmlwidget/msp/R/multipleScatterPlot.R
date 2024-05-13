@@ -64,7 +64,7 @@
 #'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff;
 #'     * `value$cutoffs` gives the new values for the cutoffs.
 #'   * If `type` is equal to `pointClicked`:
-#'     * `value$rowIndex` is the index of the clicked row.
+#'     * `value$pointIndex` is the index of the clicked row.
 #' @param visibilityPadId
 #'   Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget;
 #'   default value is \code{NULL}, meaning the visibility widget is to add to the control widget
@@ -848,12 +848,12 @@ setCutoffs <- function(id, cutoffs) {
 
 #' Row highlight
 #'
-#' Asks to change the highlighted row.
+#' Asks to change the highlighted point.
 #'
 #' @param id
 #'   output variable to read from (id which references the requested plot)
-#' @param rowIndex
-#'   index of the row to highlight; `NULL` means no row is to highlight.
+#' @param pointIndex
+#'   index of the point to highlight; `NULL` means no point is to highlight.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -864,8 +864,8 @@ setCutoffs <- function(id, cutoffs) {
 #'    library(multipleScatterPlot)
 #'
 #'    ui <- fluidPage(
-#'        actionButton("highlightRowAction", "Highlight Last Row"),
-#'        actionButton("clearHlRowAction", "Remove Highlighting"),
+#'        actionButton("highlightPointAction", "Highlight Last Point"),
+#'        actionButton("clearHlPointAction", "Remove Highlighting"),
 #'        p("These buttons sets/unsets a selected line"),
 #'        multipleScatterPlotOutput("multipleSP")
 #'    )
@@ -874,13 +874,13 @@ setCutoffs <- function(id, cutoffs) {
 #'        output$multipleSP <- renderMultipleScatterPlot({
 #'            multipleScatterPlot(iris)
 #'        })
-#'        observeEvent(input$highlightRowAction, {
+#'        observeEvent(input$highlightPointAction, {
 #'            lastRowIndex <- nrow(iris)
-#'            multipleScatterPlot::highlightRow("multipleSP", lastRowIndex)
+#'            multipleScatterPlot::highlightPoint("multipleSP", lastRowIndex)
 #'        })
 #'      
-#'        observeEvent(input$clearHlRowAction, {
-#'            multipleScatterPlot::highlightRow("multipleSP", NULL)
+#'        observeEvent(input$clearHlPointAction, {
+#'            multipleScatterPlot::highlightPoint("multipleSP", NULL)
 #'        })
 #'    }
 #'
@@ -888,8 +888,8 @@ setCutoffs <- function(id, cutoffs) {
 #'  }
 #'
 #' @export
-highlightRow <- function(id, rowIndex) {
-  method <- "highlightRow" # nolint
+highlightPoint <- function(id, pointIndex) {
+  method <- "highlightPoint" # nolint
   callJS()
 }
 

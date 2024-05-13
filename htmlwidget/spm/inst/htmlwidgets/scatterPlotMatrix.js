@@ -6340,12 +6340,12 @@
       }
       return this.cutSampleData;
     }
-    changeHlPoint(rowIndex, scatterPlot, fireMouseEvent) {
-      if (this.hlPointIndex !== rowIndex) {
-        this.hlPointIndex = rowIndex;
-        this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, { rowIndex, scatterPlot });
+    changeHlPoint(pointIndex, scatterPlot, fireMouseEvent) {
+      if (this.hlPointIndex !== pointIndex) {
+        this.hlPointIndex = pointIndex;
+        this.dispatch.call(_SpData.HL_POINT_EVENT, void 0, { pointIndex, scatterPlot });
         if (fireMouseEvent) {
-          this.dispatch.call(_SpData.MOUSE_OVER_POINT_EVENT, void 0, { rowIndex, scatterPlot });
+          this.dispatch.call(_SpData.MOUSE_OVER_POINT_EVENT, void 0, { pointIndex, scatterPlot });
         }
       }
     }
@@ -6362,23 +6362,23 @@
         }
       );
     }
-    sendClickEvent(rowIndex) {
+    sendClickEvent(pointIndex) {
       this.dispatch.call(
         _SpData.PLOT_EVENT,
         void 0,
         {
           type: _SpData.POINT_CLICK_EVENT,
-          value: { rowIndex }
+          value: { pointIndex }
         }
       );
     }
-    sendHlPointEvent(rowIndex) {
+    sendHlPointEvent(pointIndex) {
       this.dispatch.call(
         _SpData.PLOT_EVENT,
         void 0,
         {
           type: _SpData.HL_POINT_EVENT,
-          value: { rowIndex }
+          value: { pointIndex }
         }
       );
     }
@@ -8428,7 +8428,7 @@
       this.drawCanvas(false);
     }
     hlPoint(plotSelection, hlEvent) {
-      const i = hlEvent.rowIndex;
+      const i = hlEvent.pointIndex;
       const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
       const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
       const color2 = i === null ? "black" : this.pointColor(this.spData.sampleData[i]);
@@ -9679,10 +9679,10 @@
       }
     }
     mouseOverEvent(hlEvent) {
-      if (hlEvent.rowIndex === null) {
+      if (hlEvent.pointIndex === null) {
         new PointsPlot(hlEvent.scatterPlot).mouseout();
       } else {
-        new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.rowIndex], hlEvent.rowIndex, this.scatterPlotList);
+        new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.pointIndex], hlEvent.pointIndex, this.scatterPlotList);
       }
     }
     on(type2, callback) {
@@ -10429,9 +10429,9 @@
       this.spData.setCutoffs(spCutoffsList);
       this.fixBrush();
     }
-    highlightRow(rowIndex) {
+    highlightPoint(pointIndex) {
       if (this.scatterPlotList.length > 0) {
-        this.spData.changeHlPoint(rowIndex, this.scatterPlotList[0], false);
+        this.spData.changeHlPoint(pointIndex, this.scatterPlotList[0], false);
       }
     }
     setKeptColumns(keptColumns) {
@@ -10548,7 +10548,7 @@
             slidersPosition
           });
           if (HTMLWidgets.shinyMode) {
-            ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightRow", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach((func) => {
+            ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightPoint", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach((func) => {
               Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
                 const elem = document.getElementById(message.id);
                 if (elem) {
@@ -10559,7 +10559,7 @@
             if (config.eventInputId !== null) {
               scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function(event) {
                 if (event.type === ScatterPlotMatrix.POINT_CLICK_EVENT || event.type === ScatterPlotMatrix.HL_POINT_EVENT) {
-                  event.value.rowIndex = js2RIndex(event.value.rowIndex);
+                  event.value.pointIndex = js2RIndex(event.value.pointIndex);
                 }
                 Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
               });
@@ -10588,8 +10588,8 @@
         setCutoffs: function(params) {
           scatterPlotMatrix.setCutoffs(params.cutoffs);
         },
-        highlightRow: function(params) {
-          scatterPlotMatrix.highlightRow(r2JsIndex(params.rowIndex), params.newValues);
+        highlightPoint: function(params) {
+          scatterPlotMatrix.highlightPoint(r2JsIndex(params.pointIndex), params.newValues);
         },
         setKeptColumns: function(params) {
           scatterPlotMatrix.setKeptColumns(params.keptColumns);

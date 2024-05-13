@@ -105,7 +105,7 @@ An event is a list with two named elements 'type' and 'value'.
 }
 \item If \code{type} is equal to \code{pointClicked}:
 \itemize{
-\item \code{value$rowIndex} is the index of the clicked row.
+\item \code{value$pointIndex} is the index of the clicked point.
 }
 }}
 

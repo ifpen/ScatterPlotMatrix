@@ -70,14 +70,14 @@ server <- function(input, output, session) {
 
   observeEvent(input$spm1Event, {
     if (input$spm1Event$type == "hlPointEvent") {
-      parallelPlot::highlightRow("parallelPlot2", input$spm1Event$value$rowIndex)
+      parallelPlot::highlightRow("parallelPlot2", input$spm1Event$value$pointIndex)
     }
   })
 
   observeEvent(input$pp2Event, {
     req(input$pp2Event)
     if (input$pp2Event$type == "hlPointEvent") {
-      scatterPlotMatrix::highlightRow("scatterPlotMatrix1", input$pp2Event$value$rowIndex)
+      scatterPlotMatrix::highlightPoint("scatterPlotMatrix1", input$pp2Event$value$rowIndex)
     }
   })
 

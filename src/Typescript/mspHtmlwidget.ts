@@ -57,7 +57,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightRow", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightPoint", "changeMouseMode", "changeLegendVisibility", "setXAxis", "setYAxis", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("multipleScatterPlot:" + func, function(message) {
                             const elem = document.getElementById(message.id);
                             if (elem) {
@@ -75,7 +75,7 @@ HTMLWidgets.widget({
                                 })
                             }
                             if (event.type === MultipleScatterPlot.POINT_CLICK_EVENT || event.type === MultipleScatterPlot.HL_POINT_EVENT) {
-                                event.value.rowIndex = js2RIndex(event.value.rowIndex);
+                                event.value.pointIndex = js2RIndex(event.value.pointIndex);
                             }
                             // Forward 'event' to Shiny through the reactive input 'eventInputId'
                             Shiny.setInputValue(config.eventInputId, event, { priority: "event" });
@@ -104,8 +104,8 @@ HTMLWidgets.widget({
                 multipleScatterPlot.setCutoffs(params.cutoffs);
             },
 
-            highlightRow: function(params) {
-                multipleScatterPlot.highlightRow(r2JsIndex(params.rowIndex), params.newValues);
+            highlightPoint: function(params) {
+                multipleScatterPlot.highlightPoint(r2JsIndex(params.pointIndex), params.newValues);
             },
 
             changeMouseMode: function(params) {

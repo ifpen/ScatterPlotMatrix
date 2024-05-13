@@ -71,7 +71,7 @@ HTMLWidgets.widget({
 
                 // If htmlwidget is included in Shiny app, listen JavaScript messages sent from Shiny
                 if (HTMLWidgets.shinyMode) {
-                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightRow", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach(func => {
+                    ["setDistribType", "setRegressionType", "setCorrPlotType", "setCorrPlotCS", "setContinuousColorScale", "setCategoricalColorScale", "setCutoffs", "highlightPoint", "setKeptColumns", "changeMouseMode", "setZAxis", "getPlotConfig"].forEach(func => {
                         Shiny.addCustomMessageHandler("scatterPlotMatrix:" + func, function(message) {
                             const elem = document.getElementById(message.id);
                             if (elem) {
@@ -85,7 +85,7 @@ HTMLWidgets.widget({
                         scatterPlotMatrix.on(ScatterPlotMatrix.PLOT_EVENT, function (event) {
                             // Forward 'event' to Shiny through the reactive input 'eventInputId'
                             if (event.type === ScatterPlotMatrix.POINT_CLICK_EVENT || event.type === ScatterPlotMatrix.HL_POINT_EVENT) {
-                                event.value.rowIndex = js2RIndex(event.value.rowIndex);
+                                event.value.pointIndex = js2RIndex(event.value.pointIndex);
                             }
                             Shiny.setInputValue(config.eventInputId, event, {priority: "event"});
                         });
@@ -121,8 +121,8 @@ HTMLWidgets.widget({
                 scatterPlotMatrix.setCutoffs(params.cutoffs);
             },
 
-            highlightRow: function(params) {
-                scatterPlotMatrix.highlightRow(r2JsIndex(params.rowIndex), params.newValues);
+            highlightPoint: function(params) {
+                scatterPlotMatrix.highlightPoint(r2JsIndex(params.pointIndex), params.newValues);
             },
 
             setKeptColumns: function(params) {

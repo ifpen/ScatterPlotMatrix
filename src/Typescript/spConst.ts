@@ -185,6 +185,6 @@ import { PlotProperties, Style } from "./style";
     };
 
     export type HlPointEvent = {
-        rowIndex: number | null,
+        pointIndex: number | null,
         scatterPlot: ScatterPlot
     };

@@ -69,7 +69,7 @@
 #'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff; 
 #'     * `value$cutoffs` gives the new values for the cutoffs.
 #'   * If `type` is equal to `pointClicked`:
-#'     * `value$rowIndex` is the index of the clicked row.
+#'     * `value$pointIndex` is the index of the clicked point.
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
 #'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
@@ -944,8 +944,8 @@ setCutoffs <- function(id, cutoffs) {
 #'
 #' @param id
 #'   output variable to read from (id which references the requested plot)
-#' @param rowIndex
-#'   index of the row to highlight; `NULL` means no row is to highlight.
+#' @param pointIndex
+#'   index of the point to highlight; `NULL` means no point is to highlight.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -956,8 +956,8 @@ setCutoffs <- function(id, cutoffs) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        actionButton("highlightRowAction", "Highlight Last Row"),
-#'        actionButton("clearHlRowAction", "Remove Highlighting"),
+#'        actionButton("highlightPointAction", "Highlight Last Point"),
+#'        actionButton("clearHlPointAction", "Remove Highlighting"),
 #'        p("These buttons sets/unsets a selected line"),
 #'        scatterPlotMatrixOutput("spMatrix")
 #'    )
@@ -966,13 +966,13 @@ setCutoffs <- function(id, cutoffs) {
 #'        output$spMatrix <- renderScatterPlotMatrix({
 #'            scatterPlotMatrix(iris)
 #'        })
-#'        observeEvent(input$highlightRowAction, {
+#'        observeEvent(input$highlightPointAction, {
 #'            lastRowIndex <- nrow(iris)
-#'            scatterPlotMatrix::highlightRow("spMatrix", lastRowIndex)
+#'            scatterPlotMatrix::highlightPoint("spMatrix", lastRowIndex)
 #'        })
 #'      
-#'        observeEvent(input$clearHlRowAction, {
-#'            scatterPlotMatrix::highlightRow("spMatrix", NULL)
+#'        observeEvent(input$clearHlPointAction, {
+#'            scatterPlotMatrix::highlightPoint("spMatrix", NULL)
 #'        })
 #'    }
 #'
@@ -980,8 +980,8 @@ setCutoffs <- function(id, cutoffs) {
 #'  }
 #'
 #' @export
-highlightRow <- function(id, rowIndex) {
-  method <- "highlightRow" # nolint
+highlightPoint <- function(id, pointIndex) {
+  method <- "highlightPoint" # nolint
   callJS()
 }
 

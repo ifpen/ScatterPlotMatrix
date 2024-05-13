@@ -64,6 +64,19 @@ server <- function(input, output, session) {
   })
 
   observeEvent(input$spm1Event, {
+    if (input$spm1Event$type == "hlPointEvent") {
+      scatterPlotMatrix::highlightPoint("scatterPlotMatrix2", input$spm1Event$value$pointIndex)
+    }
+  })
+
+  observeEvent(input$spm2Event, {
+    req(input$spm2Event)
+    if (input$spm2Event$type == "hlPointEvent") {
+      scatterPlotMatrix::highlightPoint("scatterPlotMatrix1", input$spm2Event$value$pointIndex)
+    }
+  })
+
+  observeEvent(input$spm1Event, {
     req(input$spm1Event)
     if (input$spm1Event$type == "cutoffChange" && !input$spm1Event$value$adjusting) {
       scatterPlotMatrix::setCutoffs("scatterPlotMatrix2", input$spm1Event$value$cutoffs)

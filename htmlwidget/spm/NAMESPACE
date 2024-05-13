@@ -2,7 +2,7 @@
 
 export(changeMouseMode)
 export(getPlotConfig)
-export(highlightRow)
+export(highlightPoint)
 export(renderScatterPlotMatrix)
 export(scatterPlotMatrix)
 export(scatterPlotMatrixOutput)

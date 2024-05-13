@@ -286,7 +286,7 @@ import { Style } from "./style";
             plotSelection: d3.Selection<SVGGElement, ScatterPlot, d3.BaseType, unknown>,
             hlEvent: HlPointEvent
         ) {
-            const i = hlEvent.rowIndex;
+            const i = hlEvent.pointIndex;
             const cx = i === null ? 0 : this.cx(this.spData.sampleData[i], i);
             const cy = i === null ? 0 : this.cy(this.spData.sampleData[i], i);
             const color = i === null ? "black" : this.pointColor(this.spData.sampleData[i]);

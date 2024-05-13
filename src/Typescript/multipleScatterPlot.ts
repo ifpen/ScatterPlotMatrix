@@ -140,11 +140,11 @@ import { VisibilityPad } from "./visibilityPad";
         }
     
         private mouseOverEvent(hlEvent: HlPointEvent) {
-            if (hlEvent.rowIndex === null) {
+            if (hlEvent.pointIndex === null) {
                 new PointsPlot(hlEvent.scatterPlot).mouseout();
             }
             else {
-                new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.rowIndex], hlEvent.rowIndex, this.scatterPlotList);
+                new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.pointIndex], hlEvent.pointIndex, this.scatterPlotList);
             }
         }
     
@@ -817,9 +817,9 @@ import { VisibilityPad } from "./visibilityPad";
             this.fixBrush();
         }
         
-        public highlightRow(rowIndex: number | null) {
+        public highlightPoint(pointIndex: number | null) {
             if (this.scatterPlotList.length > 0) {
-                this.spData.changeHlPoint(rowIndex, this.scatterPlotList[0], false);
+                this.spData.changeHlPoint(pointIndex, this.scatterPlotList[0], false);
             }
         }
 

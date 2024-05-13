@@ -296,12 +296,12 @@ import { ScatterPlot } from "./scatterPlot";
             return this.cutSampleData;
         }
 
-        changeHlPoint(rowIndex: number | null, scatterPlot: ScatterPlot, fireMouseEvent: boolean) {
-            if (this.hlPointIndex !== rowIndex) {
-                this.hlPointIndex = rowIndex;
-                this.dispatch.call(SpData.HL_POINT_EVENT, undefined, { rowIndex: rowIndex, scatterPlot: scatterPlot });
+        changeHlPoint(pointIndex: number | null, scatterPlot: ScatterPlot, fireMouseEvent: boolean) {
+            if (this.hlPointIndex !== pointIndex) {
+                this.hlPointIndex = pointIndex;
+                this.dispatch.call(SpData.HL_POINT_EVENT, undefined, { pointIndex: pointIndex, scatterPlot: scatterPlot });
                 if (fireMouseEvent) {
-                    this.dispatch.call(SpData.MOUSE_OVER_POINT_EVENT, undefined, { rowIndex: rowIndex, scatterPlot: scatterPlot });
+                    this.dispatch.call(SpData.MOUSE_OVER_POINT_EVENT, undefined, { pointIndex: pointIndex, scatterPlot: scatterPlot });
                 }
             }
         }
@@ -320,22 +320,22 @@ import { ScatterPlot } from "./scatterPlot";
             );
         }
 
-        sendClickEvent(rowIndex: number) {
+        sendClickEvent(pointIndex: number) {
             this.dispatch.call(
                 SpData.PLOT_EVENT,
                 undefined, { 
                     type: SpData.POINT_CLICK_EVENT,
-                    value: { rowIndex: rowIndex }
+                    value: { pointIndex: pointIndex }
                 }
             );
         }
 
-        sendHlPointEvent(rowIndex: number | null) {
+        sendHlPointEvent(pointIndex: number | null) {
             this.dispatch.call(
                 SpData.PLOT_EVENT,
                 undefined, { 
                     type: SpData.HL_POINT_EVENT,
-                    value: { rowIndex: rowIndex }
+                    value: { pointIndex: pointIndex }
                 }
             );
         }
