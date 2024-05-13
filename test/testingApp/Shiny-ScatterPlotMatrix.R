@@ -500,7 +500,7 @@ server <- function(input, output, session) { # nolint
     cssRules <-
       if (shiny::isolate(input$customStyleCB))
         list(
-          ".jitterZone" = "fill: white"
+          ".jitterZone" = "fill: pink"
         )
       else
         NULL

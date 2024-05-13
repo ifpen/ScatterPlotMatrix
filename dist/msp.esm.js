@@ -21102,8 +21102,8 @@ var SelectionPad = class _SelectionPad {
 
 // src/Typescript/style.ts
 var Style = class _Style {
-  constructor(bindto) {
-    this.plotProperties = {
+  static defaultPlotProperties() {
+    return {
       /** Color used when categories coloring is not applied */
       noCatColor: "#43665e",
       /** Color used to show in background full plots, with cutoffs */
@@ -21119,10 +21119,14 @@ var Style = class _Style {
         strokeWidth: 4
       }
     };
+  }
+  constructor(bindto) {
     this.bindto = bindto;
+    this.plotProperties = _Style.defaultPlotProperties();
   }
   initWith(cssRules, plotProperties) {
     this.cssRules = cssRules;
+    this.plotProperties = _Style.defaultPlotProperties();
     if (plotProperties) {
       if (typeof plotProperties.noCatColor !== "undefined") {
         if (_Style.isValidColor(plotProperties.noCatColor)) {

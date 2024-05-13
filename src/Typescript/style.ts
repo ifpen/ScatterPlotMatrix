@@ -21,28 +21,33 @@ export type PlotProperties = {
         
         cssRules: Record<string, string | string[]> | null | undefined;
 
-        plotProperties: PlotProperties = {
-            /** Color used when categories coloring is not applied */
-            noCatColor: "#43665e",
+        plotProperties: PlotProperties;
 
-            /** Color used to show in background full plots, with cutoffs */
-            watermarkColor: "#e4e4e4",
-
-            point: {
-                /** Radius used to draw points as circles */
-                radius: 2,
-
-                /** Opacity value used for points */
-                alpha: 0.5
-            },
-            regression: {
-                /** Width of path stroke */
-                strokeWidth: 4
+        static defaultPlotProperties() {
+            return {
+                /** Color used when categories coloring is not applied */
+                noCatColor: "#43665e",
+    
+                /** Color used to show in background full plots, with cutoffs */
+                watermarkColor: "#e4e4e4",
+    
+                point: {
+                    /** Radius used to draw points as circles */
+                    radius: 2,
+    
+                    /** Opacity value used for points */
+                    alpha: 0.5
+                },
+                regression: {
+                    /** Width of path stroke */
+                    strokeWidth: 4
+                }
             }
-        };
+        }
 
         constructor(bindto: string) {
             this.bindto = bindto;
+            this.plotProperties = Style.defaultPlotProperties();
         }
 
         public initWith(
@@ -50,6 +55,7 @@ export type PlotProperties = {
             plotProperties: PlotProperties
         ) {
             this.cssRules = cssRules;
+            this.plotProperties = Style.defaultPlotProperties();
 
             if (plotProperties) {
                 if (typeof plotProperties.noCatColor !== "undefined") {
@@ -80,17 +86,17 @@ export type PlotProperties = {
             }
         }
 
-        public initPointPlotPropertiesWith(pointPlotProperties: PointPlotProperties) {
-        if (typeof pointPlotProperties.alpha !== "undefined") {
-            if (Style.isValidAlpha(pointPlotProperties.alpha)) {
-                this.plotProperties.point.alpha = +pointPlotProperties.alpha;
+        private initPointPlotPropertiesWith(pointPlotProperties: PointPlotProperties) {
+            if (typeof pointPlotProperties.alpha !== "undefined") {
+                if (Style.isValidAlpha(pointPlotProperties.alpha)) {
+                    this.plotProperties.point.alpha = +pointPlotProperties.alpha;
+                }
+                else {
+                    console.error(`plotProperties.alpha ${pointPlotProperties.alpha} is invalid`);
+                }
             }
-            else {
-                console.error(`plotProperties.alpha ${pointPlotProperties.alpha} is invalid`);
-            }
-        }
 
-        if (typeof pointPlotProperties.radius !== "undefined") {
+            if (typeof pointPlotProperties.radius !== "undefined") {
                 if (Style.isPositiveNumber(pointPlotProperties.radius)) {
                     this.plotProperties.point.radius = +pointPlotProperties.radius;
                 }

@@ -224,6 +224,13 @@ ui <- fluidPage(
               selected = 4
             )
           )
+        ),
+        column(
+          2,
+          tags$div(
+            em("'cssRules/plotProperties' arguments"),
+            checkboxInput("customStyleCB", "Use Custom Style", FALSE)
+          )
         )
       )
     )
@@ -485,6 +492,30 @@ server <- function(input, output, session) { # nolint
     yAxisFnIndex <- as.numeric(shiny::isolate(input$yAxisSelect))
     zAxisFnIndex <- as.numeric(shiny::isolate(input$zAxisSelect))
 
+    cssRules <-
+      if (shiny::isolate(input$customStyleCB))
+        list(
+          ".jitterZone" = "fill: pink"
+        )
+      else
+        NULL
+
+    plotProperties <-
+      if (shiny::isolate(input$customStyleCB))
+        list(
+          noCatColor = "DarkCyan",
+          watermarkColor = "mistyrose",
+          point = list(
+            alpha = 0.3,
+            radius = 4
+          ),
+          regression = list(
+            strokeWidth = 5
+          )
+        )
+      else
+        NULL
+
     multipleScatterPlot(
       data = args$data,
       categorical = args$categorical,
@@ -505,20 +536,8 @@ server <- function(input, output, session) { # nolint
       selectionPadId = "selectionPad",
       eventInputId = "myPlotEvent",
       controlWidgets = NULL,
-      cssRules = list(
-        ".jitterZone" = "fill: white"
-      ),
-      plotProperties = list(
-        noCatColor = "DarkCyan",
-        watermarkColor = "mistyrose",
-        point = list(
-          alpha = 0.3,
-          radius = 4
-        ),
-        regression = list(
-          strokeWidth = 5
-        )
-      )
+      cssRules = cssRules,
+      plotProperties = plotProperties
     )
   })
 
