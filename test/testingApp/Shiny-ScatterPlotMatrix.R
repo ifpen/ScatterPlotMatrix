@@ -2,7 +2,7 @@ library(shiny)
 library(shinyjs)
 library(shinyBS)
 # To unload 'scatterPlotMatrix' (only useful for development),
-# use: \code{detach("package:scatterPlotMatrix", unload=TRUE)}
+# use: `detach("package:scatterPlotMatrix", unload=TRUE)`
 library(scatterPlotMatrix)
 
 # load 'htmlwidgets' (useful for 'Save As Html" action)

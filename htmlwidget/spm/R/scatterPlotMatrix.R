@@ -4,64 +4,64 @@
 #'   data.frame with data to use in the chart.
 #' @param categorical
 #'   List of list (one for each data column) containing the name of available categories,
-#'   or \code{NULL} if column corresponds to continuous data;
-#'   \code{NULL} is allowed, meaning all columns are continuous.
+#'   or `NULL` if column corresponds to continuous data;
+#'   `NULL` is allowed, meaning all columns are continuous.
 #' @param inputColumns
-#'   List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
-#'   \code{NULL} is allowed, meaning all columns are inputs.
+#'   List of boolean (one for each data column), `TRUE` for an input column, `FALSE` for an output column;
+#'   `NULL` is allowed, meaning all columns are inputs.
 #' @param keptColumns
-#'   List of boolean (one for each data column), \code{FALSE} if column has to be ignored;
-#'   \code{NULL} is allowed, meaning all columns are available.
+#'   List of boolean (one for each data column), `FALSE` if column has to be ignored;
+#'   `NULL` is allowed, meaning all columns are available.
 #' @param cutoffs
 #'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
 #'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 #'   a 'cutoff' is a list containing two values (min and max values)
-#'   or \code{NULL} if there is no cutoff to apply for this axis;
-#'   \code{NULL} is allowed, meaning there is no cutoff to apply.
+#'   or `NULL` if there is no cutoff to apply for this axis;
+#'   `NULL` is allowed, meaning there is no cutoff to apply.
 #' @param zAxisDim
 #'   Name of the column represented by z axis (used to determine the color to attribute to a point);
-#'   \code{NULL} is allowed, meaning there is no coloring to apply.
+#'   `NULL` is allowed, meaning there is no coloring to apply.
 #' @param distribType
 #'   Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType
 #'   Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param corrPlotType
 #'   String indicating the type of correlation plots to use.
-#'   Supported values: \code{Circles} to use a circle tree map;
-#'   \code{Text} to display values of correlation as colored text labels (color scale domain is [-1; 1]);
-#'   \code{AbsText} to display values of correlation as colored text labels (color scale domain is [0; 1],
+#'   Supported values: `Circles` to use a circle tree map;
+#'   `Text` to display values of correlation as colored text labels (color scale domain is [-1; 1]);
+#'   `AbsText` to display values of correlation as colored text labels (color scale domain is [0; 1],
 #'   absolute value of correlations is used);
-#'   \code{Empty} to not display values of correlation;
-#'   default value is \code{Circles}.
+#'   `Empty` to not display values of correlation;
+#'   default value is `Circles`.
 #' @param corrPlotCS
 #'   Name of the color Scale to use for correlation plot when plot type is 'Text' or 'AbsText';
 #'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
 #'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
 #'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
-#'   default value is \code{NULL},
-#'   which corresponds to "RdBu" if corrPlotType is \code{Text},
-#'   or "Blues" if corrPlotType is \code{AbsText}.
+#'   default value is `NULL`,
+#'   which corresponds to "RdBu" if corrPlotType is `Text`,
+#'   or "Blues" if corrPlotType is `AbsText`.
 #' @param rotateTitle
-#'   \code{TRUE} if column title must be rotated.
+#'   `TRUE` if column title must be rotated.
 #' @param columnLabels
 #'   List of string (one for each data column) to display in place of column name found in data,
-#'   or \code{NULL} if there is no alternative name;
-#'   \code{NULL} is allowed, meaning all columns are without alternative name;
-#'   \code{<br>} can be used to insert line breaks.
+#'   or `NULL` if there is no alternative name;
+#'   `NULL` is allowed, meaning all columns are without alternative name;
+#'   `<br>` can be used to insert line breaks.
 #' @param continuousCS
 #'   Name of the color Scale to use for continuous data;
 #'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
 #'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
 #'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
-#'   default value is \code{Viridis}.
+#'   default value is `Viridis`.
 #' @param categoricalCS
 #'   Name of the color Scale to use for categorical data;
 #'   supported names: Category10, Accent, Dark2, Paired, Set1;
-#'   default value is \code{Category10}.
+#'   default value is `Category10`.
 #' @param mouseMode
 #'   Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.
 #' @param eventInputId
-#'   When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
+#'   When plot event occured, reactive input to write to; `NULL` is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
 #'   * If `type` is equal to `zAxisChange`:
 #'     * `value` is the new column to use as reference (see `zAxisDim` argument).
@@ -72,15 +72,15 @@
 #'     * `value$pointIndex` is the index of the clicked point.
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
-#'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
-#'   default value is \code{FALSE}.
+#'   `NULL` is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
+#'   default value is `FALSE`.
 #' @param cssRules
 #'   CSS rules to add.
 #'   Must be a named list of the form list(selector = declarations),
 #'   where selector is a valid CSS selector and declarations is a string or vector of declarations.
 #' @param plotProperties
 #'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
-#'   Default value is \code{NULL} which is equivalent to:
+#'   Default value is `NULL` which is equivalent to:
 #'     list(
 #'       noCatColor = "#43665e",
 #'       watermarkColor = "#ddd",
@@ -94,7 +94,7 @@
 #'     )
 #' @param slidersPosition
 #'   Set initial position of sliders, specifying which columns intervals are visible.
-#'   Default value is \code{NULL} which is equivalent to:
+#'   Default value is `NULL` which is equivalent to:
 #'     list(
 #'       dimCount = 8,
 #'       xStartingDimIndex = 1,
@@ -105,7 +105,7 @@
 #' @param height
 #'   Integer in pixels defining the height of the widget.
 #' @param elementId
-#'   Unique \code{CSS} selector id for the widget.
+#'   Unique `CSS` selector id for the widget.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -224,8 +224,8 @@ scatterPlotMatrix <- function(
 #'   \code{'400px'}, \code{'auto'}) or a number, which will be coerced to a
 #'   string and have \code{'px'} appended.
 #' @param expr An expression that generates a scatterPlotMatrix
-#' @param env The environment in which to evaluate \code{expr}.
-#' @param quoted Is \code{expr} a quoted expression (with \code{quote()})? This
+#' @param env The environment in which to evaluate `expr`.
+#' @param quoted Is `expr` a quoted expression (with \code{quote()})? This
 #'   is useful if you want to save an expression in a variable.
 #'
 #' @name scatterPlotMatrix-shiny
@@ -892,8 +892,8 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
 #'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 #'   a 'cutoff' is a list containing two values (min and max values)
-#'   or \code{NULL} if there is no cutoff to apply for this axis;
-#'   \code{NULL} is allowed, meaning there is no cutoff to apply.
+#'   or `NULL` if there is no cutoff to apply for this axis;
+#'   `NULL` is allowed, meaning there is no cutoff to apply.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -992,7 +992,7 @@ highlightPoint <- function(id, pointIndex) {
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param keptColumns
-#'   Vector of boolean (one for each data column), \code{FALSE} if column has to be hidden.
+#'   Vector of boolean (one for each data column), `FALSE` if column has to be hidden.
 #'   A named list can also be provided to only indicate which columns must be assigned to a new visibility.
 #'
 #' @return

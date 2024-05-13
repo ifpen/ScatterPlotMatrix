@@ -4,61 +4,61 @@
 #'   data.frame with data to use in the chart.
 #' @param categorical
 #'   List of list (one for each data column) containing the name of available categories,
-#'   or \code{NULL} if column corresponds to continuous data;
-#'   \code{NULL} is allowed, meaning all columns are continuous.
+#'   or `NULL` if column corresponds to continuous data;
+#'   `NULL` is allowed, meaning all columns are continuous.
 #' @param inputColumns
-#'   List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
-#'   \code{NULL} is allowed, meaning all columns are inputs.
+#'   List of boolean (one for each data column), `TRUE` for an input column, `FALSE` for an output column;
+#'   `NULL` is allowed, meaning all columns are inputs.
 #' @param keptColumns
-#'   List of boolean (one for each data column), \code{FALSE} if column has to be ignored;
-#'   \code{NULL} is allowed, meaning all columns are available.
+#'   List of boolean (one for each data column), `FALSE` if column has to be ignored;
+#'   `NULL` is allowed, meaning all columns are available.
 #' @param cutoffs
 #'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
 #'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 #'   a 'cutoff' is a list containing two values (min and max values)
-#'   or \code{NULL} if there is no cutoff to apply for this axis;
-#'   \code{NULL} is allowed, meaning there is no cutoff to apply.
+#'   or `NULL` if there is no cutoff to apply for this axis;
+#'   `NULL` is allowed, meaning there is no cutoff to apply.
 #' @param xAxisDim
 #'   List of nine names, referencing the columns represented by each of the nine X axes;
-#'   \code{NULL} is allowed, meaning a default one will be used;
+#'   `NULL` is allowed, meaning a default one will be used;
 #'   a single name is allowed to attribute the same column to each X axes.
 #' @param yAxisDim
 #'   List of nine names, referencing the columns represented by each of the nine Y axes;
-#'   \code{NULL} is allowed, meaning a default one will be used;
+#'   `NULL` is allowed, meaning a default one will be used;
 #'   a single name is allowed to attribute the same column to each Y axes.
 #' @param zAxisDim
 #'   List of nine names, referencing the columns represented by each of the nine Z axes
 #'   (used to determine the color to attribute to a point);
-#'   \code{NULL} is allowed (meaning there is no coloring to apply);
+#'   `NULL` is allowed (meaning there is no coloring to apply);
 #'   a single name is allowed to attribute the same column to each Z axes.
 #' @param visiblePlots
 #'   List of nine boolean values, telling which plots are visible or not
-#'   \code{NULL} is allowed (meaning all plots are visible).
+#'   `NULL` is allowed (meaning all plots are visible).
 #' @param distribType
 #'   Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
 #' @param regressionType
 #'   Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param columnLabels
 #'   List of string (one for each data column) to display in place of column name found in data,
-#'   or \code{NULL} if there is no alternative name;
-#'   \code{NULL} is allowed, meaning all columns are without alternative name;
-#'   \code{<br>} can be used to insert line breaks.
+#'   or `NULL` if there is no alternative name;
+#'   `NULL` is allowed, meaning all columns are without alternative name;
+#'   `<br>` can be used to insert line breaks.
 #' @param continuousCS
 #'   Name of the color Scale to use for continuous data; supported names:
 #'   "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
 #'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
 #'   "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
-#'   default value is \code{Viridis}.
+#'   default value is `Viridis`.
 #' @param categoricalCS
 #'   Name of the color Scale to use for categorical data;
 #'   supported names: Category10, Accent, Dark2, Paired, Set1;
-#'   default value is \code{Category10}.
+#'   default value is `Category10`.
 #' @param mouseMode
 #'   Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.
 #' @param legendVisibility
 #'   Tells to show or hide legend of the scatter plots.
 #' @param eventInputId
-#'   When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
+#'   When plot event occured, reactive input to write to; `NULL` is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
 #'   * If `type` is equal to `cutoffChange`:
 #'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff;
@@ -66,24 +66,24 @@
 #'   * If `type` is equal to `pointClicked`:
 #'     * `value$pointIndex` is the index of the clicked row.
 #' @param visibilityPadId
-#'   Unique \code{CSS} selector id for the \code{div} which is to use to add the visibility widget;
-#'   default value is \code{NULL}, meaning the visibility widget is to add to the control widget
-#'   (visible if the argument \code{controlWidgets} is \code{TRUE}).
+#'   Unique `CSS` selector id for the `div` which is to use to add the visibility widget;
+#'   default value is `NULL`, meaning the visibility widget is to add to the control widget
+#'   (visible if the argument `controlWidgets` is `TRUE`).
 #' @param selectionPadId
-#'   Unique \code{CSS} selector id for the \code{div} which is to use to add the selection widget;
-#'   default value is \code{NULL}, meaning the selection widget is to add to the control widget
-#'   (visible if the argument \code{controlWidgets} is \code{TRUE}).
+#'   Unique `CSS` selector id for the `div` which is to use to add the selection widget;
+#'   default value is `NULL`, meaning the selection widget is to add to the control widget
+#'   (visible if the argument `controlWidgets` is `TRUE`).
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
-#'   \code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
-#'   default value is \code{FALSE}.
+#'   `NULL` is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
+#'   default value is `FALSE`.
 #' @param cssRules
 #'   CSS rules to add.
 #'   Must be a named list of the form list(selector = declarations),
 #'   where selector is a valid CSS selector and declarations is a string or vector of declarations.
 #' @param plotProperties
 #'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
-#'   Default value is \code{NULL} which is equivalent to:
+#'   Default value is `NULL` which is equivalent to:
 #'     list(
 #'         noCatColor = "#43665e",
 #'         watermarkColor = "#ddd",
@@ -100,7 +100,7 @@
 #' @param height
 #'   Integer in pixels defining the height of the widget.
 #' @param elementId
-#'   Unique \code{CSS} selector id for the widget.
+#'   Unique `CSS` selector id for the widget.
 #'
 #' @examples
 #'  if(interactive()) {
@@ -243,9 +243,9 @@ multipleScatterPlot <- function(
 #' @param expr
 #'   An expression that generates a multipleScatterPlot.
 #' @param env
-#'   The environment in which to evaluate \code{expr}.
+#'   The environment in which to evaluate `expr`.
 #' @param quoted
-#'   Is \code{expr} a quoted expression (with \code{quote()})?
+#'   Is `expr` a quoted expression (with \code{quote()})?
 #'   This is useful if you want to save an expression in a variable.
 #'
 #' @name multipleScatterPlot-shiny
@@ -800,8 +800,8 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
 #'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
 #'   a 'cutoff' is a list containing two values (min and max values)
-#'   or \code{NULL} if there is no cutoff to apply for this axis;
-#'   \code{NULL} is allowed, meaning there is no cutoff to apply.
+#'   or `NULL` if there is no cutoff to apply for this axis;
+#'   `NULL` is allowed, meaning there is no cutoff to apply.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.

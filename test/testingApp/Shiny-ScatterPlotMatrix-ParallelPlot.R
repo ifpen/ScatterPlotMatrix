@@ -1,7 +1,7 @@
 library(shiny)
 library(shinyjs)
 # To unload 'scatterPlotMatrix' (only useful for development),
-# use: \code{detach("package:scatterPlotMatrix", unload=TRUE)}
+# use: `detach("package:scatterPlotMatrix", unload=TRUE)`
 library(scatterPlotMatrix)
 library(parallelPlot)
 

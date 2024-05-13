@@ -71,7 +71,7 @@ a single name is allowed to attribute the same column to each Z axes.}
 \item{columnLabels}{List of string (one for each data column) to display in place of column name found in data,
 or \code{NULL} if there is no alternative name;
 \code{NULL} is allowed, meaning all columns are without alternative name;
-\code{<br>} can be used to insert line breaks.}
+\verb{<br>} can be used to insert line breaks.}
 
 \item{continuousCS}{Name of the color Scale to use for continuous data; supported names:
 "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",

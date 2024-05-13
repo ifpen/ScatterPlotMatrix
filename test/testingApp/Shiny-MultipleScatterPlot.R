@@ -2,7 +2,7 @@ library(shiny)
 library(shinyjs)
 library(shinyBS)
 # To unload 'multipleScatterPlot' (only useful for development),
-# use: \code{detach("package:multipleScatterPlot", unload=TRUE)}
+# use: `detach("package:multipleScatterPlot", unload=TRUE)`
 library(multipleScatterPlot)
 
 # load 'htmlwidgets' (useful for 'Save As Html" action)
