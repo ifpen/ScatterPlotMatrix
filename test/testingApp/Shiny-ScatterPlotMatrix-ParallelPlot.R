@@ -76,7 +76,7 @@ server <- function(input, output, session) {
 
   observeEvent(input$pp2Event, {
     req(input$pp2Event)
-    if (input$pp2Event$type == "hlPointEvent") {
+    if (input$pp2Event$type == "hlRowEvent") {
       scatterPlotMatrix::highlightPoint("scatterPlotMatrix1", input$pp2Event$value$rowIndex)
     }
   })
