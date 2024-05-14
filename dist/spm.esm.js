@@ -22913,12 +22913,898 @@ var ScatterPlotMatrix = class _ScatterPlotMatrix {
   }
 };
 
+// src/Typescript/selectionPad.ts
+var SelectionPad = class _SelectionPad {
+  constructor(multipleScatterPlot) {
+    // Index of last selected row (useful when Shift key is used)
+    this.lastSelectedPlotIndex = 0;
+    this.selectedPlots = /* @__PURE__ */ new Set();
+    this.msp = multipleScatterPlot;
+    this.selectionPadId = null;
+  }
+  static {
+    this.spSize = 60;
+  }
+  static {
+    this.spMargin = 1;
+  }
+  generate(selectionPadId) {
+    this.selectionPadId = selectionPadId;
+    this.selectedPlots.add(this.msp.scatterPlotList[0]);
+    return this;
+  }
+  update() {
+    const thisPad = this;
+    const selectionPad = this.selectionPadId && !select_default2("#" + this.selectionPadId).empty() ? select_default2("#" + this.selectionPadId) : select_default2(this.msp.bindto + " .selectionPad");
+    selectionPad.select("svg").remove();
+    const svg2 = selectionPad.append("svg").attr("width", _SelectionPad.spSize + 2 * _SelectionPad.spMargin).attr("height", _SelectionPad.spSize + 2 * _SelectionPad.spMargin).append("g").attr("transform", "translate(" + _SelectionPad.spMargin + "," + _SelectionPad.spMargin + ")");
+    const visiblePlotList = thisPad.msp.visibilityPad.visibleScatterPlots();
+    svg2.selectAll(".selectionCell").data(visiblePlotList).enter().append("rect").attr("class", "selectionCell").attr("x", function(plot) {
+      return thisPad.msp.visibilityPad.vcell(plot).vcol * _SelectionPad.spSize / thisPad.msp.visibilityPad.nCol;
+    }).attr("y", function(plot) {
+      return thisPad.msp.visibilityPad.vcell(plot).vrow * _SelectionPad.spSize / thisPad.msp.visibilityPad.nRow;
+    }).attr("width", _SelectionPad.spSize / this.msp.visibilityPad.nCol).attr("height", _SelectionPad.spSize / this.msp.visibilityPad.nRow).style("fill", function(plot) {
+      return thisPad.selectedPlots.has(plot) ? "steelblue" : "#999";
+    }).attr("fill-opacity", 0.8).style("stroke", "aliceblue").style("stroke-width", "1").on("mouseover", function() {
+      select_default2(this).attr("fill-opacity", 1);
+    }).on("mouseout", function() {
+      select_default2(this).attr("fill-opacity", 0.8);
+    }).on("click", function(event, plot) {
+      thisPad.click(event, plot);
+    });
+    return this;
+  }
+  click(event, plot) {
+    const thisPad = this;
+    let selectionPad = select_default2("#selectionPad");
+    if (selectionPad.empty()) {
+      selectionPad = select_default2(this.msp.bindto + " .selectionPad");
+    }
+    const svg2 = selectionPad.select("svg");
+    const plotIndex = plot.index;
+    if (event.ctrlKey && event.shiftKey && this.lastSelectedPlotIndex !== -1) {
+      const range4 = plotIndex < this.lastSelectedPlotIndex ? range(plotIndex, this.lastSelectedPlotIndex + 1) : range(this.lastSelectedPlotIndex, plotIndex + 1);
+      this.addSelection(range4);
+      this.lastSelectedPlotIndex = plotIndex;
+    } else if (event.shiftKey && this.lastSelectedPlotIndex !== -1) {
+      const range4 = plotIndex < this.lastSelectedPlotIndex ? range(plotIndex, this.lastSelectedPlotIndex + 1) : range(this.lastSelectedPlotIndex, plotIndex + 1);
+      this.setSelection(range4);
+      this.lastSelectedPlotIndex = plotIndex;
+    } else if (event.ctrlKey) {
+      if (this.selectedPlots.has(plot)) {
+        this.lastSelectedPlotIndex = -1;
+        this.removeSelection([plotIndex]);
+      } else {
+        this.lastSelectedPlotIndex = plotIndex;
+        this.addSelection([plotIndex]);
+      }
+    } else {
+      this.lastSelectedPlotIndex = plotIndex;
+      this.setSelection([plotIndex]);
+    }
+    svg2.selectAll(".selectionCell").style("fill", function(plot2) {
+      return thisPad.selectedPlots.has(plot2) ? "steelblue" : "#999";
+    });
+    this.sendSelectionEvent();
+  }
+  addSelection(range4) {
+    this.rangePlots(range4).forEach((plot) => this.selectedPlots.add(plot));
+  }
+  setSelection(range4) {
+    this.selectedPlots.clear();
+    this.rangePlots(range4).forEach((plot) => this.selectedPlots.add(plot));
+  }
+  removeSelection(range4) {
+    this.rangePlots(range4).forEach((plot) => this.selectedPlots.delete(plot));
+  }
+  rangePlots(range4) {
+    const visiblePlots = this.msp.visibilityPad.visibleScatterPlots();
+    return visiblePlots.filter((plot) => range4.includes(plot.index));
+  }
+  updateAxesSelectors() {
+    const plot = [...this.selectedPlots][0];
+    this.updateXSelector(plot.xColumn.dim);
+    this.updateYSelector(plot.yColumn.dim);
+    if (plot.zColumn !== null) {
+      this.updateZSelector(plot.zColumn.dim);
+    }
+  }
+  updateXSelector(dim) {
+    const xAxisSelectNode = select_default2(this.msp.bindto + " .ParamSelect.XAxis>select").node();
+    if (xAxisSelectNode) {
+      const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
+      if (selectedIndex === -1) {
+        console.error("Dim of X axis not found => selectedIndex cannot be updated");
+      } else {
+        xAxisSelectNode.selectedIndex = selectedIndex;
+      }
+    }
+  }
+  updateYSelector(dim) {
+    const yAxisSelectNode = select_default2(this.msp.bindto + " .ParamSelect.YAxis>select").node();
+    if (yAxisSelectNode) {
+      const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
+      if (selectedIndex === -1) {
+        console.error("Dim of Y axis not found => selectedIndex cannot be updated");
+      } else {
+        yAxisSelectNode.selectedIndex = selectedIndex;
+      }
+    }
+  }
+  updateZSelector(dim) {
+    const zAxisSelectNode = select_default2(this.msp.bindto + " .ParamSelect.ZAxis>select").node();
+    if (zAxisSelectNode) {
+      const selectedIndex = this.msp.spData.dimensions.indexOf(dim);
+      if (selectedIndex === -1) {
+        const allDimensions = Object.keys(this.msp.spData.sampleData[0]);
+        if (allDimensions.indexOf(dim) === -1) {
+          console.error("Dim of Z axis not found => selectedIndex cannot be updated");
+        } else {
+          console.warn("Dim of Z axis not found => selectedIndex cannot be updated");
+        }
+      } else {
+        zAxisSelectNode.selectedIndex = selectedIndex;
+      }
+    }
+  }
+  setXAxis(dim) {
+    if (!this.msp.spData.columns[dim]) {
+      console.error("setXAxis called with unknown dim:", dim);
+      return;
+    }
+    const thisPad = this;
+    this.selectedPlots.forEach((plot2) => {
+      if (plot2.xColumn.dim !== dim) {
+        plot2.setXColumn(thisPad.msp.spData.columns[dim]);
+        plot2.draw(ScatterPlot.SHAPE);
+      }
+    });
+    const plot = [...this.selectedPlots][0];
+    this.updateXSelector(plot.xColumn.dim);
+  }
+  setYAxis(dim) {
+    if (!this.msp.spData.columns[dim]) {
+      console.error("setYAxis called with unknown dim:", dim);
+      return;
+    }
+    const thisPad = this;
+    this.selectedPlots.forEach((plot2) => {
+      if (plot2.yColumn.dim !== dim) {
+        plot2.setYColumn(thisPad.msp.spData.columns[dim]);
+        plot2.draw(ScatterPlot.SHAPE);
+      }
+    });
+    const plot = [...this.selectedPlots][0];
+    this.updateYSelector(plot.yColumn.dim);
+  }
+  setZAxis(dim) {
+    if (dim !== null && !this.msp.spData.columns[dim]) {
+      console.error("setZAxis called with unknown dim:", dim);
+      return;
+    }
+    const zColumn = dim === null ? null : this.msp.spData.columns[dim];
+    this.selectedPlots.forEach((plot) => {
+      const plotDim = plot.zColumn === null ? null : plot.zColumn.dim;
+      if (plotDim !== dim) {
+        plot.setZColumn(zColumn);
+        plot.draw(ScatterPlot.Z_AXIS);
+      }
+    });
+    if (select_default2(this.msp.bindto + " .mspDiv.withWidgets").size() !== 0) {
+      select_default2(`#${this.msp.id()}_zAxisUsed`).property("checked", zColumn !== null);
+      if (zColumn !== null) {
+        this.updateZSelector(zColumn.dim);
+      }
+    }
+  }
+  sendSelectionEvent() {
+    this.updateAxesSelectors();
+    const selectionValue = [...this.selectedPlots].map((plot) => {
+      const zDim = plot.zColumn === null ? null : plot.zColumn.dim;
+      return {
+        plotIndex: plot.index,
+        xDim: plot.xColumn.dim,
+        yDim: plot.yColumn.dim,
+        zDim
+      };
+    });
+    const eventDescr = {
+      type: MultipleScatterPlot.SELECTION_EVENT,
+      value: selectionValue
+    };
+    this.msp.spData.dispatch.call(SpData.PLOT_EVENT, void 0, eventDescr);
+  }
+};
+
+// src/Typescript/visibilityPad.ts
+var VisibilityPad = class _VisibilityPad {
+  constructor(multipleScatterPlot) {
+    this.nCol = 0;
+    this.nRow = 0;
+    this.hidePlots = /* @__PURE__ */ new Set();
+    this.msp = multipleScatterPlot;
+  }
+  static {
+    this.vpSize = 60;
+  }
+  static {
+    this.vpMargin = 1;
+  }
+  // eslint-disable-next-line max-lines-per-function
+  generate(visibilityPadId, visiblePlots) {
+    const thisPad = this;
+    this.hidePlots.clear();
+    if (Array.isArray(visiblePlots)) {
+      this.msp.scatterPlotList.forEach(function(sp, i) {
+        const index3 = i % visiblePlots.length;
+        if (!visiblePlots[index3]) {
+          thisPad.hidePlots.add(sp);
+        }
+      });
+    }
+    const visibilityPad = visibilityPadId && !select_default2("#" + visibilityPadId).empty() ? select_default2("#" + visibilityPadId) : select_default2(this.msp.bindto + " .visibilityPad");
+    visibilityPad.select("svg").remove();
+    const vpSvg = visibilityPad.append("svg").attr("width", _VisibilityPad.vpSize + 2 * _VisibilityPad.vpMargin).attr("height", _VisibilityPad.vpSize + 2 * _VisibilityPad.vpMargin).append("g").attr("transform", "translate(" + _VisibilityPad.vpMargin + "," + _VisibilityPad.vpMargin + ")");
+    vpSvg.selectAll(".visibityCell").data(this.msp.scatterPlotList).enter().append("rect").attr("class", "visibityCell").style("fill", function(plot) {
+      return thisPad.hidePlots.has(plot) ? "#999" : "steelblue";
+    }).style("stroke", "aliceblue").style("stroke-width", "1").attr("fill-opacity", 0.8).attr("x", function(plot) {
+      return plot.col * _VisibilityPad.vpSize / MultipleScatterPlot.grid.nCol;
+    }).attr("y", function(plot) {
+      return plot.row * _VisibilityPad.vpSize / MultipleScatterPlot.grid.nRow;
+    }).attr("height", _VisibilityPad.vpSize / MultipleScatterPlot.grid.nCol).attr("width", _VisibilityPad.vpSize / MultipleScatterPlot.grid.nRow).on("mouseover", function(_event, plot) {
+      select_default2(this).attr("fill-opacity", 1);
+      thisPad.showScatterNumber(plot);
+    }).on("mouseout", function() {
+      select_default2(this).attr("fill-opacity", 0.8);
+      selectAll_default2(thisPad.msp.bindto + " .scatterNumber").style("display", "none");
+    }).on("click", function(_event, plot) {
+      const visible = thisPad.toogleVisibility(plot);
+      select_default2(this).style("fill", visible ? "steelblue" : "#999");
+      thisPad.displayedPlotsChange();
+      thisPad.msp.removePlots();
+      thisPad.msp.updatePlots(ScatterPlot.INIT);
+      thisPad.showScatterNumber(plot);
+      thisPad.msp.selectionPad.update();
+      thisPad.msp.fixBrush();
+    });
+    this.displayedPlotsChange();
+    return this;
+  }
+  showScatterNumber(plot) {
+    selectAll_default2(this.msp.bindto + " .scatterNumber").style("display", "block");
+    selectAll_default2(this.msp.bindto + " .scatterPlot").select(".scatterNumber").classed("greyed", function(plot2) {
+      return plot.row !== plot2.row || plot.col !== plot2.col;
+    });
+  }
+  toogleVisibility(plot) {
+    if (this.hidePlots.has(plot)) {
+      this.hidePlots.delete(plot);
+      return true;
+    } else {
+      this.hidePlots.add(plot);
+      return false;
+    }
+  }
+  visibleScatterPlots() {
+    return this.msp.scatterPlotList.filter((plot) => !this.hidePlots.has(plot));
+  }
+  vcell(plot) {
+    const visiblePlotList = this.visibleScatterPlots();
+    const vi = visiblePlotList.indexOf(plot);
+    return {
+      vrow: Math.floor(vi / this.nCol),
+      vcol: vi % this.nCol
+    };
+  }
+  visible(plot) {
+    return !this.hidePlots.has(plot);
+  }
+  displayedPlotsChange() {
+    const visiblePlotList = this.visibleScatterPlots();
+    this.nCol = Math.ceil(Math.sqrt(visiblePlotList.length));
+    this.nRow = Math.ceil(visiblePlotList.length / this.nCol);
+  }
+};
+
+// src/Typescript/multipleScatterPlot.ts
+var MultipleScatterPlot = class _MultipleScatterPlot {
+  constructor(id2, width, height) {
+    this.width = 900;
+    this.height = 750;
+    this.scatterPlotList = [];
+    this.mouseMode = SpConst.tooltipMouse.key;
+    this.legendVisibility = true;
+    this.distribVisibility = true;
+    this.distribType = // DistributionPlot.DENS_REP;
+    // DistributionPlot.DENS_REP |
+    DistributionPlot.HISTO_REP;
+    this.regressionType = 0;
+    // RegressionPlot.LOESS_REP;
+    // RegressionPlot.LOESS_REP |
+    // RegressionPlot.LINEAR_REP;
+    this.continuousCsId = SpConst.CONTINUOUS_CS_IDS[0];
+    this.categoricalCsId = SpConst.CATEGORIAL_CS_IDS[0];
+    this.bindto = "#" + id2;
+    this.style = new Style(this.bindto);
+    this.setSize(width, height);
+    this.visibilityPad = new VisibilityPad(this);
+    this.selectionPad = new SelectionPad(this);
+  }
+  static {
+    this.margin = { t: 15, r: 10, b: 0, l: 0 };
+  }
+  static {
+    this.axesClasses = ["XAxis", "YAxis", "ZAxis"];
+  }
+  static {
+    this.grid = { nCol: 3, nRow: 3 };
+  }
+  static {
+    this.PLOT_EVENT = SpData.PLOT_EVENT;
+  }
+  static {
+    this.CUTOFF_EVENT = SpData.CUTOFF_EVENT;
+  }
+  static {
+    this.HL_POINT_EVENT = SpData.HL_POINT_EVENT;
+  }
+  static {
+    this.POINT_CLICK_EVENT = SpData.POINT_CLICK_EVENT;
+  }
+  static {
+    this.SELECTION_EVENT = "selectionChange";
+  }
+  resize(width, height) {
+    this.setSize(width, height);
+    select_default2(this.bindto + " .MultiPlot svg").attr("width", this.width + _MultipleScatterPlot.margin.l + _MultipleScatterPlot.margin.r).attr("height", this.height + _MultipleScatterPlot.margin.b + _MultipleScatterPlot.margin.t);
+    this.removePlots();
+    this.updatePlots(ScatterPlot.INIT);
+  }
+  setSize(width, height) {
+    this.width = width - _MultipleScatterPlot.margin.l - _MultipleScatterPlot.margin.r;
+    this.height = height - _MultipleScatterPlot.margin.b - _MultipleScatterPlot.margin.t;
+  }
+  removePlots() {
+    this.scatterPlotList.forEach((plot) => {
+      plot.removePlot();
+    });
+  }
+  id() {
+    return this.bindto.substring(1);
+  }
+  generate(config) {
+    if (select_default2(this.bindto).empty()) {
+      throw new Error("'bindto' dom element not found:" + this.bindto);
+    }
+    this.style.initWith(config.cssRules, config.plotProperties);
+    this.scatterPlotList.splice(0, this.scatterPlotList.length);
+    this.initData(config);
+    this.buildMainDomElements(config);
+    this.visibilityPad.generate(config.visibilityPadId, config.visiblePlots);
+    this.selectionPad.generate(config.selectionPadId).update();
+    this.appendPlotSvg();
+    this.appendDistribRepSelect();
+    this.appendContCsSelect();
+    this.appendCatCsSelect();
+    this.appendXAxisSelector();
+    this.appendYAxisSelector();
+    this.appendZAxisSelector();
+    this.initLegendVisibilityCB();
+    this.initZAxisUsedCB();
+    this.appendMouseModeSelect();
+    this.initRegressionCB();
+    this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, _MultipleScatterPlot.prototype.mouseOverEvent.bind(this));
+    this.updatePlots(ScatterPlot.INIT);
+    this.selectionPad.sendSelectionEvent();
+    return this;
+  }
+  on(type2, callback) {
+    this.spData.dispatch.on(type2, callback);
+  }
+  mouseOverEvent(hlEvent) {
+    if (hlEvent.pointIndex === null) {
+      new PointsPlot(hlEvent.scatterPlot).mouseout();
+    } else {
+      new PointsPlot(hlEvent.scatterPlot).mouseover(this.spData.sampleData[hlEvent.pointIndex], hlEvent.pointIndex, this.scatterPlotList);
+    }
+  }
+  // eslint-disable-next-line max-lines-per-function
+  initData(config) {
+    if (!config.continuousCS) {
+      this.continuousCsId = SpConst.CONTINUOUS_CS_IDS[0];
+    } else if (SpConst.CONTINUOUS_CS_IDS.includes(config.continuousCS)) {
+      this.continuousCsId = config.continuousCS;
+    } else {
+      console.error("Unknown continuous color scale: " + config.continuousCS);
+    }
+    if (!config.categoricalCS) {
+      this.categoricalCsId = SpConst.CATEGORIAL_CS_IDS[0];
+    } else if (SpConst.CATEGORIAL_CS_IDS.includes(config.categoricalCS)) {
+      this.categoricalCsId = config.categoricalCS;
+    } else {
+      console.error("Unknown categorical color scale: " + config.categoricalCS);
+    }
+    if (!config.mouseMode) {
+      this.mouseMode = SpConst.mouseModeList[0].key;
+    } else if (SpConst.mouseModeList.findIndex((mode2) => mode2.key === config.mouseMode) === -1) {
+      console.error("Invalid mouse mode: " + config.mouseMode);
+    } else {
+      this.mouseMode = config.mouseMode;
+    }
+    if (!config.distribType) {
+      this.distribType = 2;
+    } else if ([0, 1, 2, 3].includes(config.distribType)) {
+      this.distribType = config.distribType;
+    } else {
+      console.error("Unknown distribType: " + config.distribType);
+    }
+    if (!config.regressionType) {
+      this.regressionType = 0;
+    } else if ([0, 1, 2, 3].includes(config.regressionType)) {
+      this.regressionType = config.regressionType;
+    } else {
+      console.error("Unknown regressionType: " + config.regressionType);
+    }
+    this.legendVisibility = typeof config.legendVisibility === "boolean" ? config.legendVisibility : true;
+    this.spData = new SpData(config);
+    this.spData.updateCutRowsAttributes();
+    this.spData.on(SpData.ROW_FILTER_EVENT, _MultipleScatterPlot.prototype.rowFilterChange.bind(this));
+    for (let j = 0; j < _MultipleScatterPlot.grid.nRow; j++) {
+      for (let i = 0; i < _MultipleScatterPlot.grid.nCol; i++) {
+        this.pushNewSP(i, j);
+      }
+    }
+    this.initAxes(config);
+  }
+  initAxes(config) {
+    if (this.checkAxesConfig(config.xAxisDim, "config.xAxisDim")) {
+      for (let i = 0; i < this.scatterPlotList.length; i++) {
+        if (typeof config.xAxisDim === "string") {
+          this.scatterPlotList[i].setXColumn(this.spData.columns[config.xAxisDim]);
+        }
+        if (Array.isArray(config.xAxisDim)) {
+          this.scatterPlotList[i].setXColumn(this.spData.columns[config.xAxisDim[i]]);
+        }
+      }
+    }
+    if (this.checkAxesConfig(config.yAxisDim, "config.yAxisDim")) {
+      for (let i = 0; i < this.scatterPlotList.length; i++) {
+        if (typeof config.yAxisDim === "string") {
+          this.scatterPlotList[i].setYColumn(this.spData.columns[config.yAxisDim]);
+        }
+        if (Array.isArray(config.yAxisDim)) {
+          this.scatterPlotList[i].setYColumn(this.spData.columns[config.yAxisDim[i]]);
+        }
+      }
+    }
+    if (this.checkAxesConfig(config.zAxisDim, "config.zAxisDim")) {
+      for (let i = 0; i < this.scatterPlotList.length; i++) {
+        if (typeof config.zAxisDim === "string") {
+          this.scatterPlotList[i].setZColumn(this.spData.columns[config.zAxisDim]);
+        }
+        if (Array.isArray(config.zAxisDim)) {
+          const zAxisDim = config.zAxisDim[i];
+          this.scatterPlotList[i].setZColumn(zAxisDim ? this.spData.columns[zAxisDim] : null);
+        }
+      }
+    }
+  }
+  checkAxesConfig(configDim, configLabel) {
+    if (typeof configDim === "string" && typeof this.spData.columns[configDim] === "undefined") {
+      console.error(`Unknown '${configLabel}':${configDim}`);
+      return false;
+    }
+    if (Array.isArray(configDim)) {
+      if (configDim.length !== 9) {
+        console.error(`'${configLabel}' is an array but its length is not 9`);
+        return false;
+      }
+      for (let i = 0; i < 9; i++) {
+        const axisDim = configDim[i];
+        if (typeof axisDim === "string" && typeof this.spData.columns[axisDim] === "undefined") {
+          console.error(`Unknown '${configLabel}[${i}]':${axisDim}`);
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+  rowFilterChange() {
+    this.spData.updateCutRowsAttributes();
+    this.scatterPlotList.forEach((plot) => {
+      const plotSelection = plot.plotSelection();
+      plot.drawRegressionPlots(ScatterPlot.DOMAIN, plotSelection);
+      plot.drawDistribPlots(ScatterPlot.DOMAIN, plotSelection);
+      plot.drawVerViolinPlots(ScatterPlot.DOMAIN, plotSelection);
+      plot.drawHorViolinPlots(ScatterPlot.DOMAIN, plotSelection);
+      if (plotSelection.size() !== 0) {
+        plot.drawCanvas(false);
+      }
+    });
+  }
+  pushNewSP(i, j) {
+    const scatterPlot = new ScatterPlot(
+      this.spData,
+      {
+        bindto: this.bindto,
+        index: i + _MultipleScatterPlot.grid.nCol * j,
+        row: j,
+        col: i,
+        regressionType: this.regressionType,
+        mouseMode: this.mouseMode,
+        continuousCsId: this.continuousCsId,
+        categoricalCsId: this.categoricalCsId,
+        distribVisibility: this.distribVisibility,
+        distribType: this.distribType,
+        corrPlotType: "unused",
+        corrPlotCsId: "unused",
+        axisVisibility: {
+          xTitle: true,
+          xValues: true,
+          yTitle: true,
+          yValues: true
+        },
+        style: this.style
+      }
+    );
+    this.scatterPlotList.push(scatterPlot);
+  }
+  // eslint-disable-next-line max-lines-per-function
+  buildMainDomElements(config) {
+    const controlWidgets = config.controlWidgets ? config.controlWidgets : false;
+    select_default2(this.bindto + " .mspDiv").remove();
+    const mspDiv = select_default2(this.bindto).append("div").attr("class", "mspDiv").classed("withWidgets", controlWidgets).classed("withoutWidgets", !controlWidgets);
+    const controlDiv = mspDiv.append("div").attr("class", "controlDiv");
+    const optionalPlotsDiv = controlDiv.append("div").attr("class", "optionalPlotsDiv");
+    optionalPlotsDiv.append("div").attr("class", "distribRepDiv").html('Distribution Representation: <span class="distribRepSelect"></span>');
+    optionalPlotsDiv.append("div").attr("class", "linearRegrDiv").html(`<input type="checkbox" id="${this.id()}_linearRegr" name="linearRegr"> <label for="${this.id()}_linearRegr">Linear Regression</label>`);
+    optionalPlotsDiv.append("div").attr("class", "loessDiv").html(`<input type="checkbox" id="${this.id()}_loess" name="loess"> <label for="${this.id()}_loess">Local Polynomial Regression</label>`);
+    optionalPlotsDiv.append("div").attr("class", "contCsDiv").html('Continuous Color Scale: <span class="contCsSelect"></span>');
+    optionalPlotsDiv.append("div").html('Categorical Color Scale: <span class="catCsSelect"></span>');
+    const visibilityDiv = controlDiv.append("div").attr("class", "visibilityDiv");
+    visibilityDiv.append("div").attr("class", "visibilityLabel").text("Toggle plots to display");
+    visibilityDiv.append("div").attr("class", "visibilityPad");
+    const selectionDiv = controlDiv.append("div").attr("class", "selectionDiv");
+    selectionDiv.append("div").attr("class", "selectionLabel").text("Select plots to customize");
+    selectionDiv.append("div").attr("class", "selectionPad");
+    const customDiv = controlDiv.append("div").attr("class", "customDiv");
+    customDiv.append("div").attr("class", "customLabel").text("Customize selected plots");
+    customDiv.append("div").attr("class", "xParamDiv").html('X Axis: <span class="ParamSelect XAxis"></span>');
+    customDiv.append("div").attr("class", "yParamDiv").html('Y Axis: <span class="ParamSelect YAxis"></span>');
+    customDiv.append("div").attr("class", "zAxisUsedDiv").html(`<input type="checkbox" id="${this.id()}_zAxisUsed" name="zAxisUsed" checked> <label for="${this.id()}_zAxisUsed">Use Z Axis</label>`);
+    customDiv.append("div").attr("class", "zParamDiv").html('Z Axis: <span class="ParamSelect ZAxis"></span>');
+    const csDiv = controlDiv.append("div").attr("class", "csDiv");
+    csDiv.append("div").attr("class", "legendVisibilityDiv").html(`<input type="checkbox" id="${this.id()}_legendVisibility" name="legendVisibility" checked> <label for="${this.id()}_legendVisibility">Display Legend</label>`);
+    csDiv.append("div").attr("class", "mouseModeDiv").html('Mouse mode: <span class="mouseModeSelect"></span>');
+    mspDiv.append("div").attr("class", "MultiPlot");
+  }
+  appendPlotSvg() {
+    const mspSvg = select_default2(this.bindto + " .MultiPlot").append("svg").attr("width", this.width + _MultipleScatterPlot.margin.l + _MultipleScatterPlot.margin.r).attr("height", this.height + _MultipleScatterPlot.margin.b + _MultipleScatterPlot.margin.t);
+    mspSvg.append("g").attr("transform", "translate(" + _MultipleScatterPlot.margin.l + "," + _MultipleScatterPlot.margin.t + ")").attr("class", "mspGroup");
+    this.appendSvgDefs();
+  }
+  appendSvgDefs() {
+    const svg2 = select_default2(this.bindto + " svg");
+    const defs = svg2.append("defs");
+    defs.append("clipPath").attr("id", "tile-clip").append("rect");
+    defs.append("clipPath").attr("id", "x-clip").append("rect");
+    defs.append("clipPath").attr("id", "y-clip").append("rect");
+  }
+  // eslint-disable-next-line max-lines-per-function
+  updatePlots(updateType) {
+    const thisMPlot = this;
+    const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
+    if (updateType & (ScatterPlot.INIT | ScatterPlot.RANGE)) {
+      const tileWidth = this.width / this.visibilityPad.nCol - ScatterPlot.margin.l - ScatterPlot.margin.r - (this.legendVisibility ? ScatterPlot.cslTotalWidth : 0);
+      const tileHeight = this.height / thisMPlot.visibilityPad.nRow - ScatterPlot.margin.t - ScatterPlot.margin.b;
+      this.scatterPlotList.forEach((plot) => {
+        plot.height = tileHeight;
+        plot.width = tileWidth;
+      });
+      select_default2(this.bindto + " #tile-clip > rect").attr("x", tileWidth * this.distribRatio()).attr("y", ScatterPlot.padding.t).attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r).attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
+      select_default2(this.bindto + " #x-clip > rect").attr("x", tileWidth * this.distribRatio()).attr("y", tileHeight * (1 - this.distribRatio())).attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r).attr("height", tileHeight * this.distribRatio());
+      select_default2(this.bindto + " #y-clip > rect").attr("y", ScatterPlot.padding.t).attr("width", tileWidth * this.distribRatio()).attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
+    }
+    if (updateType & ScatterPlot.INIT) {
+      const scatterPlot = mspGroup.selectAll(".scatterPlot").data(this.visibilityPad.visibleScatterPlots()).enter().append("g").attr("class", "scatterPlot").attr("transform", function(plot) {
+        return `translate(${thisMPlot.xScatterPlot(plot)}, ${thisMPlot.yScatterPlot(plot)})`;
+      });
+      scatterPlot.append("g").attr("class", "axesGroup");
+      scatterPlot.append("g").attr("class", "spArea").attr("clip-path", "url(#tile-clip)");
+      scatterPlot.append("g").attr("class", "distribGroup");
+    }
+    mspGroup.selectAll(".scatterPlot").each(function(plot) {
+      plot.draw(updateType);
+    });
+    mspGroup.selectAll(".cslGroup").style("display", this.legendVisibility ? "block" : "none");
+    if (updateType & ScatterPlot.INIT) {
+      this.fixBrush();
+      this.style.applyCssRules();
+    }
+  }
+  xScatterPlot(plot) {
+    const vcell = this.visibilityPad.vcell(plot);
+    return vcell.vcol * this.width / this.visibilityPad.nCol + ScatterPlot.margin.l;
+  }
+  yScatterPlot(plot) {
+    const vcell = this.visibilityPad.vcell(plot);
+    return vcell.vrow * this.height / this.visibilityPad.nRow + ScatterPlot.margin.t;
+  }
+  distribRatio() {
+    return this.distribVisibility ? ScatterPlot.DISTRIB_RATIO : 0;
+  }
+  //************************************
+  //********** Axes Selectors **********
+  //************************************
+  appendXAxisSelector() {
+    const thisMPlot = this;
+    const plot = [...this.selectionPad.selectedPlots][0];
+    select_default2(this.bindto + " .ParamSelect.XAxis").append("select").on("change", function() {
+      thisMPlot.setXAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+    }).selectAll("option").data(this.spData.dimensions).enter().append("option").text(function(d) {
+      return d;
+    }).attr("value", function(d) {
+      return d;
+    });
+    const paramIndex = this.spData.dimensions.indexOf(plot.xColumn.dim);
+    select_default2(this.bindto + " .ParamSelect.XAxis > select").property("selectedIndex", paramIndex);
+  }
+  appendYAxisSelector() {
+    const thisMPlot = this;
+    const plot = [...this.selectionPad.selectedPlots][0];
+    select_default2(this.bindto + " .ParamSelect.YAxis").append("select").on("change", function() {
+      thisMPlot.setYAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+    }).selectAll("option").data(this.spData.dimensions).enter().append("option").text(function(d) {
+      return d;
+    }).attr("value", function(d) {
+      return d;
+    });
+    const paramIndex = this.spData.dimensions.indexOf(plot.yColumn.dim);
+    select_default2(this.bindto + " .ParamSelect.YAxis > select").property("selectedIndex", paramIndex);
+  }
+  appendZAxisSelector() {
+    const thisMPlot = this;
+    const plot = [...this.selectionPad.selectedPlots][0];
+    select_default2(this.bindto + " .ParamSelect.ZAxis").append("select").on("change", function() {
+      thisMPlot.setZAxis(thisMPlot.spData.dimensions[this.selectedIndex]);
+    }).selectAll("option").data(this.spData.dimensions).enter().append("option").text(function(d) {
+      return d;
+    }).attr("value", function(d) {
+      return d;
+    });
+    if (plot.zColumn !== null) {
+      const paramIndex = this.spData.dimensions.indexOf(plot.zColumn.dim);
+      select_default2(this.bindto + " .ParamSelect.ZAxis > select").property("selectedIndex", paramIndex);
+    }
+  }
+  //********************************************************************
+  //********** About "LegendVisibility/ZAxisUsed" check boxes **********
+  //********************************************************************
+  initLegendVisibilityCB() {
+    const thisMPlot = this;
+    select_default2(`#${this.id()}_legendVisibility`).property("checked", this.legendVisibility).on("change", function() {
+      thisMPlot.legendVisibility = select_default2(this).property("checked");
+      thisMPlot.updatePlots(ScatterPlot.RANGE);
+    });
+  }
+  initZAxisUsedCB() {
+    const plot = [...this.selectionPad.selectedPlots][0];
+    select_default2(`#${this.id()}_zAxisUsed`).property("checked", plot.zColumn !== null).on("change", _MultipleScatterPlot.prototype.updateZAxisFromGui.bind(this));
+  }
+  updateZAxisFromGui() {
+    if (select_default2(`#${this.id()}_zAxisUsed`).property("checked")) {
+      const zAxisSelectNode = select_default2(this.bindto + " .ParamSelect.ZAxis>select").node();
+      if (zAxisSelectNode) {
+        this.setZAxis(this.spData.dimensions[zAxisSelectNode.selectedIndex]);
+      }
+    } else {
+      this.setZAxis(null);
+    }
+  }
+  changeLegendVisibility(visible) {
+    this.legendVisibility = visible;
+    this.updatePlots(ScatterPlot.RANGE);
+  }
+  //******************************************************
+  //********** "Tooltip/Filter/Zoom" select box **********
+  //******************************************************
+  appendMouseModeSelect() {
+    const thisMPlot = this;
+    select_default2(this.bindto + " .mouseModeSelect").append("select").on("change", _MultipleScatterPlot.prototype.mouseModeChange.bind(thisMPlot)).selectAll("option").data(SpConst.mouseModeList).enter().append("option").text(function(d) {
+      return d.label;
+    }).attr("value", function(d) {
+      return d.key;
+    });
+    const modeIndex = SpConst.mouseModeList.findIndex((mode2) => mode2.key === this.mouseMode);
+    select_default2(this.bindto + " .mouseModeSelect > select").property("selectedIndex", modeIndex);
+  }
+  mouseModeChange() {
+    const mouseModeSelect = select_default2(this.bindto + " .mouseModeSelect > select").node();
+    if (mouseModeSelect) {
+      this.changeMouseMode(mouseModeSelect.options[mouseModeSelect.selectedIndex].value);
+    }
+  }
+  changeMouseMode(mouseMode) {
+    const modeIndex = SpConst.mouseModeList.findIndex((mode2) => mode2.key === mouseMode);
+    if (modeIndex === -1) {
+      console.error("Invalid mouse mode: " + mouseMode);
+      return;
+    }
+    this.mouseMode = mouseMode;
+    this.scatterPlotList.forEach((plot) => {
+      plot.changeMouseMode(mouseMode);
+    });
+    select_default2(this.bindto + " .mouseModeSelect > select").property("selectedIndex", modeIndex);
+    this.fixBrush();
+  }
+  fixBrush() {
+    this.scatterPlotList.forEach((plot) => {
+      plot.fixBrush();
+    });
+  }
+  //***************************************************************
+  //********** About "distribRep/Regression" check boxes **********
+  //***************************************************************
+  appendDistribRepSelect() {
+    const thisMPlot = this;
+    select_default2(this.bindto + " .distribRepSelect").append("select").on("change", function() {
+      const rep = SpConst.distribRepList[this.selectedIndex];
+      thisMPlot.setDistribType(rep.key === SpConst.histogramRep.key ? DistributionPlot.HISTO_REP : DistributionPlot.DENS_REP);
+    }).selectAll("option").data(SpConst.distribRepList).enter().append("option").text(function(d) {
+      return d.label;
+    }).attr("value", function(d) {
+      return d.key;
+    });
+    const histoRep = this.distribType & DistributionPlot.HISTO_REP ? SpConst.histogramRep.key : SpConst.densityRep.key;
+    const repIndex = SpConst.distribRepList.findIndex((distribRep) => distribRep.key === histoRep);
+    select_default2(this.bindto + " .distribRepSelect > select").property("selectedIndex", repIndex);
+  }
+  initRegressionCB() {
+    const thisMPlot = this;
+    select_default2(`#${this.id()}_linearRegr`).property("checked", (this.regressionType & RegressionPlot.LINEAR_REP) !== 0).on("change", function() {
+      if (select_default2(this).property("checked")) {
+        thisMPlot.setRegressionType(thisMPlot.regressionType | RegressionPlot.LINEAR_REP);
+      } else {
+        thisMPlot.setRegressionType(thisMPlot.regressionType ^ RegressionPlot.LINEAR_REP);
+      }
+    });
+    select_default2(`#${this.id()}_loess`).property("checked", (this.regressionType & RegressionPlot.LOESS_REP) !== 0).on("change", function() {
+      if (select_default2(this).property("checked")) {
+        thisMPlot.setRegressionType(thisMPlot.regressionType | RegressionPlot.LOESS_REP);
+      } else {
+        thisMPlot.setRegressionType(thisMPlot.regressionType ^ RegressionPlot.LOESS_REP);
+      }
+    });
+  }
+  appendContCsSelect() {
+    const thisMPlot = this;
+    select_default2(this.bindto + " .contCsSelect").append("select").on("change", function() {
+      const contCsKey = SpConst.CONTINUOUS_CS_IDS[this.selectedIndex];
+      thisMPlot.setContinuousColorScale(contCsKey);
+    }).selectAll("option").data(SpConst.CONTINUOUS_CS_IDS).enter().append("option").text(function(d) {
+      return d;
+    }).attr("value", function(d) {
+      return d;
+    });
+    const contCsIndex = SpConst.CONTINUOUS_CS_IDS.indexOf(this.continuousCsId);
+    select_default2(this.bindto + " .contCsSelect > select").property("selectedIndex", contCsIndex);
+  }
+  appendCatCsSelect() {
+    const thisMPlot = this;
+    select_default2(this.bindto + " .catCsSelect").append("select").on("change", function() {
+      const catCsKey = SpConst.CATEGORIAL_CS_IDS[this.selectedIndex];
+      thisMPlot.setCategoricalColorScale(catCsKey);
+    }).selectAll("option").data(SpConst.CATEGORIAL_CS_IDS).enter().append("option").text(function(d) {
+      return d;
+    }).attr("value", function(d) {
+      return d;
+    });
+    const catCsIndex = SpConst.CATEGORIAL_CS_IDS.indexOf(this.categoricalCsId);
+    select_default2(this.bindto + " .catCsSelect > select").property("selectedIndex", catCsIndex);
+  }
+  //**************************************************
+  //********** API (called by R htmlwidget) **********
+  //**************************************************
+  setXAxis(dim) {
+    this.selectionPad.setXAxis(dim);
+  }
+  setYAxis(dim) {
+    this.selectionPad.setYAxis(dim);
+  }
+  setZAxis(dim) {
+    this.selectionPad.setZAxis(dim);
+  }
+  setDistribType(distribType) {
+    if (distribType & (DistributionPlot.HISTO_REP | DistributionPlot.DENS_REP)) {
+      this.distribType = distribType;
+      this.scatterPlotList.forEach((plot) => {
+        plot.distribRepChange(distribType);
+      });
+    } else {
+      console.error("Invalid distribution type code: " + distribType);
+    }
+  }
+  setRegressionType(regressionType) {
+    if (regressionType === 0 || regressionType & (RegressionPlot.LINEAR_REP | RegressionPlot.LOESS_REP)) {
+      this.regressionType = regressionType;
+      this.scatterPlotList.forEach((plot) => {
+        plot.regressionRepChange(regressionType);
+      });
+    } else {
+      console.error("Invalid regression type code: " + regressionType);
+    }
+  }
+  setContinuousColorScale(continuousCsId) {
+    if (SpConst.CONTINUOUS_CS_IDS.includes(continuousCsId)) {
+      this.continuousCsId = continuousCsId;
+      this.scatterPlotList.forEach((plot) => {
+        plot.continuousCsId = continuousCsId;
+      });
+      this.updatePlots(ScatterPlot.PALETTE);
+    } else {
+      console.error("Unknown continuous color scale: " + continuousCsId);
+    }
+  }
+  setCategoricalColorScale(categoricalCsId) {
+    if (SpConst.CATEGORIAL_CS_IDS.includes(categoricalCsId)) {
+      this.categoricalCsId = categoricalCsId;
+      this.scatterPlotList.forEach((plot) => {
+        plot.categoricalCsId = categoricalCsId;
+      });
+      this.updatePlots(ScatterPlot.PALETTE);
+    } else {
+      console.error("Unknown categorical color scale: " + categoricalCsId);
+    }
+  }
+  setCutoffs(spCutoffsList) {
+    this.spData.setCutoffs(spCutoffsList);
+    this.fixBrush();
+  }
+  highlightPoint(pointIndex) {
+    if (this.scatterPlotList.length > 0) {
+      this.spData.changeHlPoint(pointIndex, this.scatterPlotList[0], false);
+    }
+  }
+  getPlotConfig() {
+    const allDimensions = Object.keys(this.spData.sampleData[0]);
+    return {
+      data: [],
+      rowLabels: this.spData.rowLabels,
+      categorical: allDimensions.map(
+        (dim) => this.spData.columns[dim] ? this.spData.columns[dim].categories : null
+      ),
+      inputColumns: allDimensions.map((dim) => this.spData.columns[dim] && this.spData.columns[dim].ioType === Column.INPUT),
+      keptColumns: allDimensions.map((dim) => this.spData.dimensions.includes(dim)),
+      cutoffs: this.spData.getXYCutoffs(),
+      xAxisDim: this.scatterPlotList.map((sp) => sp.xColumn.dim),
+      yAxisDim: this.scatterPlotList.map((sp) => sp.yColumn.dim),
+      zAxisDim: this.scatterPlotList.map((sp) => sp.zColumn ? sp.zColumn.dim : null),
+      visiblePlots: this.scatterPlotList.map((sp) => this.visibilityPad.visible(sp)),
+      distribType: this.distribType,
+      regressionType: this.regressionType,
+      columnLabels: allDimensions.map(
+        (dim) => this.spData.columns[dim] ? this.spData.columns[dim].label : dim
+      ),
+      continuousCS: this.continuousCsId,
+      categoricalCS: this.categoricalCsId,
+      mouseMode: this.mouseMode,
+      legendVisibility: this.legendVisibility,
+      visibilityPadId: "",
+      selectionPadId: "",
+      controlWidgets: select_default2(this.bindto + " .mspDiv").classed("withWidgets"),
+      cssRules: this.style.cssRules,
+      plotProperties: this.style.plotProperties
+    };
+  }
+};
+
 // src/Typescript/spmIndex.ts
 window.ScatterPlotMatrix = ScatterPlotMatrix;
+window.MultipleScatterPlot = MultipleScatterPlot;
 window.SpConst = SpConst;
 window.d3 = src_exports;
-var spmIndex_default = ScatterPlotMatrix;
 export {
-  src_exports as d3,
-  spmIndex_default as default
+  MultipleScatterPlot,
+  ScatterPlotMatrix,
+  src_exports as d3
 };
