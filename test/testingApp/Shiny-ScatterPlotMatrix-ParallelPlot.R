@@ -15,7 +15,7 @@ library(htmlwidgets)
 ui <- fluidPage(
   useShinyjs(),  # Set up shinyjs
   # Populate with some widgets
-  titlePanel("ScatterPlotMatrix - ParallelPlot"),
+  titlePanel("ScatterPlotMatrix/ParallelPlot link"),
 
   fluidRow(
     column(

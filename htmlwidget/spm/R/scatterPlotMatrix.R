@@ -593,6 +593,8 @@ checkEventInputId <- function(args) {
   return(args)
 }
 
+#' Distribution plots
+#' 
 #' Tells which type of representation to use for distribution plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -636,6 +638,8 @@ setDistribType <- function(id, distribType) {
   callJS()
 }
 
+#' Regression plots
+#' 
 #' Tells which type of regression to use for regression plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -677,6 +681,8 @@ setRegressionType <- function(id, regressionType) {
   callJS()
 }
 
+#' Correlation plot type
+#' 
 #' Tells which type of correlation plot to use.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -725,6 +731,8 @@ setCorrPlotType <- function(id, corrPlotType) {
   callJS()
 }
 
+#' Color scale for correlation plots
+#'
 #' Tells which color scale to use for correlation plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -780,7 +788,9 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
   callJS()
 }
 
-#' Tells which color scale to use for continuous columns.
+#' Continuous color scale
+#' 
+#' Tells which color scale to use when the Z axis is set to a continuous column.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param continuousCsId
@@ -834,7 +844,9 @@ setContinuousColorScale <- function(id, continuousCsId) {
   callJS()
 }
 
-#' Tells which color scale to use for categorical columns.
+#' Categorical color scale
+#' 
+#' Tells which color scale to use when the Z axis is set to a categorical column.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param categoricalCsId
@@ -1034,8 +1046,9 @@ setKeptColumns <- function(id, keptColumns) {
   callJS()
 }
 
-#' This function allows to set the type of interaction;
-#' three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
+#' Set mouse interaction type
+#' 
+#' Three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param interactionType
@@ -1077,11 +1090,14 @@ changeMouseMode <- function(id, interactionType) {
   callJS()
 }
 
-#' Tells which dim is to display on Z axis.
+#' Z axis
+#' 
+#' Tells which column to use as reference to determine color of each points.
+#' 
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param dim
-#'   Is to display on X axis.
+#'   name of the column to use as reference.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -1124,8 +1140,9 @@ setZAxis <- function(id, dim) {
   callJS()
 }
 
-#' Asks to retrieve the plot configuration.
-#' Result will be sent through a reactive input.
+#' Retrieve plot configuration
+#' 
+#' Result will be sent through a reactive input (see example below).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param configInputId
@@ -1133,6 +1150,66 @@ setZAxis <- function(id, dim) {
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#' \dontrun{
+#'    library(shiny)
+#'    library(shinyjs)
+#'    library(scatterPlotMatrix)
+#'
+#'    ui <- fluidPage(
+#'        useShinyjs(),
+#'        p("The button allows to save the widget as an html file, reproducing its configuration"),
+#'        actionButton("downloadButton", "Download Widget"),
+#'        downloadButton("associatedDownloadButton", "Download Widget",
+#'            style = "visibility: hidden;"
+#'        ),
+#'        scatterPlotMatrixOutput("spMatrix", height = 960)
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$spMatrix <- renderScatterPlotMatrix({
+#'            scatterPlotMatrix(iris)
+#'        })
+#'        observeEvent(input$downloadButton, {
+#'            scatterPlotMatrix::getPlotConfig("spMatrix", "ConfigForDownload")
+#'        })
+#'        observeEvent(input$ConfigForDownload, {
+#'          spmForDownload <<- scatterPlotMatrix(
+#'            data = iris,
+#'            categorical = input$ConfigForDownload$categorical,
+#'            inputColumns = input$ConfigForDownload$inputColumns,
+#'            cutoffs = input$ConfigForDownload$cutoffs,
+#'            keptColumns = input$ConfigForDownload$keptColumns,
+#'            zAxisDim = input$ConfigForDownload$zAxisDim,
+#'            distribType = as.numeric(input$ConfigForDownload$distribType),
+#'            regressionType = as.numeric(input$ConfigForDownload$regressionType),
+#'            corrPlotType = input$ConfigForDownload$corrPlotType,
+#'            corrPlotCS = input$ConfigForDownload$corrPlotCS,
+#'            rotateTitle = input$ConfigForDownload$rotateTitle,
+#'            columnLabels = input$ConfigForDownload$columnLabels,
+#'            continuousCS = input$ConfigForDownload$continuousCS,
+#'            categoricalCS = input$ConfigForDownload$categoricalCS,
+#'            mouseMode = input$ConfigForDownload$mouseMode,
+#'            controlWidgets = NULL,
+#'            cssRules = input$ConfigForDownload$cssRules,
+#'            plotProperties = input$ConfigForDownload$plotProperties,
+#'            slidersPosition = input$ConfigForDownload$slidersPosition
+#'          )
+#'          shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+#'        })
+#'        output$associatedDownloadButton <- downloadHandler(
+#'          filename = function() {
+#'            paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")
+#'          },
+#'          content = function(tmpContentFile) {
+#'            htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
+#'          }
+#'        )
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
 #'
 #' @export
 getPlotConfig <- function(id, configInputId) {

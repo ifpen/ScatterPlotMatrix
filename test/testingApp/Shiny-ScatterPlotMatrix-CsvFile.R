@@ -14,7 +14,7 @@ library(htmlwidgets)
 ui <- fluidPage(
   useShinyjs(),  # Set up shinyjs
   # Populate with some widgets
-  titlePanel("ScatterPlotMatrix"),
+  titlePanel("ScatterPlotMatrix - Data from file"),
   wellPanel(
     fluidRow(
       column(
@@ -98,7 +98,9 @@ server <- function(input, output, session) {
       categoricalCS = input$ConfigForDownload$categoricalCS,
       mouseMode = input$ConfigForDownload$mouseMode,
       controlWidgets = NULL,
-      cssRules = input$ConfigForDownload$cssRules
+      cssRules = input$ConfigForDownload$cssRules,
+      plotProperties = input$ConfigForDownload$plotProperties,
+      slidersPosition = input$ConfigForDownload$slidersPosition
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

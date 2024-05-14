@@ -14,7 +14,7 @@ library(htmlwidgets)
 ui <- fluidPage(
   useShinyjs(),  # Set up shinyjs
   # Populate with some widgets
-  titlePanel("MultiScatterPlot"),
+  titlePanel("MultiScatterPlot - Data from file"),
   wellPanel(
     fluidRow(
       column(
@@ -90,14 +90,17 @@ server <- function(input, output, session) {
       xAxisDim = input$ConfigForDownload$xAxisDim,
       yAxisDim = input$ConfigForDownload$yAxisDim,
       zAxisDim = input$ConfigForDownload$zAxisDim,
+      visiblePlots = input$ConfigForDownload$visiblePlots,
       distribType = as.numeric(input$ConfigForDownload$distribType),
       regressionType = as.numeric(input$ConfigForDownload$regressionType),
       columnLabels = input$ConfigForDownload$columnLabels,
       continuousCS = input$ConfigForDownload$continuousCS,
       categoricalCS = input$ConfigForDownload$categoricalCS,
       mouseMode = input$ConfigForDownload$mouseMode,
+      legendVisibility = input$ConfigForDownload$legendVisibility,
       controlWidgets = NULL,
-      cssRules = input$ConfigForDownload$cssRules
+      cssRules = input$ConfigForDownload$cssRules,
+      plotProperties = input$ConfigForDownload$plotProperties
     )
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })

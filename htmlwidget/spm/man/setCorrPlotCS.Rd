@@ -2,7 +2,7 @@
 % Please edit documentation in R/scatterPlotMatrix.R
 \name{setCorrPlotCS}
 \alias{setCorrPlotCS}
-\title{Tells which color scale to use for correlation plots.}
+\title{Color scale for correlation plots}
 \usage{
 setCorrPlotCS(id, corrPlotCsId)
 }

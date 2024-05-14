@@ -2,7 +2,7 @@
 % Please edit documentation in R/multipleScatterPlot.R
 \name{setDistribType}
 \alias{setDistribType}
-\title{Tells which type of representation to use for distribution plots.}
+\title{Distribution plots}
 \usage{
 setDistribType(id, distribType)
 }

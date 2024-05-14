@@ -2,7 +2,7 @@
 % Please edit documentation in R/multipleScatterPlot.R
 \name{setCategoricalColorScale}
 \alias{setCategoricalColorScale}
-\title{Tells which color scale to use for categorical columns.}
+\title{Categorical color scale}
 \usage{
 setCategoricalColorScale(id, categoricalCsId)
 }
@@ -15,7 +15,7 @@ setCategoricalColorScale(id, categoricalCsId)
 No return value, called from shiny applications for side effects.
 }
 \description{
-Tells which color scale to use for categorical columns.
+Tells which color scale to use when the Z axis is set to a categorical column.
 }
 \examples{
  if(interactive()) {

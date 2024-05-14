@@ -2,8 +2,7 @@
 % Please edit documentation in R/multipleScatterPlot.R
 \name{getPlotConfig}
 \alias{getPlotConfig}
-\title{Asks to retrieve the plot configuration.
-Result will be sent through a reactive input.}
+\title{Retrieve plot configuration}
 \usage{
 getPlotConfig(id, configInputId)
 }
@@ -16,6 +15,66 @@ getPlotConfig(id, configInputId)
 No return value, called from shiny applications for side effects.
 }
 \description{
-Asks to retrieve the plot configuration.
-Result will be sent through a reactive input.
+Result will be sent through a reactive input (see example below).
+}
+\examples{
+\dontrun{
+   library(shiny)
+   library(shinyjs)
+   library(multipleScatterPlot)
+
+   ui <- fluidPage(
+       useShinyjs(),
+       p("The button allows to save the widget as an html file, reproducing its configuration"),
+       actionButton("downloadButton", "Download Widget"),
+       downloadButton("associatedDownloadButton", "Download Widget",
+           style = "visibility: hidden;"
+       ),
+       multipleScatterPlotOutput("multipleSP")
+   )
+
+   server <- function(input, output, session) {
+       output$multipleSP <- renderMultipleScatterPlot({
+           multipleScatterPlot(iris, controlWidgets = T)
+       })
+       observeEvent(input$downloadButton, {
+           multipleScatterPlot::getPlotConfig("multipleSP", "ConfigForDownload")
+       })
+       observeEvent(input$ConfigForDownload, {
+         spmForDownload <<- multipleScatterPlot(
+           data = iris,
+           categorical = input$ConfigForDownload$categorical,
+           inputColumns = input$ConfigForDownload$inputColumns,
+           cutoffs = input$ConfigForDownload$cutoffs,
+           keptColumns = input$ConfigForDownload$keptColumns,
+           xAxisDim = input$ConfigForDownload$xAxisDim,
+           yAxisDim = input$ConfigForDownload$yAxisDim,
+           zAxisDim = input$ConfigForDownload$zAxisDim,
+           visiblePlots = input$ConfigForDownload$visiblePlots,
+           distribType = as.numeric(input$ConfigForDownload$distribType),
+           regressionType = as.numeric(input$ConfigForDownload$regressionType),
+           columnLabels = input$ConfigForDownload$columnLabels,
+           continuousCS = input$ConfigForDownload$continuousCS,
+           categoricalCS = input$ConfigForDownload$categoricalCS,
+           mouseMode = input$ConfigForDownload$mouseMode,
+           legendVisibility = input$ConfigForDownload$legendVisibility,
+           controlWidgets = NULL,
+           cssRules = input$ConfigForDownload$cssRules,
+           plotProperties = input$ConfigForDownload$plotProperties
+         )
+         shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+       })
+       output$associatedDownloadButton <- downloadHandler(
+         filename = function() {
+           paste("multipleScatterPlot-", Sys.Date(), ".html", sep = "")
+         },
+         content = function(tmpContentFile) {
+           htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
+         }
+       )
+   }
+
+   shinyApp(ui, server)
+ }
+
 }

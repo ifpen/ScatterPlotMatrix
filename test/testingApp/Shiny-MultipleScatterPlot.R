@@ -21,7 +21,7 @@ ui <- fluidPage(
       }"))
   ),
   # Populate with some widgets
-  titlePanel("MultiScatterPlot"),
+  titlePanel("MultiScatterPlot - TestingApp"),
   br(),
   bsCollapse(
     bsCollapsePanel(

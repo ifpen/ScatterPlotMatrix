@@ -2,7 +2,7 @@
 % Please edit documentation in R/scatterPlotMatrix.R
 \name{setRegressionType}
 \alias{setRegressionType}
-\title{Tells which type of regression to use for regression plots.}
+\title{Regression plots}
 \usage{
 setRegressionType(id, regressionType)
 }

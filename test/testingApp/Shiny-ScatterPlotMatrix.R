@@ -21,7 +21,7 @@ ui <- fluidPage(
       }"))
   ),
   # Populate with some widgets
-  titlePanel("ScatterPlotMatrix"),
+  titlePanel("ScatterPlotMatrix - TestingApp"),
   br(),
   bsCollapse(
     bsCollapsePanel(

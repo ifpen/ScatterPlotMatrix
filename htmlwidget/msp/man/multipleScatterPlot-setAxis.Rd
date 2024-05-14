@@ -5,7 +5,7 @@
 \alias{setXAxis}
 \alias{setYAxis}
 \alias{setZAxis}
-\title{Tells which dim is to display on X, Y or Z axis.}
+\title{Z axis}
 \usage{
 setXAxis(id, dim)
 
@@ -16,13 +16,14 @@ setZAxis(id, dim)
 \arguments{
 \item{id}{Output variable to read from (id which references the requested plot).}
 
-\item{dim}{Is to display on X, Y or Z axis.}
+\item{dim}{name of the column to display on X, Y or Z axis.}
 }
 \value{
 No return value, called from shiny applications for side effects.
 }
 \description{
-Tells which dim is to display on X, Y or Z axis.
+Tells which dim is to display on X, Y or Z axis for the current selected scatter plot
+(see \code{selectionPad} in example below).
 }
 \examples{
  if(interactive()) {

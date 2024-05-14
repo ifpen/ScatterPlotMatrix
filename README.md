@@ -3,13 +3,15 @@
 
 ![scatterPlotMatrix snapshot](./doc/snapshots/SPM.png)
 
-`scatterPlotMatrix` is an R package providing an interactive scatter plot matrix, written in R and javascript and based on [d3.js](https://d3js.org/).
+## Overview
 
+`scatterPlotMatrix` is an R package providing an interactive scatter plot matrix, written in R and javascript, based on [htmlwidgets](https://github.com/ramnathv/htmlwidgets) and [d3.js](https://d3js.org/).
+
+In a Shiny app, it can be updated programmatically and some actions can trigger reactions - see example [test/testingApp/Shiny-ScatterPlotMatrix.R](https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/blob/master/test/testingApp/Shiny-ScatterPlotMatrix.R) (deployed in [shinyapps.io](https://detocs.shinyapps.io/scatterPlotMatrix-testing-app/)).
 
 ## Context
 
 This `scatterPlotMatrix` R package was initially developped as part of the [Lagun](https://gitlab.com/drti/lagun) project conducted by Safran Tech and IFPEN, to improve speed and responsiveness of its existing scatter plot matrix (more information [here](./doc/spm-features.md)). 
-
 
 ## Install
 

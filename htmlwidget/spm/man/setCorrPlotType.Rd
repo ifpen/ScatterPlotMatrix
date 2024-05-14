@@ -2,7 +2,7 @@
 % Please edit documentation in R/scatterPlotMatrix.R
 \name{setCorrPlotType}
 \alias{setCorrPlotType}
-\title{Tells which type of correlation plot to use.}
+\title{Correlation plot type}
 \usage{
 setCorrPlotType(id, corrPlotType)
 }

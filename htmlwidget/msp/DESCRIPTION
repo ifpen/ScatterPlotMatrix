@@ -2,9 +2,7 @@ Package: multipleScatterPlot
 Title: 'Htmlwidget' for a Multiple Scatter Plot
 Version: 0.3.0
 Authors@R: c(
-    person("Mike", "Bostock", role = c("aut", "cph"), comment = "d3.js library in htmlwidgets/lib, http://d3js.org"),
-    person("David", "Chazalviel", email = "david.chazalviel@club-internet.fr", role = c("aut", "cre")),
-    person("Harry", "Stevens", role = c("cph"), comment = "d3-regression library in htmlwidgets/lib, https://github.com/HarryStevens/d3-regression")
+    person("David", "Chazalviel", email = "david.chazalviel@club-internet.fr", role = c("aut", "cre"))
   )
 Description: Create a multiple scatter plot, using 'htmlwidgets' package and 'd3.js'.
 URL: https://ifpen.gitlabfr.com/detocs/scatterplotmatrix

@@ -2,7 +2,7 @@
 % Please edit documentation in R/multipleScatterPlot.R
 \name{setContinuousColorScale}
 \alias{setContinuousColorScale}
-\title{Tells which color scale to use for continuous columns.}
+\title{Continuous color scale}
 \usage{
 setContinuousColorScale(id, continuousCsId)
 }
@@ -18,7 +18,7 @@ setContinuousColorScale(id, continuousCsId)
 No return value, called from shiny applications for side effects.
 }
 \description{
-Tells which color scale to use for continuous columns.
+Tells which color scale to use when the Z axis is set to a continuous column.
 }
 \examples{
  if(interactive()) {

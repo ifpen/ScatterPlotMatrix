@@ -591,6 +591,8 @@ checkEventInputId <- function(args) {
   return(args)
 }
 
+#' Distribution plots
+#' 
 #' Tells which type of representation to use for distribution plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -637,6 +639,8 @@ setDistribType <- function(id, distribType) {
   callJS()
 }
 
+#' Regression plots
+#' 
 #' Tells which type of regression to use for regression plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -681,7 +685,9 @@ setRegressionType <- function(id, regressionType) {
   callJS()
 }
 
-#' Tells which color scale to use for continuous columns.
+#' Continuous color scale
+#' 
+#' Tells which color scale to use when the Z axis is set to a continuous column.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param continuousCsId
@@ -739,7 +745,9 @@ setContinuousColorScale <- function(id, continuousCsId) {
   callJS()
 }
 
-#' Tells which color scale to use for categorical columns.
+#' Categorical color scale
+#' 
+#' Tells which color scale to use when the Z axis is set to a categorical column.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param categoricalCsId
@@ -893,8 +901,9 @@ highlightPoint <- function(id, pointIndex) {
   callJS()
 }
 
-#' This function allows to set the type of interactions;
-#' three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
+#' Set mouse interaction type
+#' 
+#' Three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param interactionType
@@ -939,6 +948,8 @@ changeMouseMode <- function(id, interactionType) {
   callJS()
 }
 
+#' Legends visibility
+#' 
 #' This function allows to show or hide legend of the scatter plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -980,11 +991,14 @@ changeLegendVisibility <- function(id, visible) {
   callJS()
 }
 
-#' Tells which dim is to display on X, Y or Z axis.
+#' Z axis
+#' 
+#' Tells which dim is to display on X, Y or Z axis for the current selected scatter plot 
+#' (see `selectionPad` in example below).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param dim
-#'   Is to display on X, Y or Z axis.
+#'   name of the column to display on X, Y or Z axis.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -1068,8 +1082,9 @@ setZAxis <- function(id, dim) {
   callJS()
 }
 
-#' Asks to retrieve the plot configuration.
-#' Result will be sent through a reactive input.
+#' Retrieve plot configuration
+#' 
+#' Result will be sent through a reactive input (see example below).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param configInputId
@@ -1077,6 +1092,66 @@ setZAxis <- function(id, dim) {
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
+#'
+#' @examples
+#' \dontrun{
+#'    library(shiny)
+#'    library(shinyjs)
+#'    library(multipleScatterPlot)
+#'
+#'    ui <- fluidPage(
+#'        useShinyjs(),
+#'        p("The button allows to save the widget as an html file, reproducing its configuration"),
+#'        actionButton("downloadButton", "Download Widget"),
+#'        downloadButton("associatedDownloadButton", "Download Widget",
+#'            style = "visibility: hidden;"
+#'        ),
+#'        multipleScatterPlotOutput("multipleSP")
+#'    )
+#'
+#'    server <- function(input, output, session) {
+#'        output$multipleSP <- renderMultipleScatterPlot({
+#'            multipleScatterPlot(iris, controlWidgets = T)
+#'        })
+#'        observeEvent(input$downloadButton, {
+#'            multipleScatterPlot::getPlotConfig("multipleSP", "ConfigForDownload")
+#'        })
+#'        observeEvent(input$ConfigForDownload, {
+#'          spmForDownload <<- multipleScatterPlot(
+#'            data = iris,
+#'            categorical = input$ConfigForDownload$categorical,
+#'            inputColumns = input$ConfigForDownload$inputColumns,
+#'            cutoffs = input$ConfigForDownload$cutoffs,
+#'            keptColumns = input$ConfigForDownload$keptColumns,
+#'            xAxisDim = input$ConfigForDownload$xAxisDim,
+#'            yAxisDim = input$ConfigForDownload$yAxisDim,
+#'            zAxisDim = input$ConfigForDownload$zAxisDim,
+#'            visiblePlots = input$ConfigForDownload$visiblePlots,
+#'            distribType = as.numeric(input$ConfigForDownload$distribType),
+#'            regressionType = as.numeric(input$ConfigForDownload$regressionType),
+#'            columnLabels = input$ConfigForDownload$columnLabels,
+#'            continuousCS = input$ConfigForDownload$continuousCS,
+#'            categoricalCS = input$ConfigForDownload$categoricalCS,
+#'            mouseMode = input$ConfigForDownload$mouseMode,
+#'            legendVisibility = input$ConfigForDownload$legendVisibility,
+#'            controlWidgets = NULL,
+#'            cssRules = input$ConfigForDownload$cssRules,
+#'            plotProperties = input$ConfigForDownload$plotProperties
+#'          )
+#'          shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+#'        })
+#'        output$associatedDownloadButton <- downloadHandler(
+#'          filename = function() {
+#'            paste("multipleScatterPlot-", Sys.Date(), ".html", sep = "")
+#'          },
+#'          content = function(tmpContentFile) {
+#'            htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
+#'          }
+#'        )
+#'    }
+#'
+#'    shinyApp(ui, server)
+#'  }
 #'
 #' @export
 getPlotConfig <- function(id, configInputId) {
