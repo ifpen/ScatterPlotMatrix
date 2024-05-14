@@ -474,14 +474,14 @@ describe("options", {
         for (mouseMode in mouseModeList) {
             it(paste("should keep unchanged a valid value", mouseMode), {
                 expect_equal(
-                    scatterPlotMatrix(mtcars, mouseMode = mouseMode)$x$mouseMode,
+                    multipleScatterPlot(mtcars, mouseMode = mouseMode)$x$mouseMode,
                     mouseMode
                 )
             })
         }
         it("should fix invalid value and print a message", {
             expect_message(
-                out <- scatterPlotMatrix(mtcars, mouseMode = 1),
+                out <- multipleScatterPlot(mtcars, mouseMode = 1),
                 paste("must be a valid mouse mode, it must be one of:", toString(mouseModeList))
             )
             expect_equal(
