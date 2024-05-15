@@ -257,8 +257,15 @@ describe("options", {
     # 'zAxisDim' argument
     # **********************
     describe("zAxisDim", {
-        it("should keep unchanged a valid value", {
+        it("should keep unchanged a valid value (single value)", {
             zAxisDim <- "cyl"
+            expect_equal(
+                multipleScatterPlot(mtcars, zAxisDim = zAxisDim)$x$zAxisDim,
+                zAxisDim
+            )
+        })
+        it("should keep unchanged a valid value (9 values)", {
+            zAxisDim <- list("cyl", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
             expect_equal(
                 multipleScatterPlot(mtcars, zAxisDim = zAxisDim)$x$zAxisDim,
                 zAxisDim

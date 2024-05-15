@@ -417,31 +417,94 @@ checkCutoffs <- function(args) {
 }
 
 checkXAxisDim <- function(args) {
-  colNames <- colnames(args$data)
-  if (!is.null(args$xAxisDim) && Reduce("|", is.na(match(args$xAxisDim, colNames)))) {
-    message(paste("xAxisDim:", toString(args$xAxisDim), "must reference valid column dimensions:", toString(colNames)))
+  if (is.null(args$xAxisDim)) {
+    return(args)
+  }
+  if (!is.list(args$xAxisDim) && !is.vector(args$xAxisDim)) {
+    message("xAxisDim:", toString(args$xAxisDim), "must be 'NULL', a list or a vector")
     args["xAxisDim"] <- list(NULL)
+    return(args)
+  }
+  if ((length(args$xAxisDim) != 9 && length(args$xAxisDim) != 1)) {
+    message("xAxisDim:", toString(args$xAxisDim), " doesn't have a valid length (9 or 1)")
+    args["xAxisDim"] <- list(NULL)
+    return(args)
+  }
+  colNames <- colnames(args$data)
+  if (is.list(args$xAxisDim)) {
+    xAxisDim <- args$xAxisDim[-which(sapply(args$xAxisDim, is.null))]
+    if (Reduce("|", is.na(match(xAxisDim, colNames)))) {
+      message(paste("xAxisDim:", toString(args$xAxisDim), "must reference valid column dimensions:", toString(colNames)))
+      args["xAxisDim"] <- list(NULL)
+    }
+  }
+  else if (is.vector(args$xAxisDim)) {
+    if (Reduce("|", is.na(match(args$xAxisDim, colNames)))) {
+      message(paste("xAxisDim:", toString(args$xAxisDim), "must reference valid column dimensions:", toString(colNames)))
+      args["xAxisDim"] <- list(NULL)
+    }
   }
   return(args)
 }
   
 checkYAxisDim <- function(args) {
-  colNames <- colnames(args$data)
-  if (!is.null(args$yAxisDim) && Reduce("|", is.na(match(args$yAxisDim, colNames)))) {
-    message(paste("yAxisDim:", toString(args$yAxisDim), "must reference valid column dimensions:", toString(colNames)))
+  if (is.null(args$yAxisDim)) {
+    return(args)
+  }
+  if (!is.list(args$yAxisDim) && !is.vector(args$yAxisDim)) {
+    message("yAxisDim:", toString(args$yAxisDim), "must be 'NULL', a list or a vector")
     args["yAxisDim"] <- list(NULL)
+    return(args)
+  }
+  if ((length(args$yAxisDim) != 9 && length(args$yAxisDim) != 1)) {
+    message("yAxisDim:", toString(args$yAxisDim), " doesn't have a valid length (9 or 1)")
+    args["yAxisDim"] <- list(NULL)
+    return(args)
+  }
+  colNames <- colnames(args$data)
+  if (is.list(args$yAxisDim)) {
+    yAxisDim <- args$yAxisDim[-which(sapply(args$yAxisDim, is.null))]
+    if (Reduce("|", is.na(match(yAxisDim, colNames)))) {
+      message(paste("yAxisDim:", toString(args$yAxisDim), "must reference valid column dimensions:", toString(colNames)))
+      args["yAxisDim"] <- list(NULL)
+    }
+  }
+  else if (is.vector(args$yAxisDim)) {
+    if (Reduce("|", is.na(match(args$yAxisDim, colNames)))) {
+      message(paste("yAxisDim:", toString(args$yAxisDim), "must reference valid column dimensions:", toString(colNames)))
+      args["yAxisDim"] <- list(NULL)
+    }
   }
   return(args)
 }
   
 checkZAxisDim <- function(args) {
-  if (is.vector(args$zAxisDim) && all(sapply(args$zAxisDim, is.null))) {
+  if (is.null(args$zAxisDim)) {
+    return(args)
+  }
+  if (!is.list(args$zAxisDim) && !is.vector(args$zAxisDim)) {
+    message("zAxisDim:", toString(args$zAxisDim), "must be 'NULL', a list or a vector")
+    args["zAxisDim"] <- list(NULL)
+    return(args)
+  }
+  if ((length(args$zAxisDim) != 9 && length(args$zAxisDim) != 1)) {
+    message("zAxisDim:", toString(args$zAxisDim), " doesn't have a valid length (9 or 1)")
+    args["zAxisDim"] <- list(NULL)
     return(args)
   }
   colNames <- colnames(args$data)
-  if (!is.null(args$zAxisDim) && Reduce("|", is.na(match(args$zAxisDim, colNames)))) {
-    message(paste("zAxisDim:", toString(args$zAxisDim), "must reference valid column dimensions:", toString(colNames)))
-    args["zAxisDim"] <- list(NULL)
+  if (is.list(args$zAxisDim)) {
+    zAxisDim <- args$zAxisDim[-which(sapply(args$zAxisDim, is.null))]
+    if (Reduce("|", is.na(match(zAxisDim, colNames)))) {
+      message(paste("zAxisDim:", toString(args$zAxisDim), "must reference valid column dimensions:", toString(colNames)))
+      args["zAxisDim"] <- list(NULL)
+    }
+  }
+  else if (is.vector(args$zAxisDim)) {
+    if (Reduce("|", is.na(match(args$zAxisDim, colNames)))) {
+      message(paste("zAxisDim:", toString(args$zAxisDim), "must reference valid column dimensions:", toString(colNames)))
+      args["zAxisDim"] <- list(NULL)
+    }
   }
   return(args)
 }
