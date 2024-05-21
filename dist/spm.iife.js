@@ -18725,8 +18725,8 @@
       if (cutoff.length !== 2) {
         console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' (length is not 2)`);
         return false;
-      } else if (+cutoff[0] >= +cutoff[1]) {
-        console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} >= ${+cutoff[1]})`);
+      } else if (+cutoff[0] === +cutoff[1]) {
+        console.error(`spCutoffs ${spcIndex} has an invalid 'cutoff' for ${xyi === 0 ? "X" : "Y"} (${cutoff[0]} === ${+cutoff[1]})`);
         return false;
       }
       return true;
@@ -18826,6 +18826,7 @@
       }
       return rowFilter;
     }
+    // eslint-disable-next-line max-lines-per-function
     setXYCutoffs(xDim, yDim, xyCutoffs) {
       if (xyCutoffs) {
         const [xMin, xMax] = extent(this.sampleData, function(row) {
@@ -18834,6 +18835,11 @@
         if (typeof xMin !== "undefined" && typeof xMax !== "undefined") {
           xyCutoffs.forEach((xyCutoff) => {
             if (xyCutoff[0]) {
+              if (xyCutoff[0][0] > xyCutoff[0][1]) {
+                const tmp = xyCutoff[0][0];
+                xyCutoff[0][0] = xyCutoff[0][1];
+                xyCutoff[0][1] = tmp;
+              }
               if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
                 xyCutoff[0][0] = xMin;
               }
@@ -18853,6 +18859,11 @@
         if (typeof yMin !== "undefined" && typeof yMax !== "undefined") {
           xyCutoffs.forEach((xyCutoff) => {
             if (xyCutoff[1]) {
+              if (xyCutoff[1][0] > xyCutoff[1][1]) {
+                const tmp = xyCutoff[1][0];
+                xyCutoff[1][0] = xyCutoff[1][1];
+                xyCutoff[1][1] = tmp;
+              }
               if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
                 xyCutoff[1][0] = yMin;
               }
