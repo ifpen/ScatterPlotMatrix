@@ -18166,7 +18166,7 @@ var BrushSlider = class {
   mouseMove(mouse) {
     const dimIndex = this.dimIndexScaleInvertFn(mouse[this.xOriented ? 0 : 1]);
     if (dimIndex !== void 0) {
-      const line = this.xOriented ? [[mouse[0], -8], [mouse[0], 8]] : [[-8, mouse[1]], [8, mouse[1]]];
+      const line = this.xOriented ? [[mouse[0], -4], [mouse[0], 4]] : [[-4, mouse[1]], [4, mouse[1]]];
       select_default2(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .locatorLine`).style("display", null).attr("x1", line[0][0]).attr("y1", line[0][1]).attr("x2", line[1][0]).attr("y2", line[1][1]);
       const mspDivNode = select_default2(this.scatterPlotMatrix.bindto + " .mspDiv").node();
       const parentBounds = mspDivNode === null ? null : mspDivNode.getBoundingClientRect();
@@ -18191,7 +18191,7 @@ var BrushSlider = class {
   createBrush() {
     this.inSelectionDrag = false;
     select_default2(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g").attr("class", "brushDim").call(this.brushBehavior()).call(
-      (g) => g.select(".overlay").on("mousedown touchstart", (event) => {
+      (g) => g.select(".overlay").attr("rx", 5).attr("ry", 5).on("mousedown touchstart", (event) => {
         this.mouseDown(pointer_default(event));
         event.stopPropagation();
       }).on("mousemove", (event) => {
@@ -18200,7 +18200,7 @@ var BrushSlider = class {
         this.mouseExit();
       })
     ).call(
-      (g) => g.select(".selection").on("mousedown", () => {
+      (g) => g.select(".selection").attr("rx", 5).attr("ry", 5).on("mousedown", () => {
         this.inSelectionDrag = true;
       }).on("mouseup", () => {
         this.inSelectionDrag = false;
@@ -18210,11 +18210,11 @@ var BrushSlider = class {
   brushBehavior() {
     return this.buildBrushBehavior().handleSize(4).extent(
       this.xOriented ? [
-        [0, -10],
-        [this.scatterPlotMatrix.width, 10]
+        [0, -5],
+        [this.scatterPlotMatrix.width, 5]
       ] : [
-        [-10, 0],
-        [10, this.scatterPlotMatrix.height]
+        [-5, 0],
+        [5, this.scatterPlotMatrix.height]
       ]
     ).on("brush", (event) => {
       const selection2 = event.selection;

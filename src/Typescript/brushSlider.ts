@@ -152,7 +152,7 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
         private mouseMove(mouse: [number, number]) {
             const dimIndex = this.dimIndexScaleInvertFn(mouse[this.xOriented ? 0 : 1]);
             if (dimIndex !== undefined) {
-                const line = this.xOriented ? [[mouse[0], -8], [mouse[0], 8]] : [[-8, mouse[1]], [8, mouse[1]]];
+                const line = this.xOriented ? [[mouse[0], -4], [mouse[0], 4]] : [[-4, mouse[1]], [4, mouse[1]]];
                 d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass} .locatorLine`)
                     .style("display", null)
                     .attr("x1", line[0][0])
@@ -199,12 +199,16 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
                 .call(this.brushBehavior())
                 // Listen mouve events of 'overlay' group to center brush (if clicked) or show a tooltip
                 .call(g => g.select(".overlay")
+                        .attr("rx", 5)
+                        .attr("ry", 5)
                         .on("mousedown touchstart", (event) => { this.mouseDown(d3.pointer(event)); event.stopPropagation(); })
                         .on("mousemove", (event) => { this.mouseMove(d3.pointer(event)); })
                         .on("mouseout", () => { this.mouseExit(); })
                 )
                 // Listen mouve events of 'selection' group to update 'drag' flag
                 .call(g => g.select(".selection")
+                        .attr("rx", 5)
+                        .attr("ry", 5)
                         .on("mousedown", () => { this.inSelectionDrag = true; })
                         .on("mouseup", () => { this.inSelectionDrag = false; })
                 );
@@ -216,12 +220,12 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
                 // Set brushable area
                 .extent(this.xOriented
                     ? [
-                        [0, -10],
-                        [this.scatterPlotMatrix.width, 10]
+                        [0, -5],
+                        [this.scatterPlotMatrix.width, 5]
                     ]
                     : [
-                        [-10, 0],
-                        [10, this.scatterPlotMatrix.height]
+                        [-5, 0],
+                        [5, this.scatterPlotMatrix.height]
                     ]
                 )
                 // When the brush moves (such as on mousemove), brush is dragged or a brush bound is moved
