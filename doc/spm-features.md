@@ -32,6 +32,7 @@ scatterPlotMatrix(iris)
 ## `slidersPosition` argument
 
 ``` R
+library(scatterPlotMatrix)
 scatterPlotMatrix(iris, slidersPosition = list(
   dimCount = 3, # Number of columns to draw
   xStartingDimIndex = 2, # Index of first drawn column horizontally
@@ -89,7 +90,7 @@ Supported values: Empty, Circles, Text, AbsText
 
 ``` R
 library(scatterPlotMatrix)
-scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
+scatterPlotMatrix(iris, corrPlotType = "Text")
 # Correlation plots use simple texts instead of circle tree maps as previously;
 # Value of correlations is used to attribute the color, using a color scale with a domain [-1; 1] and the palette 'RdBu'
 ```
@@ -98,7 +99,7 @@ scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "Text")
 
 ``` R
 library(scatterPlotMatrix)
-scatterPlotMatrix(iris, zAxisDim = "Species", corrPlotType = "AbsText")
+scatterPlotMatrix(iris, corrPlotType = "AbsText")
 # Absolute value of correlations is used to attribute the color, using a color scale with a domain [0; 1] and palette 'Blues'
 ```
 
@@ -147,7 +148,8 @@ scatterPlotMatrix(iris, zAxisDim = "Species", regressionType = 1)
 
 ## `cutoffs` argument
 
-```{r}
+``` R
+library(scatterPlotMatrix)
 cutoffs <- list(
   list(
     xDim = "Sepal.Length",
@@ -205,6 +207,7 @@ You can learn how to examine and edit css at [MDN Web Docs](https://developer.mo
 ## `plotProperties` argument
 
 ``` R
+library(scatterPlotMatrix)
 scatterPlotMatrix(iris, plotProperties = list(
   noCatColor = "DarkCyan", # Color used when categories coloring is not active
   point = list(
