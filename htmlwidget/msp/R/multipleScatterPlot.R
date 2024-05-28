@@ -566,7 +566,7 @@ checkContinuousCS <- function(args) {
       "Blues", "Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
       "PuBuGn", "PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
   )
-  if (is.na(match(args$continuousCS, continuousCSList))) {
+  if (is.null(args$continuousCS) || is.na(match(args$continuousCS, continuousCSList))) {
     message(paste(
       "continuousCS:",
       args$continuousCS,
@@ -580,7 +580,7 @@ checkContinuousCS <- function(args) {
 
 checkCategoricalCS <- function(args) {
   categoricalCSList <- c("Category10", "Accent", "Dark2", "Paired", "Set1")
-  if (is.na(match(args$categoricalCS, categoricalCSList))) {
+  if (is.null(args$categoricalCS) || is.na(match(args$categoricalCS, categoricalCSList))) {
     message(paste(
       "categoricalCS:",
       args$categoricalCS,
@@ -594,7 +594,7 @@ checkCategoricalCS <- function(args) {
 
 checkMouseMode <- function(args) {
   mouseModeList <- c("tooltip", "filter", "zoom")
-  if (is.na(match(args$mouseMode, mouseModeList))) {
+  if (is.null(args$mouseMode) || is.na(match(args$mouseMode, mouseModeList))) {
     message(paste(
       "mouseMode:",
       args$mouseMode,
