@@ -15,7 +15,7 @@
 
 ![`filtering-values`](./snapshots/scatterPlotMatrix/filtering-values.gif)
 
-- vertical drag and drop the column slider => Set position of the slider, specifying which columns interval is visible
+- drag and drop along the top (or right) slider => Define a range, specifying which area of the matrix is visible
 
 ![`slider`](./snapshots/scatterPlotMatrix/slider.gif)
 
