@@ -1,3 +1,20 @@
+# scatterPlotMatrix 0.3.0
+
+* Added:
+  * fire an event when 'cutoffs' are changed
+  * fire an event when a row is clicked
+  * new API for 'highlightPoint' to specify the highlighted row
+  * fire an event when a row is highlighted
+  * new argument 'mouseMode' to specify the type of mouse interaction
+
+* Changed:
+  * *breaking change*, if 'eventInputId' argument is `NULL`, it means no event is sent (before, it meant a default value was used)
+  * javascript versions of the graphs are now available in three formats: [iife](https://esbuild.github.io/api/#format-iife), [CommonJS](https://esbuild.github.io/api/#format-commonjs) and [ECMAScript module](https://esbuild.github.io/api/#format-esm)
+  * sliders are more attractive (use a frame rather than a central axis; use rounded edges)
+
+* Fixed:
+  * when 'renderScatterPlotMatrix' function is called again but without specifying the 'plotProperties' attribute, previous value is used (default is not applied)
+
 # scatterPlotMatrix 0.2.0
 
 * Added:
