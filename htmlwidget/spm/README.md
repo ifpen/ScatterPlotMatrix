@@ -6,6 +6,8 @@
 - an HTML widget for R that render in various contexts including the R console, 'R Markdown' documents, and 'Shiny' web applications (thanks to the [htmlwidgets](https://www.htmlwidgets.org/) package);
 - a Shiny widget that can be updated programmatically and whose some actions can trigger reactions.
 
+As an example, a Shiny application is available on [shinyapps.io](https://detocs.shinyapps.io/ParallelPlot-Testing-App/).
+
 ## Installation
 
 You can install this package from CRAN, or the development version from GitLab:

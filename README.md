@@ -9,6 +9,10 @@
 
 In a Shiny app, it can be updated programmatically and some actions can trigger reactions - see example [test/testingApp/Shiny-ScatterPlotMatrix.R](https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/blob/master/test/testingApp/Shiny-ScatterPlotMatrix.R) (deployed in [shinyapps.io](https://detocs.shinyapps.io/scatterPlotMatrix-testing-app/)).
 
+For example, it can interact with a [parallelPlot](https://cran.r-project.org/package=parallelPlot).
+
+![link scatterPlotMatrix-parallelPlot snapshot](./doc/snapshots/scatterPlotMatrix/linkPCP_SPM.gif)
+
 ## Context
 
 This `scatterPlotMatrix` R package was initially developped as part of the [Lagun](https://gitlab.com/drti/lagun) project conducted by Safran Tech and IFPEN, to improve speed and responsiveness of its existing scatter plot matrix (more information [here](./doc/spm-features.md)). 
