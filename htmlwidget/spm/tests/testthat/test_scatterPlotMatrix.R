@@ -49,6 +49,28 @@ describe("options", {
                 categorical
             )
         })
+        it("should accept equivalent named list value", {
+            categorical <- list(
+                NULL,
+                list(4, 6, 8),
+                NULL, NULL, NULL, NULL, NULL,
+                list(0, 1),
+                list(0, 1),
+                list(3:5),
+                list(1:8)
+            )
+            categoricalAsNamedList <- list(
+                cyl = list(4, 6, 8),
+                vs = list(0, 1),
+                am = list(0, 1),
+                gear = list(3:5),
+                carb = list(1:8)
+            )
+            expect_equal(
+                scatterPlotMatrix(mtcars, categorical = categoricalAsNamedList)$x$categorical,
+                categorical
+            )
+        })
         it("should fix invalid type and print a message", {
             categorical <- 1
             expect_message(

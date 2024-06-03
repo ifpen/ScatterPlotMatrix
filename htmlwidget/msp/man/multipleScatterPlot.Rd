@@ -37,7 +37,8 @@ multipleScatterPlot(
 
 \item{categorical}{List of list (one for each data column) containing the name of available categories,
 or \code{NULL} if column corresponds to continuous data;
-\code{NULL} is allowed, meaning all columns are continuous.}
+\code{NULL} is allowed, meaning all columns are continuous.
+A named list can also be provided to only indicate which columns are categorical, associating a column name to available categories.}
 
 \item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
 \code{NULL} is allowed, meaning all columns are inputs.}
@@ -153,14 +154,14 @@ htmlwidget for d3.js multiple scatter plot
    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
    # 'Species' column is of factor type and has box representation for its categories
 
-   categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+   categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
    xAxisDim <- rep(colnames(mtcars), len = 9)
    yAxisDim <- rep(colnames(mtcars), each = 2, len = 9)
    zAxisDim <- "cyl"
    multipleScatterPlot(mtcars,
      categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim
    )
-   # 'cyl' and four last columns have a box representation for its categories
+   # 'cyl' and four last columns have a box representation for categories
 
    xAxisDim <- rep(colnames(iris), len = 9)
    yAxisDim <- rep(colnames(iris), each = 2, len = 9)

@@ -25,7 +25,7 @@ devtools::install_gitlab(host = 'ifpen-gitlab.appcollaboratif.fr', repo = 'detoc
 
 ``` r
 library(scatterPlotMatrix)
-categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
 scatterPlotMatrix(mtcars, categorical = categorical, zAxisDim = "cyl")
 ```
 

@@ -6,6 +6,7 @@
 #'   List of list (one for each data column) containing the name of available categories,
 #'   or `NULL` if column corresponds to continuous data;
 #'   `NULL` is allowed, meaning all columns are continuous.
+#'   A named list can also be provided to only indicate which columns are categorical, associating a column name to available categories.
 #' @param inputColumns
 #'   List of boolean (one for each data column), `TRUE` for an input column, `FALSE` for an output column;
 #'   `NULL` is allowed, meaning all columns are inputs.
@@ -112,14 +113,14 @@
 #'    multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
 #'    # 'Species' column is of factor type and has box representation for its categories
 #'
-#'    categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+#'    categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
 #'    xAxisDim <- rep(colnames(mtcars), len = 9)
 #'    yAxisDim <- rep(colnames(mtcars), each = 2, len = 9)
 #'    zAxisDim <- "cyl"
 #'    multipleScatterPlot(mtcars,
 #'      categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim
 #'    )
-#'    # 'cyl' and four last columns have a box representation for its categories
+#'    # 'cyl' and four last columns have a box representation for categories
 #'
 #'    xAxisDim <- rep(colnames(iris), len = 9)
 #'    yAxisDim <- rep(colnames(iris), each = 2, len = 9)
@@ -317,6 +318,24 @@ checkCategorical <- function(args) {
   }
   if (!is.null(args$categorical)) {
     args$categorical <- as.list(args$categorical)
+    if (!is.null(names(args$categorical)) && !is.null(names(args$data))) {
+      unknownNames <- setdiff(names(args$categorical), names(args$data))
+      if (length(unknownNames) != 0) {
+        message(paste("categorical is a list with unknown column names:", toString(unknownNames)))
+        args$categorical <- rep(list(NULL), colCount)
+      }
+      else {
+        args$categorical <- lapply(seq_len(colCount), function(icol) {
+          colName <- names(args$data)[icol]
+          if (is.null(args$categorical[[colName]])) {
+            return(NULL)
+          }
+          else {
+            return(args$categorical[[colName]])
+          }
+        })
+      }
+    }
     if (colCount != length(args$categorical)) {
       message("Length of 'categorical' must be equal to the number of columns of 'data'")
       args["categorical"] <- list(NULL)

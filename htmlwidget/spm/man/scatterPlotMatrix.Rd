@@ -35,7 +35,8 @@ scatterPlotMatrix(
 
 \item{categorical}{List of list (one for each data column) containing the name of available categories,
 or \code{NULL} if column corresponds to continuous data;
-\code{NULL} is allowed, meaning all columns are continuous.}
+\code{NULL} is allowed, meaning all columns are continuous.
+A named list can also be provided to only indicate which columns are categorical, associating a column name to available categories.}
 
 \item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
 \code{NULL} is allowed, meaning all columns are inputs.}
@@ -155,9 +156,9 @@ htmlwidget for d3.js scatter plot matrix
    scatterPlotMatrix(iris, zAxisDim = "Species")
    # Each point has a color depending of its 'Species' value
 
-   categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+   categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
    scatterPlotMatrix(mtcars, categorical = categorical, zAxisDim = "cyl")
-   # 'cyl' and four last columns have a box representation for its categories
+   # 'cyl' and four last columns have a box representation for categories
    # (use top slider to see the last three columns)
 
    scatterPlotMatrix(iris, zAxisDim = "Species", distribType = 1)

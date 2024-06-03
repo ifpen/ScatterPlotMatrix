@@ -88,14 +88,14 @@ Several columns are of numerical type but should be of factor type (for example 
 ## `categorical` argument
 
 ```{r}
-categorical <- list(NULL, c(4, 6, 8), NULL, NULL, NULL, NULL, NULL, c(0, 1), c(0, 1), 3:5, 1:8)
+categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
 xAxisDim <- rep(colnames(mtcars), len = 9) # columns to associate to each X axis
 yAxisDim <- rep(colnames(mtcars), each = 2, len = 9) # columns to associate to each Y axis
 zAxisDim <- "cyl"
 multipleScatterPlot(mtcars, categorical = categorical, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
 ```
 
-'cyl' and four last columns have a box representation for its categories.
+'cyl' and four last columns have a box representation for categories.
 
 ## `distribType` argument
 
