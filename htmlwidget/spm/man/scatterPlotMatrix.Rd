@@ -39,7 +39,8 @@ or \code{NULL} if column corresponds to continuous data;
 A named list can also be provided to only indicate which columns are categorical, associating a column name to available categories.}
 
 \item{inputColumns}{List of boolean (one for each data column), \code{TRUE} for an input column, \code{FALSE} for an output column;
-\code{NULL} is allowed, meaning all columns are inputs.}
+\code{NULL} is allowed, meaning all columns are inputs.
+A list of column names can also be provided to only indicate which columns are inputs.}
 
 \item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
 a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
@@ -48,7 +49,8 @@ or \code{NULL} if there is no cutoff to apply for this axis;
 \code{NULL} is allowed, meaning there is no cutoff to apply.}
 
 \item{keptColumns}{List of boolean (one for each data column), \code{FALSE} if column has to be ignored;
-\code{NULL} is allowed, meaning all columns are available.}
+\code{NULL} is allowed, meaning all columns are available.
+A list of column names can also be provided to only indicate which columns are to be kept.}
 
 \item{zAxisDim}{Name of the column represented by z axis (used to determine the color to attribute to a point);
 \code{NULL} is allowed, meaning there is no coloring to apply.}

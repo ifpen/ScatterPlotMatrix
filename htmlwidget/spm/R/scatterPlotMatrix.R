@@ -10,9 +10,11 @@
 #' @param inputColumns
 #'   List of boolean (one for each data column), `TRUE` for an input column, `FALSE` for an output column;
 #'   `NULL` is allowed, meaning all columns are inputs.
+#'   A list of column names can also be provided to only indicate which columns are inputs.
 #' @param keptColumns
 #'   List of boolean (one for each data column), `FALSE` if column has to be ignored;
 #'   `NULL` is allowed, meaning all columns are available.
+#'   A list of column names can also be provided to only indicate which columns are to be kept.
 #' @param cutoffs
 #'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
 #'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
@@ -361,6 +363,20 @@ checkKeptColumns <- function(args) {
     args["keptColumns"] <- list(NULL)
   }
   if (!is.null(args$keptColumns)) {
+    namesMode <- length(args$keptColumns) != 0 && all(unlist(lapply(args$keptColumns, is.character)))
+    if (namesMode && !is.null(names(args$data))) {
+      unknownNames <- setdiff(args$keptColumns, names(args$data))
+      if (length(unknownNames) != 0) {
+        message(paste("keptColumns is a list with unknown column names:", toString(unknownNames)))
+        args$keptColumns <- rep(list(TRUE), colCount)
+      }
+      else {
+        args$keptColumns <- lapply(seq_len(colCount), function(icol) {
+          colName <- names(args$data)[icol]
+          return (colName %in% args$keptColumns)
+        })
+      }
+    }
     if (colCount != length(args$keptColumns)) {
       message("Length of 'keptColumns' must be equal to the number of columns of 'data'")
       args["keptColumns"] <- list(NULL)
@@ -384,6 +400,20 @@ checkInputColumns <- function(args) {
     args["inputColumns"] <- list(NULL)
   }
   if (!is.null(args$inputColumns)) {
+    namesMode <- length(args$inputColumns) != 0 && all(unlist(lapply(args$inputColumns, is.character)))
+    if (namesMode && !is.null(names(args$data))) {
+      unknownNames <- setdiff(args$inputColumns, names(args$data))
+      if (length(unknownNames) != 0) {
+        message(paste("inputColumns is a list with unknown column names:", toString(unknownNames)))
+        args$inputColumns <- rep(list(TRUE), colCount)
+      }
+      else {
+        args$inputColumns <- lapply(seq_len(colCount), function(icol) {
+          colName <- names(args$data)[icol]
+          return (colName %in% args$inputColumns)
+        })
+      }
+    }
     if (colCount != length(args$inputColumns)) {
       message("Length of 'inputColumns' must be equal to the number of columns of 'data'")
       args["inputColumns"] <- list(NULL)

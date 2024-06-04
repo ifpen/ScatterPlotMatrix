@@ -7,6 +7,7 @@
   * fire an event when a row is highlighted
   * new argument 'mouseMode' to specify the type of mouse interaction
   * a named list can also be provided for 'categorical' and 'cutoffs' arguments
+  * a list of column names can also be provided for 'inputColumns' and 'keptColumns' arguments
 
 * Changed:
   * *breaking change*, if 'eventInputId' argument is `NULL`, it means no event is sent (before, it meant a default value was used)

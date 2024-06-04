@@ -145,6 +145,14 @@ describe("options", {
                 keptColumns
             )
         })
+        it("should accept equivalent list of column names", {
+            keptColumns <- list(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, TRUE)
+            keptColumnsAsColumnNames <- list("mpg", "disp", "drat", "qsec", "am", "gear", "carb")
+            expect_equal(
+                multipleScatterPlot(mtcars, keptColumns = keptColumnsAsColumnNames)$x$keptColumns,
+                keptColumns
+            )
+        })
         it("should fix invalid type and print a message", {
             keptColumns <- data.frame()
             expect_message(
@@ -235,6 +243,14 @@ describe("options", {
             inputColumns <- list(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, TRUE)
             expect_equal(
                 multipleScatterPlot(mtcars, inputColumns = inputColumns)$x$inputColumns,
+                inputColumns
+            )
+        })
+        it("should accept equivalent list of column names", {
+            inputColumns <- list(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, TRUE)
+            inputColumnsAsColumnNames <- list("mpg", "disp", "drat", "qsec", "am", "gear", "carb")
+            expect_equal(
+                multipleScatterPlot(mtcars, inputColumns = inputColumnsAsColumnNames)$x$inputColumns,
                 inputColumns
             )
         })
