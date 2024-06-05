@@ -19,7 +19,7 @@ ui <- fluidPage(
     fluidRow(
       column(
         3,
-        fileInput("csvFile", "Choose CSV File", accept = c(
+        fileInput("csvFile", "Choose CSV File (with header & separator = ',' & decimal = '.')", accept = c(
           "text/csv",
           "text/comma-separated-values,text/plain",
           ".csv")
@@ -27,14 +27,20 @@ ui <- fluidPage(
       ),
       column(
         3,
-        selectInput("mouseMode", "Mouse Interactions:", c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom"))
+        pickerInput(inputId = "categorical", label = "Categorical", choices = c(), multiple = TRUE)
       ),
       column(
-        3,
+        2,
+        style = "margin-top: 25px;", 
+        actionButton("plotButton", "Plot CSV data")
+      ),
+      column(
+        2,
+        style = "margin-top: 25px;", 
         actionButton("downloadButton", "Download Widget")
       ),
       column(
-        3,
+        2,
         downloadButton("associatedDownloadButton", "Download Widget", style = "visibility: hidden;")
       )
     )
@@ -49,22 +55,42 @@ ui <- fluidPage(
 server <- function(input, output, session) {
 
   csvData <- eventReactive(input$csvFile, {
-      read.csv2(input$csvFile$datapath, header = TRUE, sep = ";")
+      read.csv2(input$csvFile$datapath, header = TRUE, sep = ",")
   })
 
   dataForDownload <- NULL
   spmForDownload <- NULL
 
+  observeEvent(csvData(), {
+    req(csvData())
+    choices <- colnames(csvData())
+    selected <- names(Filter(function(col) length(levels(as.factor(col))) < 10, csvData()))
+    updatePickerInput(session = session, inputId = "categorical", choices = choices, selected = selected)
+  })
+
   # If 'csvFile' has been chosen ...
   output$scatterPlotMatrix <- renderScatterPlotMatrix({
-    dataForDownload <<- csvData()
-    scatterPlotMatrix(
-      dataForDownload,
-      controlWidgets = TRUE,
-      cssRules = list(
-        ".jitterZone" = "fill: pink"
+    input$plotButton
+    isolate({
+      data <- as.data.frame(lapply(names(csvData()), function(colName) {
+      	if (colName %in% input$categorical) {
+      	  return(as.factor(csvData()[[colName]])) 
+      	}
+      	else {
+      	  return(csvData()[[colName]])
+      	}
+      }))
+      colnames(data) <- names(csvData())
+      dataForDownload <<- data
+
+      scatterPlotMatrix(
+        data,
+        controlWidgets = TRUE,
+        cssRules = list(
+          ".jitterZone" = "fill: pink"
+        )
       )
-    )
+    })
   })
 
   observe({
