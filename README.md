@@ -7,7 +7,7 @@
 
 `scatterPlotMatrix` is an R package providing an interactive scatter plot matrix, written in R and javascript, based on [htmlwidgets](https://github.com/ramnathv/htmlwidgets) and [d3.js](https://d3js.org/).
 
-In a Shiny app, it can be updated programmatically and some actions can trigger reactions - see example [test/testingApp/Shiny-ScatterPlotMatrix.R](https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/blob/master/test/testingApp/Shiny-ScatterPlotMatrix.R) (deployed in [shinyapps.io](https://detocs.shinyapps.io/scatterPlotMatrix-testing-app/)).
+In a Shiny app, it can be updated programmatically and some actions can trigger reactions - see example [test/testingApp/Shiny-ScatterPlotMatrix-ParallelPlot-CsvFile.R](https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/blob/master/test/testingApp/Shiny-ScatterPlotMatrix-ParallelPlot-CsvFile.R) (deployed in [shinyapps.io](https://detocs.shinyapps.io/ScatterPlotMatrix-ParallelPlot-Link-DataFromFile/)).
 
 For example, it can interact with a [parallelPlot](https://cran.r-project.org/package=parallelPlot).
 
