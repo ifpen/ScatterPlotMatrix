@@ -47,7 +47,7 @@
     },
     "license": "MIT",
     "bugs": {
-        "url": "https://gitlab.com/drti/scatterplotmatrix/-/issues"
+        "url": "https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/issues"
     },
     "engines": {
         "node": "^20.0.0"
