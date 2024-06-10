@@ -31,4 +31,4 @@ scatterPlotMatrix(mtcars, categorical = categorical, zAxisDim = "cyl")
 
 See also Shiny testing app:
 [https://detocs.shinyapps.io/scatterPlotMatrix-testing-app/](https://detocs.shinyapps.io/ScatterPlotMatrix-ParallelPlot-Link-DataFromFile/)
-whose source code is avalaible in [test/testingApp/Shiny-ScatterPlotMatrix-ParallelPlot-CsvFile.R](https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/blob/master/test/testingApp/Shiny-ScatterPlotMatrix-ParallelPlot-CsvFile.R)
+whose source code is available in [test/testingApp/Shiny-ScatterPlotMatrix-ParallelPlot-CsvFile.R](https://ifpen-gitlab.appcollaboratif.fr/detocs/scatterplotmatrix/-/blob/master/test/testingApp/Shiny-ScatterPlotMatrix-ParallelPlot-CsvFile.R)

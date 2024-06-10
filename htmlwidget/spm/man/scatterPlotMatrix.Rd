@@ -2,7 +2,7 @@
 % Please edit documentation in R/scatterPlotMatrix.R
 \name{scatterPlotMatrix}
 \alias{scatterPlotMatrix}
-\title{htmlwidget for d3.js scatter plot matrix}
+\title{\code{htmlwidget} for \code{d3.js} scatter plot matrix}
 \usage{
 scatterPlotMatrix(
   data,
@@ -42,9 +42,9 @@ A named list can also be provided to only indicate which columns are categorical
 \code{NULL} is allowed, meaning all columns are inputs.
 A list of column names can also be provided to only indicate which columns are inputs.}
 
-\item{cutoffs}{List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
-a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
-a 'cutoff' is a list containing two values (min and max values)
+\item{cutoffs}{List of \code{SpCutoff}; a \code{SpCutoff} is a list defining a \code{xDim}, \code{yDim} and a list of \code{xyCutoff};
+a \code{xyCutoff} is a pair of \code{cutoff} (one for x axis, one for y axis);
+a \code{cutoff} is a list containing two values (min and max values)
 or \code{NULL} if there is no cutoff to apply for this axis;
 \code{NULL} is allowed, meaning there is no cutoff to apply.}
 
@@ -67,13 +67,13 @@ absolute value of correlations is used);
 \code{Empty} to not display values of correlation;
 default value is \code{Circles}.}
 
-\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is 'Text' or 'AbsText';
-supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
-"PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
+\item{corrPlotCS}{Name of the color Scale to use for correlation plot when plot type is \code{Text} or \code{AbsText};
+supported names: \code{Viridis}, \code{Inferno}, \code{Magma}, \code{Plasma}, \code{Warm}, \code{Cool}, \code{Rainbow}, \code{CubehelixDefault},
+\code{Blues},\code{Greens}, \code{Greys}, \code{Oranges}, \code{Purples}, \code{Reds}, \code{BuGn}, \code{BuPu}, \code{GnBu}, \code{OrRd}, \code{PuBuGn}, \code{PuBu},
+\code{PuRd}, \code{RdBu}, \code{RdPu}, \code{YlGnBu}, \code{YlGn}, \code{YlOrBr}, \code{YlOrRd};
 default value is \code{NULL},
-which corresponds to "RdBu" if corrPlotType is \code{Text},
-or "Blues" if corrPlotType is \code{AbsText}.}
+which corresponds to \code{RdBu} if \code{corrPlotType} is \code{Text},
+or \code{Blues} if \code{corrPlotType} is \code{AbsText}.}
 
 \item{rotateTitle}{\code{TRUE} if column title must be rotated.}
 
@@ -83,18 +83,18 @@ or \code{NULL} if there is no alternative name;
 \verb{<br>} can be used to insert line breaks.}
 
 \item{continuousCS}{Name of the color Scale to use for continuous data;
-supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-"Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
-"PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
+supported names: \code{Viridis}, \code{Inferno}, \code{Magma}, \code{Plasma}, \code{Warm}, \code{Cool}, \code{Rainbow}, \code{CubehelixDefault},
+\code{Blues}, \code{Greens}, \code{Greys}, \code{Oranges}, \code{Purples}, \code{Reds}, \code{BuGn}, \code{BuPu}, \code{GnBu}, \code{OrRd}, \code{PuBuGn}, \code{PuBu},
+\code{PuRd}, \code{RdBu}, \code{RdPu}, \code{YlGnBu}, \code{YlGn}, \code{YlOrBr}, \code{YlOrRd};
 default value is \code{Viridis}.}
 
 \item{categoricalCS}{Name of the color Scale to use for categorical data;
-supported names: Category10, Accent, Dark2, Paired, Set1;
+supported names: \code{Category10}, \code{Accent}, \code{Dark2}, \code{Paired}, \code{Set1};
 default value is \code{Category10}.}
 
-\item{mouseMode}{Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.}
+\item{mouseMode}{Type of mouse interaction. Three types are available: \code{tooltip}, \code{filter} or \code{zoom}.}
 
-\item{eventInputId}{When plot event occured, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
+\item{eventInputId}{When plot event occurred, reactive input to write to; \code{NULL} is allowed, meaning no event is sent.
 An event is a list with two named elements 'type' and 'value'.
 \itemize{
 \item If \code{type} is equal to \code{zAxisChange}:
@@ -113,7 +113,7 @@ An event is a list with two named elements 'type' and 'value'.
 }}
 
 \item{controlWidgets}{Tells if some widgets must be available to control plot;
-\code{NULL} is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
+\code{NULL} is allowed, meaning that \code{!HTMLWidgets.shinyMode} is to use;
 default value is \code{FALSE}.}
 
 \item{cssRules}{CSS rules to add.
@@ -149,7 +149,7 @@ yStartingDimIndex = 1
 \item{elementId}{Unique \code{CSS} selector id for the widget.}
 }
 \description{
-htmlwidget for d3.js scatter plot matrix
+\code{htmlwidget} for \code{d3.js} scatter plot matrix
 }
 \examples{
  if(interactive()) {
@@ -187,7 +187,7 @@ htmlwidget for d3.js scatter plot matrix
      )
    ))
    # Points of plots are different:
-   # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+   # two times greater, with opacity reduced from 0.5 to 0.3, and a `DarkCyan` color
 
  }
 

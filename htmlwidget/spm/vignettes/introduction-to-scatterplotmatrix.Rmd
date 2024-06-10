@@ -55,7 +55,7 @@ Each point has a color depending of its 'Species' value.
 scatterPlotMatrix(iris, zAxisDim = "Species", categoricalCS = "Set1")
 ```
 
-Colors used for categories are not the same as previously (supported values: Category10, Accent, Dark2, Paired, Set1).
+Colors used for categories are not the same as previously (supported values: `Category10`, `Accent`, `Dark2`, `Paired`, `Set1`).
 
 ## `zAxisDim` argument (referenced column is continuous)
 
@@ -63,7 +63,7 @@ Colors used for categories are not the same as previously (supported values: Cat
 scatterPlotMatrix(iris, zAxisDim = "Sepal.Length")
 ```
 
-Each point has a color depending of its 'Sepal.Length' value.
+Each point has a color depending of its `Sepal.Length` value.
 
 ## `continuousCS` argument
 
@@ -71,18 +71,18 @@ Each point has a color depending of its 'Sepal.Length' value.
 scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
 ```
 
-Colors used for points are not the same as previously (supported values: Blues, RdBu, YlGnBu, YlOrRd, Reds).
+Colors used for points are not the same as previously (supported values: `Blues`, `RdBu`, `YlGnBu`, `YlOrRd`, `Reds`).
 
 ## `corrPlotType` argument
 
-Supported values: Empty, Circles, Text, AbsText
+Supported values: `Empty`, `Circles`, `Text`, `AbsText`
 
 ```{r}
 scatterPlotMatrix(iris, corrPlotType = "Text")
 ```
 
 Correlation plots use simple texts instead of circle tree maps as previously;
-Value of correlations is used to attribute the color, using a color scale with a domain [-1; 1] and the palette 'RdBu'.
+Value of correlations is used to attribute the color, using a color scale with a domain [-1; 1] and the palette `RdBu`.
 
 ```{r}
 scatterPlotMatrix(iris, corrPlotType = "AbsText")
@@ -96,7 +96,7 @@ Absolute value of correlations is used to attribute the color, using a color sca
 scatterPlotMatrix(mtcars)
 ```
 
-Several columns are of numerical type but should be of factor type (for example 'cyl').
+Several columns are of numerical type but should be of factor type (for example `cyl`).
 
 ## `categorical` argument
 
@@ -105,7 +105,7 @@ categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, ca
 scatterPlotMatrix(mtcars, categorical = categorical, zAxisDim = "cyl")
 ```
 
-'cyl' and four last columns have a box representation for categories (use top slider to see the last three columns).
+`cyl` and four last columns have a box representation for categories (use top slider to see the last three columns).
 
 ## `distribType` argument
 
@@ -168,7 +168,7 @@ scatterPlotMatrix(iris, cssRules = list(
 
 Apply CSS to the plot. CSS is a simple way to describe how elements on a web page should be displayed (position, colour, size, etc.). 
 You can learn the basics at [W3Schools](https://www.w3schools.com/css/).
-You can learn how to examine and edit css at [MDN Web Docs](https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/open_the_inspector/index.html) for Firexox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
+You can learn how to examine and edit css at [MDN Web Docs](https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/open_the_inspector/index.html) for Firefox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
 
 ## `plotProperties` argument
 
@@ -183,7 +183,7 @@ scatterPlotMatrix(iris, plotProperties = list(
 ```
 
 Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
-Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color.
+Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a `DarkCyan` color.
 
 ## `controlWidgets` argument
 

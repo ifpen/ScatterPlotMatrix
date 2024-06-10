@@ -1,4 +1,4 @@
-#' htmlwidget for d3.js scatter plot matrix
+#' `htmlwidget` for `d3.js` scatter plot matrix
 #'
 #' @param data
 #'   data.frame with data to use in the chart.
@@ -16,9 +16,9 @@
 #'   `NULL` is allowed, meaning all columns are available.
 #'   A list of column names can also be provided to only indicate which columns are to be kept.
 #' @param cutoffs
-#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
-#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
-#'   a 'cutoff' is a list containing two values (min and max values)
+#'   List of `SpCutoff`; a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
+#'   a `xyCutoff` is a pair of `cutoff` (one for x axis, one for y axis);
+#'   a `cutoff` is a list containing two values (min and max values)
 #'   or `NULL` if there is no cutoff to apply for this axis;
 #'   `NULL` is allowed, meaning there is no cutoff to apply.
 #' @param zAxisDim
@@ -37,13 +37,13 @@
 #'   `Empty` to not display values of correlation;
 #'   default value is `Circles`.
 #' @param corrPlotCS
-#'   Name of the color Scale to use for correlation plot when plot type is 'Text' or 'AbsText';
-#'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-#'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
-#'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
+#'   Name of the color Scale to use for correlation plot when plot type is `Text` or `AbsText`;
+#'   supported names: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
+#'   `Blues`,`Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`,
+#'   `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`;
 #'   default value is `NULL`,
-#'   which corresponds to "RdBu" if corrPlotType is `Text`,
-#'   or "Blues" if corrPlotType is `AbsText`.
+#'   which corresponds to `RdBu` if `corrPlotType` is `Text`,
+#'   or `Blues` if `corrPlotType` is `AbsText`.
 #' @param rotateTitle
 #'   `TRUE` if column title must be rotated.
 #' @param columnLabels
@@ -53,18 +53,18 @@
 #'   `<br>` can be used to insert line breaks.
 #' @param continuousCS
 #'   Name of the color Scale to use for continuous data;
-#'   supported names: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-#'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu",
-#'   "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
+#'   supported names: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
+#'   `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`,
+#'   `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`;
 #'   default value is `Viridis`.
 #' @param categoricalCS
 #'   Name of the color Scale to use for categorical data;
-#'   supported names: Category10, Accent, Dark2, Paired, Set1;
+#'   supported names: `Category10`, `Accent`, `Dark2`, `Paired`, `Set1`;
 #'   default value is `Category10`.
 #' @param mouseMode
-#'   Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.
+#'   Type of mouse interaction. Three types are available: `tooltip`, `filter` or `zoom`.
 #' @param eventInputId
-#'   When plot event occured, reactive input to write to; `NULL` is allowed, meaning no event is sent.
+#'   When plot event occurred, reactive input to write to; `NULL` is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
 #'   * If `type` is equal to `zAxisChange`:
 #'     * `value` is the new column to use as reference (see `zAxisDim` argument).
@@ -75,7 +75,7 @@
 #'     * `value$pointIndex` is the index of the clicked point.
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
-#'   `NULL` is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
+#'   `NULL` is allowed, meaning that `!HTMLWidgets.shinyMode` is to use;
 #'   default value is `FALSE`.
 #' @param cssRules
 #'   CSS rules to add.
@@ -146,7 +146,7 @@
 #'      )
 #'    ))
 #'    # Points of plots are different:
-#'    # two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+#'    # two times greater, with opacity reduced from 0.5 to 0.3, and a `DarkCyan` color
 #'
 #'  }
 #'
@@ -736,7 +736,7 @@ setRegressionType <- function(id, regressionType) {
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param corrPlotType
-#'   One of the available correlation plot types (Empty, Circles, Text, AbsText).
+#'   One of the available correlation plot types (`Empty`, `Circles`, `Text`, `AbsText`).
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
@@ -787,9 +787,9 @@ setCorrPlotType <- function(id, corrPlotType) {
 #'   Output variable to read from (id which references the requested plot).
 #' @param corrPlotCsId
 #'   One of the available color scale ids
-#'   ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-#'    "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
-#'    "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd").
+#'   (`Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
+#'    `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`,
+#'    `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`).
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -844,9 +844,9 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 #'   Output variable to read from (id which references the requested plot).
 #' @param continuousCsId
 #'   One of the available color scale ids
-#'   ("Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-#'    "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
-#'    "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd").
+#'   (`Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
+#'    `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`,
+#'    `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`).
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
@@ -950,9 +950,9 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #' @param id
 #'   output variable to read from (id which references the requested plot)
 #' @param cutoffs
-#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
-#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
-#'   a 'cutoff' is a list containing two values (min and max values)
+#'   List of `SpCutoff`; a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
+#'   a `xyCutoff` is a pair of `cutoff` (one for x axis, one for y axis);
+#'   a `cutoff` is a list containing two values (min and max values)
 #'   or `NULL` if there is no cutoff to apply for this axis;
 #'   `NULL` is allowed, meaning there is no cutoff to apply.
 #'
@@ -1097,7 +1097,7 @@ setKeptColumns <- function(id, keptColumns) {
 
 #' Set mouse interaction type
 #' 
-#' Three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
+#' Three types of mouse interactions are available (`tooltip`, `filter` or `zoom`).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param interactionType

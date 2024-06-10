@@ -263,7 +263,7 @@ server <- function(input, output, session) {
     shinyjs::runjs("document.getElementById('associatedDownloadPPButton').click();")
   })
 
-  # if a click on 'associatedDownloadPPButton' occured, save 'widgetForDownload' (previously created)
+  # if a click on 'associatedDownloadPPButton' occurred, save 'widgetForDownload' (previously created)
   output$associatedDownloadPPButton <- downloadHandler(
     filename = function() {
       paste("parallelPlot-", Sys.Date(), ".html", sep = "")
@@ -308,7 +308,7 @@ server <- function(input, output, session) {
     shinyjs::runjs("document.getElementById('associatedDownloadSPMButton').click();")
   })
 
-  # if a click on 'associatedDownloadSPMButton' occured, save 'widgetForDownload' (previously created)
+  # if a click on 'associatedDownloadSPMButton' occurred, save 'widgetForDownload' (previously created)
   output$associatedDownloadSPMButton <- downloadHandler(
     filename = function() {
       paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")

@@ -79,14 +79,14 @@ scatterPlotMatrix(iris, zAxisDim = "Sepal.Length")
 ``` R
 library(scatterPlotMatrix)
 scatterPlotMatrix(iris, zAxisDim = "Sepal.Length", continuousCS = "YlOrRd")
-# Colors used for points are not the same as previously (supported values: "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault", "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd", "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd")
+# Colors used for points are not the same as previously (supported values: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`, `Blues`,`Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`,`PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`)
 ```
 
 ![`continuousCS`](./snapshots/scatterPlotMatrix/continuousCS.png)
 
 ## `corrPlotType` argument
 
-Supported values: Empty, Circles, Text, AbsText
+Supported values: `Empty`, `Circles`, `Text`, `AbsText`
 
 ``` R
 library(scatterPlotMatrix)
@@ -110,7 +110,7 @@ scatterPlotMatrix(iris, corrPlotType = "AbsText")
 ``` R
 library(scatterPlotMatrix)
 scatterPlotMatrix(mtcars)
-# Several columns are of numerical type but should be of factor type (for example 'cyl')
+# Several columns are of numerical type but should be of factor type (for example `cyl`)
 ```
 
 ![basic usage (without factor)](./snapshots/scatterPlotMatrix/basic-without-factor.png)
@@ -121,7 +121,7 @@ scatterPlotMatrix(mtcars)
 library(scatterPlotMatrix)
 categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
 scatterPlotMatrix(mtcars, categorical = categorical, zAxisDim = "cyl")
-# 'cyl' and four last columns have a box representation for categories (use top slider to see the last three columns)
+# `cyl` and four last columns have a box representation for categories (use top slider to see the last three columns)
 ```
 
 ![`categorical`](./snapshots/scatterPlotMatrix/categorical.png)
@@ -200,7 +200,7 @@ scatterPlotMatrix(iris, cssRules = list(
 ```
 
 You can learn the basics at [W3Schools](https://www.w3schools.com/css/).
-You can learn how to examine and edit css at [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Tools/Page_Inspector/How_to/Open_the_Inspector) for Firexox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
+You can learn how to examine and edit css at [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Tools/Page_Inspector/How_to/Open_the_Inspector) for Firefox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
 
 ![`cssRules`](./snapshots/scatterPlotMatrix/cssRules.png)
 
@@ -216,7 +216,7 @@ scatterPlotMatrix(iris, plotProperties = list(
   )
 ))
 # Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
-# Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+# Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a `DarkCyan` color
 ```
 
 ![`plotProperties`](./snapshots/scatterPlotMatrix/plotProperties.png)

@@ -15,7 +15,7 @@ changeMouseMode(id, interactionType)
 No return value, called from shiny applications for side effects.
 }
 \description{
-Three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
+Three types of mouse interactions are available (\code{tooltip}, \code{filter} or \code{zoom}).
 }
 \examples{
  if(interactive()) {

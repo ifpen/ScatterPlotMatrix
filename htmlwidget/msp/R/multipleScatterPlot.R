@@ -1,4 +1,4 @@
-#' htmlwidget for d3.js multiple scatter plot
+#' `htmlwidget` for `d3.js` multiple scatter plot
 #'
 #' @param data
 #'   data.frame with data to use in the chart.
@@ -16,9 +16,9 @@
 #'   `NULL` is allowed, meaning all columns are available.
 #'   A list of column names can also be provided to only indicate which columns are to be kept.
 #' @param cutoffs
-#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
-#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
-#'   a 'cutoff' is a list containing two values (min and max values)
+#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
+#'   a `xyCutoff` is a pair of `cutoff` (one for x axis, one for y axis);
+#'   a `cutoff` is a list containing two values (min and max values)
 #'   or `NULL` if there is no cutoff to apply for this axis;
 #'   `NULL` is allowed, meaning there is no cutoff to apply.
 #' @param xAxisDim
@@ -48,20 +48,20 @@
 #'   `<br>` can be used to insert line breaks.
 #' @param continuousCS
 #'   Name of the color Scale to use for continuous data; supported names:
-#'   "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-#'   "Blues","Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
-#'   "PuBuGn","PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd";
+#'   `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
+#'   `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`,
+#'   `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`;
 #'   default value is `Viridis`.
 #' @param categoricalCS
 #'   Name of the color Scale to use for categorical data;
-#'   supported names: Category10, Accent, Dark2, Paired, Set1;
+#'   supported names: `Category10`, `Accent`, `Dark2`, `Paired`, `Set1`;
 #'   default value is `Category10`.
 #' @param mouseMode
-#'   Type of mouse interaction. Three types are available: 'tooltip', 'filter' or 'zoom'.
+#'   Type of mouse interaction. Three types are available: `tooltip`, `filter` or `zoom`.
 #' @param legendVisibility
 #'   Tells to show or hide legend of the scatter plots.
 #' @param eventInputId
-#'   When plot event occured, reactive input to write to; `NULL` is allowed, meaning no event is sent.
+#'   When plot event occurred, reactive input to write to; `NULL` is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
 #'   * If `type` is equal to `cutoffChange`:
 #'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff;
@@ -78,7 +78,7 @@
 #'   (visible if the argument `controlWidgets` is `TRUE`).
 #' @param controlWidgets
 #'   Tells if some widgets must be available to control plot;
-#'   `NULL` is allowed, meaning that '!HTMLWidgets.shinyMode' is to use;
+#'   `NULL` is allowed, meaning that `!HTMLWidgets.shinyMode` is to use;
 #'   default value is `FALSE`.
 #' @param cssRules
 #'   CSS rules to add.
@@ -917,9 +917,9 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #' @param id
 #'   output variable to read from (id which references the requested plot)
 #' @param cutoffs
-#'   List of 'SpCutoff'; a 'SpCutoff' is a list defining a 'xDim', 'yDim' and a list of 'xyCutoff';
-#'   a 'xyCutoff' is a pair of 'cutoff' (one for x axis, one for y axis);
-#'   a 'cutoff' is a list containing two values (min and max values)
+#'   List of `SpCutoff`; a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
+#'   a `xyCutoff` is a pair of `cutoff` (one for x axis, one for y axis);
+#'   a `cutoff` is a list containing two values (min and max values)
 #'   or `NULL` if there is no cutoff to apply for this axis;
 #'   `NULL` is allowed, meaning there is no cutoff to apply.
 #'
@@ -1015,7 +1015,7 @@ highlightPoint <- function(id, pointIndex) {
 
 #' Set mouse interaction type
 #' 
-#' Three types of mouse interactions are available ('tooltip', 'filter' or 'zoom').
+#' Three types of mouse interactions are available (`tooltip`, `filter` or `zoom`).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param interactionType

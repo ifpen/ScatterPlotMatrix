@@ -50,7 +50,7 @@ zAxisDim <- "Species"
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, categoricalCS = "Set1")
 ```
 
-Colors used for categories are not the same as previously (supported values: Category10, Accent, Dark2, Paired, Set1).
+Colors used for categories are not the same as previously (supported values: `Category10`, `Accent`, `Dark2`, `Paired`, `Set1`).
 
 ## `zAxisDim` argument (referenced column is continuous)
 
@@ -61,7 +61,7 @@ zAxisDim <- "Sepal.Length" # a unique column is used to apply same coloring for 
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
 ```
 
-Each point has a color depending of its 'Sepal.Length' value.
+Each point has a color depending of its `Sepal.Length` value.
 
 ## `continuousCS` argument
 
@@ -72,7 +72,7 @@ zAxisDim <- "Sepal.Length"
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim, continuousCS = "YlOrRd")
 ```
 
-Colors used for points are not the same as previously (supported values: Blues, RdBu, YlGnBu, YlOrRd, Reds).
+Colors used for points are not the same as previously (supported values: `Blues`, `RdBu`, `YlGnBu`, `YlOrRd`, `Reds`).
 
 ## Basic usage (dataset doesn't use `factor` type)
 
@@ -83,7 +83,7 @@ zAxisDim <- "cyl"
 multipleScatterPlot(mtcars, xAxisDim = xAxisDim, yAxisDim = yAxisDim, zAxisDim = zAxisDim)
 ```
 
-Several columns are of numerical type but should be of factor type (for example 'cyl').
+Several columns are of numerical type but should be of factor type (for example `cyl`).
 
 ## `categorical` argument
 
@@ -188,7 +188,7 @@ multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, cssRules = l
 
 Apply CSS to the plot. CSS is a simple way to describe how elements on a web page should be displayed (position, colour, size, etc.). 
 You can learn the basics at [W3Schools](https://www.w3schools.com/css/).
-You can learn how to examine and edit css at [MDN Web Docs](https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/open_the_inspector/index.html) for Firexox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
+You can learn how to examine and edit css at [MDN Web Docs](https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/open_the_inspector/index.html) for Firefox or [Chrome devtools](https://developer.chrome.com/docs/devtools/css/) for Chrome.
 
 ## `plotProperties` argument
 
@@ -205,7 +205,7 @@ multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, plotProperti
 ```
 
 Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
-Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a 'DarkCyan' color
+Here, points of plot are customised: two times greater, with opacity reduced from 0.5 to 0.3, and a `DarkCyan` color
 
 ## `controlWidgets` argument
 

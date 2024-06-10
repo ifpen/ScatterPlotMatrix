@@ -131,7 +131,7 @@ server <- function(input, output, session) {
     shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
   })
 
-  # if a click on 'associatedDownloadButton' occured, save 'spmForDownload' widget (previously created)
+  # if a click on 'associatedDownloadButton' occurred, save 'spmForDownload' widget (previously created)
   output$associatedDownloadButton <- downloadHandler(
     filename = function() {
       paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")
