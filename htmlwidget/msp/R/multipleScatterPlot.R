@@ -87,6 +87,7 @@
 #' @param plotProperties
 #'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 #'   Default value is `NULL` which is equivalent to:
+#'   ```
 #'     list(
 #'         noCatColor = "#43665e",
 #'         watermarkColor = "#ddd",
@@ -98,6 +99,7 @@
 #'           strokeWidth = 4
 #'         )
 #'       )
+#'   ```
 #' @param width
 #'   Integer in pixels defining the width of the widget.
 #' @param height

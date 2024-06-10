@@ -125,17 +125,19 @@ where selector is a valid CSS selector and declarations is a string or vector of
 
 \item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 Default value is \code{NULL} which is equivalent to:
-list(
-noCatColor = "#43665e",
-watermarkColor = "#ddd",
-point = list(
-alpha = 0.5,
-radius = 2
-),
-regression = list(
-strokeWidth = 4
-)
-)}
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  list(
+      noCatColor = "#43665e",
+      watermarkColor = "#ddd",
+      point = list(
+        alpha = 0.5,
+        radius = 2
+      ),
+      regression = list(
+        strokeWidth = 4
+      )
+    )
+}\if{html}{\out{</div>}}}
 
 \item{width}{Integer in pixels defining the width of the widget.}
 

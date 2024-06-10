@@ -31,8 +31,8 @@
 #' @param corrPlotType
 #'   String indicating the type of correlation plots to use.
 #'   Supported values: `Circles` to use a circle tree map;
-#'   `Text` to display values of correlation as colored text labels (color scale domain is [-1; 1]);
-#'   `AbsText` to display values of correlation as colored text labels (color scale domain is [0; 1],
+#'   `Text` to display values of correlation as colored text labels (color scale domain is `[-1; 1]`);
+#'   `AbsText` to display values of correlation as colored text labels (color scale domain is `[0; 1]`,
 #'   absolute value of correlations is used);
 #'   `Empty` to not display values of correlation;
 #'   default value is `Circles`.
@@ -84,6 +84,7 @@
 #' @param plotProperties
 #'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 #'   Default value is `NULL` which is equivalent to:
+#'   ```
 #'     list(
 #'       noCatColor = "#43665e",
 #'       watermarkColor = "#ddd",
@@ -95,14 +96,17 @@
 #'         strokeWidth = 4
 #'       )
 #'     )
+#'   ```
 #' @param slidersPosition
 #'   Set initial position of sliders, specifying which columns intervals are visible.
 #'   Default value is `NULL` which is equivalent to:
+#'   ```
 #'     list(
 #'       dimCount = 8,
 #'       xStartingDimIndex = 1,
 #'       yStartingDimIndex = 1
 #'     )
+#'   ```
 #' @param width
 #'   Integer in pixels defining the width of the widget.
 #' @param height

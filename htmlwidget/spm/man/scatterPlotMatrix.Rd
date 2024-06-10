@@ -61,8 +61,8 @@ A list of column names can also be provided to only indicate which columns are t
 
 \item{corrPlotType}{String indicating the type of correlation plots to use.
 Supported values: \code{Circles} to use a circle tree map;
-\code{Text} to display values of correlation as colored text labels (color scale domain is \link{-1; 1});
-\code{AbsText} to display values of correlation as colored text labels (color scale domain is \link{0; 1},
+\code{Text} to display values of correlation as colored text labels (color scale domain is \verb{[-1; 1]});
+\code{AbsText} to display values of correlation as colored text labels (color scale domain is \verb{[0; 1]},
 absolute value of correlations is used);
 \code{Empty} to not display values of correlation;
 default value is \code{Circles}.}
@@ -122,25 +122,29 @@ where selector is a valid CSS selector and declarations is a string or vector of
 
 \item{plotProperties}{Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
 Default value is \code{NULL} which is equivalent to:
-list(
-noCatColor = "#43665e",
-watermarkColor = "#ddd",
-point = list(
-alpha = 0.5,
-radius = 2
-),
-regression = list(
-strokeWidth = 4
-)
-)}
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  list(
+    noCatColor = "#43665e",
+    watermarkColor = "#ddd",
+    point = list(
+      alpha = 0.5,
+      radius = 2
+    ),
+    regression = list(
+      strokeWidth = 4
+    )
+  )
+}\if{html}{\out{</div>}}}
 
 \item{slidersPosition}{Set initial position of sliders, specifying which columns intervals are visible.
 Default value is \code{NULL} which is equivalent to:
-list(
-dimCount = 8,
-xStartingDimIndex = 1,
-yStartingDimIndex = 1
-)}
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  list(
+    dimCount = 8,
+    xStartingDimIndex = 1,
+    yStartingDimIndex = 1
+  )
+}\if{html}{\out{</div>}}}
 
 \item{width}{Integer in pixels defining the width of the widget.}
 
