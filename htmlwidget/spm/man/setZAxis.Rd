@@ -18,7 +18,7 @@ No return value, called from shiny applications for side effects.
 Tells which column to use as reference to determine color of each points.
 }
 \examples{
- if(interactive()) {
+ if(interactive() && require(shiny)) {
    library(shiny)
    library(scatterPlotMatrix)
 
@@ -42,7 +42,10 @@ Tells which column to use as reference to determine color of each points.
      })
 
      observe({
-       scatterPlotMatrix::setZAxis("spMatrix", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+       scatterPlotMatrix::setZAxis(
+         "spMatrix",
+         if (input$zAxisUsedCB) input$zAxisSelect else NULL
+       )
      })
    }
 

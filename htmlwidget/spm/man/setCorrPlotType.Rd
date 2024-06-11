@@ -18,7 +18,7 @@ No return value, called from shiny applications for side effects.
 Tells which type of correlation plot to use.
 }
 \examples{
- if(interactive()) {
+ if(interactive() && require(shiny)) {
    library(shiny)
    library(scatterPlotMatrix)
 

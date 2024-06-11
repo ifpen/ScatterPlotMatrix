@@ -18,7 +18,7 @@ No return value, called from shiny applications for side effects.
 Three types of mouse interactions are available (\code{tooltip}, \code{filter} or \code{zoom}).
 }
 \examples{
- if(interactive()) {
+ if(interactive() && require(shiny)) {
    library(shiny)
    library(scatterPlotMatrix)
 
@@ -28,7 +28,7 @@ Three types of mouse interactions are available (\code{tooltip}, \code{filter} o
        "Mouse Interactions:",
        c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
      ),
-     p("The selector controls the type of mouse interactions with the scatterPlotMatrix"),
+     p("Selector controls type of mouse interactions with the scatterPlotMatrix"),
      scatterPlotMatrixOutput("spMatrix")
    )
 

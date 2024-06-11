@@ -834,7 +834,7 @@ setRegressionType <- function(id, regressionType) {
 #'        ),
 #'        selected = "Viridis"
 #'      ),
-#'      p("The selector controls the colors used when reference column is of type continuous"),
+#'      p("Selector controls used colors when reference column is of type continuous"),
 #'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'
@@ -885,7 +885,7 @@ setContinuousColorScale <- function(id, continuousCsId) {
 #'        ),
 #'        selected = "Category10"
 #'      ),
-#'      p("The selector controls the colors used when reference column is of type categorical"),
+#'      p("Selector controls used colors when reference column is of type categorical"),
 #'      multipleScatterPlotOutput("multipleSP")
 #'    )
 #'

@@ -18,7 +18,7 @@ No return value, called from shiny applications for side effects.
 Tells which color scale to use when the Z axis is set to a categorical column.
 }
 \examples{
- if(interactive()) {
+ if(interactive() && require(shiny)) {
    library(shiny)
    library(scatterPlotMatrix)
 
@@ -32,7 +32,7 @@ Tells which color scale to use when the Z axis is set to a categorical column.
        ),
        selected = "Category10"
      ),
-     p("The selector controls the colors used when reference column is of type categorical"),
+     p("Selector controls used colors when reference column is of type categorical"),
      scatterPlotMatrixOutput("spMatrix")
    )
 

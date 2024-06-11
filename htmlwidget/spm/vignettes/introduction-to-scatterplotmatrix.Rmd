@@ -132,8 +132,9 @@ cutoffs <- list(
     yDim = "Species",
     xyCutoffs = list(
       list(c(4, 8), c(-0.1, 0.1)),
-      list(c(4, 8), c(1.9, 2.1)))
+      list(c(4, 8), c(1.9, 2.1))
     )
+  )
 )
 scatterPlotMatrix(iris, zAxisDim = "Species", cutoffs = cutoffs)
 ```
@@ -161,8 +162,8 @@ Given names are displayed in place of column names found in dataset; `<br>` is u
 
 ```{r}
 scatterPlotMatrix(iris, cssRules = list(
-    ".jitterZone" = "fill: pink", # Set background of plot to pink
-    ".tick text" = c("fill: red", "font-size: 1.8em") # Set text of axes ticks red and greater
+  ".jitterZone" = "fill: pink", # Set background of plot to pink
+  ".tick text" = c("fill: red", "font-size: 1.8em") # Set text of axes ticks red and greater
 ))
 ```
 

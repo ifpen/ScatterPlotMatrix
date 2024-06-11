@@ -41,7 +41,7 @@ Tells which color scale to use when the Z axis is set to a continuous column.
        ),
        selected = "Viridis"
      ),
-     p("The selector controls the colors used when reference column is of type continuous"),
+     p("Selector controls used colors when reference column is of type continuous"),
      multipleScatterPlotOutput("multipleSP")
    )
 

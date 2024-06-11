@@ -1,61 +1,72 @@
 #' `htmlwidget` for `d3.js` scatter plot matrix
 #'
 #' @param data
-#'   data.frame with data to use in the chart.
+#'   `data.frame` with data to use in the chart.
 #' @param categorical
 #'   List of list (one for each data column) containing the name of available categories,
 #'   or `NULL` if column corresponds to continuous data;
 #'   `NULL` is allowed, meaning all columns are continuous.
-#'   A named list can also be provided to only indicate which columns are categorical, associating a column name to available categories.
+#'   A named list can also be provided to only indicate which columns are categorical,
+#'   associating available categories to a column name.
 #' @param inputColumns
-#'   List of boolean (one for each data column), `TRUE` for an input column, `FALSE` for an output column;
+#'   List of boolean (one for each data column),
+#'   `TRUE` for an input column, `FALSE` for an output column;
 #'   `NULL` is allowed, meaning all columns are inputs.
 #'   A list of column names can also be provided to only indicate which columns are inputs.
 #' @param keptColumns
 #'   List of boolean (one for each data column), `FALSE` if column has to be ignored;
 #'   `NULL` is allowed, meaning all columns are available.
-#'   A list of column names can also be provided to only indicate which columns are to be kept.
+#'   A list of column names can also be provided to only indicate
+#'   which columns are to be kept.
 #' @param cutoffs
-#'   List of `SpCutoff`; a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
+#'   List of `SpCutoff`;
+#'   a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
 #'   a `xyCutoff` is a pair of `cutoff` (one for x axis, one for y axis);
 #'   a `cutoff` is a list containing two values (min and max values)
 #'   or `NULL` if there is no cutoff to apply for this axis;
 #'   `NULL` is allowed, meaning there is no cutoff to apply.
 #' @param zAxisDim
-#'   Name of the column represented by z axis (used to determine the color to attribute to a point);
+#'   Name of the column represented by z axis
+#'   (used to determine the color to attribute to a point);
 #'   `NULL` is allowed, meaning there is no coloring to apply.
 #' @param distribType
-#'   Binary code indicating the type of distribution plot (bit 1: density plot, bit 2: histogram).
+#'   Binary code indicating the type of distribution plot
+#'   (bit 1: density plot, bit 2: histogram).
 #' @param regressionType
 #'   Binary code indicating the type of regression plot (bit 1: linear, bit 2: loess).
 #' @param corrPlotType
 #'   String indicating the type of correlation plots to use.
-#'   Supported values: `Circles` to use a circle tree map;
-#'   `Text` to display values of correlation as colored text labels (color scale domain is `[-1; 1]`);
-#'   `AbsText` to display values of correlation as colored text labels (color scale domain is `[0; 1]`,
-#'   absolute value of correlations is used);
-#'   `Empty` to not display values of correlation;
+#'   Supported values:
+#'   - `Circles` to use a circle tree map;
+#'   - `Text` to display values of correlation as colored text labels
+#'     (color scale domain is `[-1; 1]`);
+#'   - `AbsText` to display values of correlation as colored text labels
+#'     (color scale domain is `[0; 1]`, absolute value of correlations is used);
+#'   - `Empty` to not display values of correlation;
 #'   default value is `Circles`.
 #' @param corrPlotCS
-#'   Name of the color Scale to use for correlation plot when plot type is `Text` or `AbsText`;
-#'   supported names: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
-#'   `Blues`,`Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`,
-#'   `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`;
-#'   default value is `NULL`,
-#'   which corresponds to `RdBu` if `corrPlotType` is `Text`,
+#'   Name of the color Scale to use for correlation plot
+#'   when plot type is `Text` or `AbsText`;
+#'   supported names: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`,
+#'   `CubehelixDefault`, `Blues`,`Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`,
+#'   `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`,
+#'   `YlOrBr`, `YlOrRd`;
+#'   default value is `NULL`, which corresponds to `RdBu` if `corrPlotType` is `Text`,
 #'   or `Blues` if `corrPlotType` is `AbsText`.
 #' @param rotateTitle
 #'   `TRUE` if column title must be rotated.
 #' @param columnLabels
-#'   List of string (one for each data column) to display in place of column name found in data,
+#'   List of string (one for each data column) to display
+#'   in place of column name found in data,
 #'   or `NULL` if there is no alternative name;
 #'   `NULL` is allowed, meaning all columns are without alternative name;
 #'   `<br>` can be used to insert line breaks.
 #' @param continuousCS
 #'   Name of the color Scale to use for continuous data;
-#'   supported names: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
-#'   `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`,
-#'   `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`;
+#'   supported names: `Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`,
+#'   `CubehelixDefault`, `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`,
+#'   `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`,
+#'   `YlOrBr`, `YlOrRd`;
 #'   default value is `Viridis`.
 #' @param categoricalCS
 #'   Name of the color Scale to use for categorical data;
@@ -64,12 +75,13 @@
 #' @param mouseMode
 #'   Type of mouse interaction. Three types are available: `tooltip`, `filter` or `zoom`.
 #' @param eventInputId
-#'   When plot event occurred, reactive input to write to; `NULL` is allowed, meaning no event is sent.
+#'   When plot event occurred, reactive input to write to;
+#'   `NULL` is allowed, meaning no event is sent.
 #'   An event is a list with two named elements 'type' and 'value'.
 #'   * If `type` is equal to `zAxisChange`:
 #'     * `value` is the new column to use as reference (see `zAxisDim` argument).
 #'   * If `type` is equal to `cutoffChange`:
-#'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff; 
+#'     * `value$adjusting` is `TRUE` when pointer is moving, changing a cutoff;
 #'     * `value$cutoffs` gives the new values for the cutoffs.
 #'   * If `type` is equal to `pointClicked`:
 #'     * `value$pointIndex` is the index of the clicked point.
@@ -80,9 +92,11 @@
 #' @param cssRules
 #'   CSS rules to add.
 #'   Must be a named list of the form list(selector = declarations),
-#'   where selector is a valid CSS selector and declarations is a string or vector of declarations.
+#'   where selector is a valid CSS selector and declarations is
+#'   a string or vector of declarations.
 #' @param plotProperties
-#'   Adjust some properties which can not be set through CSS (mainly size, color and opacity of points).
+#'   Adjust some properties which can not be set through CSS
+#'   (mainly size, color and opacity of points).
 #'   Default value is `NULL` which is equivalent to:
 #'   ```
 #'     list(
@@ -121,7 +135,8 @@
 #'    scatterPlotMatrix(iris, zAxisDim = "Species")
 #'    # Each point has a color depending of its 'Species' value
 #'
-#'    categorical <- list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
+#'    categorical <-
+#'      list(cyl = c(4, 6, 8), vs = c(0, 1), am = c(0, 1), gear = 3:5, carb = 1:8)
 #'    scatterPlotMatrix(mtcars, categorical = categorical, zAxisDim = "cyl")
 #'    # 'cyl' and four last columns have a box representation for categories
 #'    # (use top slider to see the last three columns)
@@ -134,7 +149,8 @@
 #'
 #'    columnLabels <- gsub("\\.", "<br>", colnames(iris))
 #'    scatterPlotMatrix(iris, zAxisDim = "Species", columnLabels = columnLabels)
-#'    # Given names are displayed in place of dataset column names; <br> is used to insert line breaks
+#'    # Given names are displayed in place of dataset column names;
+#'    # <br> is used to insert line breaks
 #'
 #'    scatterPlotMatrix(iris, cssRules = list(
 #'        ".jitterZone" = "fill: pink",
@@ -215,7 +231,11 @@ scatterPlotMatrix <- function(
     args,
     width = width,
     height = height,
-    sizingPolicy = htmlwidgets::sizingPolicy(padding = 0, browser.defaultHeight = 960, browser.defaultWidth = "auto"),
+    sizingPolicy = htmlwidgets::sizingPolicy(
+      padding = 0,
+      browser.defaultHeight = 960,
+      browser.defaultWidth = "auto"
+    ),
     package = "scatterPlotMatrix",
     elementId = elementId
   )
@@ -239,7 +259,13 @@ scatterPlotMatrix <- function(
 #'
 #' @export
 scatterPlotMatrixOutput <- function(outputId, width = "100%", height = "600px") {
-  htmlwidgets::shinyWidgetOutput(outputId, "scatterPlotMatrix", width, height, package = "scatterPlotMatrix")
+  htmlwidgets::shinyWidgetOutput(
+    outputId,
+    "scatterPlotMatrix",
+    width,
+    height,
+    package = "scatterPlotMatrix"
+  )
 }
 
 #' @rdname scatterPlotMatrix-shiny
@@ -311,7 +337,9 @@ checkCategorical <- function(args) {
     if (!is.null(names(args$categorical)) && !is.null(names(args$data))) {
       unknownNames <- setdiff(names(args$categorical), names(args$data))
       if (length(unknownNames) != 0) {
-        message(paste("categorical is a list with unknown column names:", toString(unknownNames)))
+        message(
+          paste("categorical is a list with unknown column names:", toString(unknownNames))
+        )
         args$categorical <- rep(list(NULL), colCount)
       }
       else {
@@ -367,17 +395,20 @@ checkKeptColumns <- function(args) {
     args["keptColumns"] <- list(NULL)
   }
   if (!is.null(args$keptColumns)) {
-    namesMode <- length(args$keptColumns) != 0 && all(unlist(lapply(args$keptColumns, is.character)))
+    namesMode <-
+      length(args$keptColumns) != 0 && all(unlist(lapply(args$keptColumns, is.character)))
     if (namesMode && !is.null(names(args$data))) {
       unknownNames <- setdiff(args$keptColumns, names(args$data))
       if (length(unknownNames) != 0) {
-        message(paste("keptColumns is a list with unknown column names:", toString(unknownNames)))
+        message(
+          paste("keptColumns is a list with unknown column names:", toString(unknownNames))
+        )
         args$keptColumns <- rep(list(TRUE), colCount)
       }
       else {
         args$keptColumns <- lapply(seq_len(colCount), function(icol) {
           colName <- names(args$data)[icol]
-          return (colName %in% args$keptColumns)
+          return(colName %in% args$keptColumns)
         })
       }
     }
@@ -404,17 +435,20 @@ checkInputColumns <- function(args) {
     args["inputColumns"] <- list(NULL)
   }
   if (!is.null(args$inputColumns)) {
-    namesMode <- length(args$inputColumns) != 0 && all(unlist(lapply(args$inputColumns, is.character)))
+    namesMode <-
+      length(args$inputColumns) != 0 && all(unlist(lapply(args$inputColumns, is.character)))
     if (namesMode && !is.null(names(args$data))) {
       unknownNames <- setdiff(args$inputColumns, names(args$data))
       if (length(unknownNames) != 0) {
-        message(paste("inputColumns is a list with unknown column names:", toString(unknownNames)))
+        message(
+          paste("inputColumns is a list with unknown column names:", toString(unknownNames))
+        )
         args$inputColumns <- rep(list(TRUE), colCount)
       }
       else {
         args$inputColumns <- lapply(seq_len(colCount), function(icol) {
           colName <- names(args$data)[icol]
-          return (colName %in% args$inputColumns)
+          return(colName %in% args$inputColumns)
         })
       }
     }
@@ -444,7 +478,9 @@ checkCutoffs <- function(args) {
     for (i in seq_len(length(args$cutoffs))) {
       ## if cutoffs are provided for current column
       if (!setequal(intersect(expectedNames, names(args$cutoffs[[i]])), expectedNames)) {
-        message(paste("cutoff", i, "doesn't contains expected fields:", toString(expectedNames)))
+        message(
+          paste("cutoff", i, "doesn't contains expected fields:", toString(expectedNames))
+        )
         args["cutoffs"] <- list(NULL)
         break
       }
@@ -466,7 +502,7 @@ checkZAxisDim <- function(args) {
   }
   return(args)
 }
-  
+
 checkDistribType <- function(args) {
   if (!is.numeric(args$distribType)) {
     message("'distribType' must be of numeric type")
@@ -488,7 +524,9 @@ checkRegressionType <- function(args) {
   }
   else {
     if (is.na(match(args$regressionType, 0:3))) {
-      message(paste("regressionType:", args$regressionType, "must be one of:", toString(0:3)))
+      message(
+        paste("regressionType:", args$regressionType, "must be one of:", toString(0:3))
+      )
       args["regressionType"] <- 0
     }
   }
@@ -512,8 +550,8 @@ checkCorrPlotType <- function(args) {
 checkCorrPlotCS <- function(args) {
   continuousCSList <- c(
     "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-    "Blues", "Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
-    "PuBuGn", "PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
+    "Blues", "Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu",
+    "OrRd", "PuBuGn", "PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
   )
   if (!is.null(args$corrPlotCS) && is.na(match(args$corrPlotCS, continuousCSList))) {
     message(paste(
@@ -557,12 +595,12 @@ checkColumnLabels <- function(args) {
   }
   return(args)
 }
-  
+
 checkContinuousCS <- function(args) {
   continuousCSList <- c(
     "Viridis", "Inferno", "Magma", "Plasma", "Warm", "Cool", "Rainbow", "CubehelixDefault",
-    "Blues", "Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu", "OrRd",
-    "PuBuGn", "PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
+    "Blues", "Greens", "Greys", "Oranges", "Purples", "Reds", "BuGn", "BuPu", "GnBu",
+    "OrRd", "PuBuGn", "PuBu", "PuRd", "RdBu", "RdPu", "YlGnBu", "YlGn", "YlOrBr", "YlOrRd"
   )
   if (is.null(args$continuousCS) || is.na(match(args$continuousCS, continuousCSList))) {
     message(paste(
@@ -613,8 +651,12 @@ checkScatterPlotProperties <- function(args) {
     validKeys <- c("noCatColor", "watermarkColor", "point", "regression")
     unknownKeys <- setdiff(names(args$plotProperties), validKeys)
     if (length(unknownKeys) != 0) {
-      message(paste0("plotProperties constains invalid properties: ", toString(unknownKeys),
-        ". Valid properties are:", toString(validKeys)))
+      message(
+        paste0(
+          "plotProperties constains invalid properties: ", toString(unknownKeys),
+          ". Valid properties are:", toString(validKeys)
+        )
+      )
       args["plotProperties"] <- list(NULL)
     }
   }
@@ -630,8 +672,12 @@ checkSlidersPosition <- function(args) {
     validKeys <- c("dimCount", "xStartingDimIndex", "yStartingDimIndex")
     unknownKeys <- setdiff(names(args$slidersPosition), validKeys)
     if (length(unknownKeys) != 0) {
-      message(paste0("slidersPosition constains invalid properties: ", toString(unknownKeys),
-        ". Valid properties are:", toString(validKeys)))
+      message(
+        paste0(
+          "slidersPosition constains invalid properties: ", toString(unknownKeys),
+          ". Valid properties are:", toString(validKeys)
+        )
+      )
       args["slidersPosition"] <- list(NULL)
     }
   }
@@ -647,18 +693,19 @@ checkEventInputId <- function(args) {
 }
 
 #' Distribution plots
-#' 
+#'
 #' Tells which type of representation to use for distribution plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param distribType
-#'   Binary code indicating the type of distribution plot (bit 1: histogram, bit 2: density plot).
+#'   Binary code indicating the type of distribution plot
+#'   (bit 1: histogram, bit 2: density plot).
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -692,7 +739,7 @@ setDistribType <- function(id, distribType) {
 }
 
 #' Regression plots
-#' 
+#'
 #' Tells which type of regression to use for regression plots.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -703,7 +750,7 @@ setDistribType <- function(id, distribType) {
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -735,7 +782,7 @@ setRegressionType <- function(id, regressionType) {
 }
 
 #' Correlation plot type
-#' 
+#'
 #' Tells which type of correlation plot to use.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -746,7 +793,7 @@ setRegressionType <- function(id, regressionType) {
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -786,19 +833,20 @@ setCorrPlotType <- function(id, corrPlotType) {
 
 #' Color scale for correlation plots
 #'
-#' Tells which color scale to use for correlation plots.
+#' Tells which color scale to use for correlation plots (only used when plot type is `Text` or `AbsText`).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param corrPlotCsId
 #'   One of the available color scale ids
-#'   (`Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
-#'    `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`,
-#'    `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`).
+#'   (`Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`,
+#'    `CubehelixDefault`, `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`,
+#'    `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`, `PuRd`,
+#'    `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`).
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -842,20 +890,21 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 }
 
 #' Continuous color scale
-#' 
+#'
 #' Tells which color scale to use when the Z axis is set to a continuous column.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param continuousCsId
 #'   One of the available color scale ids
-#'   (`Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`, `CubehelixDefault`,
-#'    `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`, `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`,
-#'    `PuBuGn`, `PuBu`, `PuRd`, `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`).
+#'   (`Viridis`, `Inferno`, `Magma`, `Plasma`, `Warm`, `Cool`, `Rainbow`,
+#'    `CubehelixDefault`, `Blues`, `Greens`, `Greys`, `Oranges`, `Purples`,
+#'    `Reds`, `BuGn`, `BuPu`, `GnBu`, `OrRd`, `PuBuGn`, `PuBu`, `PuRd`,
+#'    `RdBu`, `RdPu`, `YlGnBu`, `YlGn`, `YlOrBr`, `YlOrRd`).
 #'
 #' @return No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -875,7 +924,7 @@ setCorrPlotCS <- function(id, corrPlotCsId) {
 #'        ),
 #'        selected = "Viridis"
 #'      ),
-#'      p("The selector controls the colors used when reference column is of type continuous"),
+#'      p("Selector controls used colors when reference column is of type continuous"),
 #'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
@@ -898,7 +947,7 @@ setContinuousColorScale <- function(id, continuousCsId) {
 }
 
 #' Categorical color scale
-#' 
+#'
 #' Tells which color scale to use when the Z axis is set to a categorical column.
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -909,7 +958,7 @@ setContinuousColorScale <- function(id, continuousCsId) {
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -923,7 +972,7 @@ setContinuousColorScale <- function(id, continuousCsId) {
 #'        ),
 #'        selected = "Category10"
 #'      ),
-#'      p("The selector controls the colors used when reference column is of type categorical"),
+#'      p("Selector controls used colors when reference column is of type categorical"),
 #'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
@@ -948,13 +997,13 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #' Cutoffs values
 #'
 #' Tells which cutoffs to use for each pair of columns.
-#'
 #' It's possible to filter some points by defining cutoffs to apply to columns.
 #'
 #' @param id
 #'   output variable to read from (id which references the requested plot)
 #' @param cutoffs
-#'   List of `SpCutoff`; a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
+#'   List of `SpCutoff`;
+#'   a `SpCutoff` is a list defining a `xDim`, `yDim` and a list of `xyCutoff`;
 #'   a `xyCutoff` is a pair of `cutoff` (one for x axis, one for y axis);
 #'   a `cutoff` is a list containing two values (min and max values)
 #'   or `NULL` if there is no cutoff to apply for this axis;
@@ -964,7 +1013,7 @@ setCategoricalColorScale <- function(id, categoricalCsId) {
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -1021,24 +1070,24 @@ setCutoffs <- function(id, cutoffs) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        actionButton("highlightPointAction", "Highlight Last Point"),
-#'        actionButton("clearHlPointAction", "Remove Highlighting"),
-#'        p("These buttons sets/unsets a selected line"),
-#'        scatterPlotMatrixOutput("spMatrix")
+#'      actionButton("highlightPointAction", "Highlight Last Point"),
+#'      actionButton("clearHlPointAction", "Remove Highlighting"),
+#'      p("These buttons sets/unsets a selected line"),
+#'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
-#'        })
-#'        observeEvent(input$highlightPointAction, {
-#'            lastRowIndex <- nrow(iris)
-#'            scatterPlotMatrix::highlightPoint("spMatrix", lastRowIndex)
-#'        })
-#'      
-#'        observeEvent(input$clearHlPointAction, {
-#'            scatterPlotMatrix::highlightPoint("spMatrix", NULL)
-#'        })
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
+#'      observeEvent(input$highlightPointAction, {
+#'        lastRowIndex <- nrow(iris)
+#'        scatterPlotMatrix::highlightPoint("spMatrix", lastRowIndex)
+#'      })
+#'
+#'      observeEvent(input$clearHlPointAction, {
+#'        scatterPlotMatrix::highlightPoint("spMatrix", NULL)
+#'      })
 #'    }
 #'
 #'    shinyApp(ui, server)
@@ -1058,13 +1107,14 @@ highlightPoint <- function(id, pointIndex) {
 #'   Output variable to read from (id which references the requested plot).
 #' @param keptColumns
 #'   Vector of boolean (one for each data column), `FALSE` if column has to be hidden.
-#'   A named list can also be provided to only indicate which columns must be assigned to a new visibility.
+#'   A named list can also be provided to only indicate which columns must be assigned
+#'   to a new visibility.
 #'
 #' @return
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -1100,7 +1150,7 @@ setKeptColumns <- function(id, keptColumns) {
 }
 
 #' Set mouse interaction type
-#' 
+#'
 #' Three types of mouse interactions are available (`tooltip`, `filter` or `zoom`).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -1111,7 +1161,7 @@ setKeptColumns <- function(id, keptColumns) {
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -1121,7 +1171,7 @@ setKeptColumns <- function(id, keptColumns) {
 #'        "Mouse Interactions:",
 #'        c("Tooltip" = "tooltip", "Filter" = "filter", "Zoom" = "zoom")
 #'      ),
-#'      p("The selector controls the type of mouse interactions with the scatterPlotMatrix"),
+#'      p("Selector controls type of mouse interactions with the scatterPlotMatrix"),
 #'      scatterPlotMatrixOutput("spMatrix")
 #'    )
 #'
@@ -1144,9 +1194,9 @@ changeMouseMode <- function(id, interactionType) {
 }
 
 #' Z axis
-#' 
+#'
 #' Tells which column to use as reference to determine color of each points.
-#' 
+#'
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
 #' @param dim
@@ -1156,7 +1206,7 @@ changeMouseMode <- function(id, interactionType) {
 #'   No return value, called from shiny applications for side effects.
 #'
 #' @examples
-#'  if(interactive()) {
+#'  if(interactive() && require(shiny)) {
 #'    library(shiny)
 #'    library(scatterPlotMatrix)
 #'
@@ -1180,7 +1230,10 @@ changeMouseMode <- function(id, interactionType) {
 #'      })
 #'
 #'      observe({
-#'        scatterPlotMatrix::setZAxis("spMatrix", if (input$zAxisUsedCB) input$zAxisSelect else NULL)
+#'        scatterPlotMatrix::setZAxis(
+#'          "spMatrix",
+#'          if (input$zAxisUsedCB) input$zAxisSelect else NULL
+#'        )
 #'      })
 #'    }
 #'
@@ -1194,7 +1247,7 @@ setZAxis <- function(id, dim) {
 }
 
 #' Retrieve plot configuration
-#' 
+#'
 #' Result will be sent through a reactive input (see example below).
 #' @param id
 #'   Output variable to read from (id which references the requested plot).
@@ -1211,54 +1264,54 @@ setZAxis <- function(id, dim) {
 #'    library(scatterPlotMatrix)
 #'
 #'    ui <- fluidPage(
-#'        useShinyjs(),
-#'        p("The button allows to save the widget as an html file, reproducing its configuration"),
-#'        actionButton("downloadButton", "Download Widget"),
-#'        downloadButton("associatedDownloadButton", "Download Widget",
-#'            style = "visibility: hidden;"
-#'        ),
-#'        scatterPlotMatrixOutput("spMatrix", height = 960)
+#'      useShinyjs(),
+#'      p("Button saves the widget as an html file, reproducing its configuration"),
+#'      actionButton("downloadButton", "Download Widget"),
+#'      downloadButton("associatedDownloadButton", "Download Widget",
+#'        style = "visibility: hidden;"
+#'      ),
+#'      scatterPlotMatrixOutput("spMatrix", height = 960)
 #'    )
 #'
 #'    server <- function(input, output, session) {
-#'        output$spMatrix <- renderScatterPlotMatrix({
-#'            scatterPlotMatrix(iris)
-#'        })
-#'        observeEvent(input$downloadButton, {
-#'            scatterPlotMatrix::getPlotConfig("spMatrix", "ConfigForDownload")
-#'        })
-#'        observeEvent(input$ConfigForDownload, {
-#'          spmForDownload <<- scatterPlotMatrix(
-#'            data = iris,
-#'            categorical = input$ConfigForDownload$categorical,
-#'            inputColumns = input$ConfigForDownload$inputColumns,
-#'            cutoffs = input$ConfigForDownload$cutoffs,
-#'            keptColumns = input$ConfigForDownload$keptColumns,
-#'            zAxisDim = input$ConfigForDownload$zAxisDim,
-#'            distribType = as.numeric(input$ConfigForDownload$distribType),
-#'            regressionType = as.numeric(input$ConfigForDownload$regressionType),
-#'            corrPlotType = input$ConfigForDownload$corrPlotType,
-#'            corrPlotCS = input$ConfigForDownload$corrPlotCS,
-#'            rotateTitle = input$ConfigForDownload$rotateTitle,
-#'            columnLabels = input$ConfigForDownload$columnLabels,
-#'            continuousCS = input$ConfigForDownload$continuousCS,
-#'            categoricalCS = input$ConfigForDownload$categoricalCS,
-#'            mouseMode = input$ConfigForDownload$mouseMode,
-#'            controlWidgets = NULL,
-#'            cssRules = input$ConfigForDownload$cssRules,
-#'            plotProperties = input$ConfigForDownload$plotProperties,
-#'            slidersPosition = input$ConfigForDownload$slidersPosition
-#'          )
-#'          shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
-#'        })
-#'        output$associatedDownloadButton <- downloadHandler(
-#'          filename = function() {
-#'            paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")
-#'          },
-#'          content = function(tmpContentFile) {
-#'            htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
-#'          }
+#'      output$spMatrix <- renderScatterPlotMatrix({
+#'        scatterPlotMatrix(iris)
+#'      })
+#'      observeEvent(input$downloadButton, {
+#'        scatterPlotMatrix::getPlotConfig("spMatrix", "ConfigForDownload")
+#'      })
+#'      observeEvent(input$ConfigForDownload, {
+#'        spmForDownload <<- scatterPlotMatrix(
+#'          data = iris,
+#'          categorical = input$ConfigForDownload$categorical,
+#'          inputColumns = input$ConfigForDownload$inputColumns,
+#'          cutoffs = input$ConfigForDownload$cutoffs,
+#'          keptColumns = input$ConfigForDownload$keptColumns,
+#'          zAxisDim = input$ConfigForDownload$zAxisDim,
+#'          distribType = as.numeric(input$ConfigForDownload$distribType),
+#'          regressionType = as.numeric(input$ConfigForDownload$regressionType),
+#'          corrPlotType = input$ConfigForDownload$corrPlotType,
+#'          corrPlotCS = input$ConfigForDownload$corrPlotCS,
+#'          rotateTitle = input$ConfigForDownload$rotateTitle,
+#'          columnLabels = input$ConfigForDownload$columnLabels,
+#'          continuousCS = input$ConfigForDownload$continuousCS,
+#'          categoricalCS = input$ConfigForDownload$categoricalCS,
+#'          mouseMode = input$ConfigForDownload$mouseMode,
+#'          controlWidgets = NULL,
+#'          cssRules = input$ConfigForDownload$cssRules,
+#'          plotProperties = input$ConfigForDownload$plotProperties,
+#'          slidersPosition = input$ConfigForDownload$slidersPosition
 #'        )
+#'        shinyjs::runjs("document.getElementById('associatedDownloadButton').click();")
+#'      })
+#'      output$associatedDownloadButton <- downloadHandler(
+#'        filename = function() {
+#'          paste("scatterPlotMatrix-", Sys.Date(), ".html", sep = "")
+#'        },
+#'        content = function(tmpContentFile) {
+#'          htmlwidgets::saveWidget(spmForDownload, tmpContentFile)
+#'        }
+#'      )
 #'    }
 #'
 #'    shinyApp(ui, server)

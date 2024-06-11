@@ -32,7 +32,7 @@ Tells which color scale to use when the Z axis is set to a categorical column.
        ),
        selected = "Category10"
      ),
-     p("The selector controls the colors used when reference column is of type categorical"),
+     p("Selector controls used colors when reference column is of type categorical"),
      multipleScatterPlotOutput("multipleSP")
    )
 
