@@ -398,7 +398,7 @@ import { Style } from "./style";
                     this.xPlot, 
                     this.yPlot
                 );
-                this.xDistribPlot.generate(distribGroup, "#x-clip");
+                this.xDistribPlot.generate(distribGroup, `${this.bindto}-x-clip`);
             }
             if (updateType & (ScatterPlot.INIT | ScatterPlot.SHAPE | ScatterPlot.RANGE | ScatterPlot.DOMAIN | ScatterPlot.Z_AXIS)) {
                 const xDistribPlotRange = [this.height, this.height * (1 - this.distribRatio() * 0.8)];
@@ -428,7 +428,7 @@ import { Style } from "./style";
                     this.xPlot, 
                     this.yPlot
                 );
-                this.yDistribPlot.generate(distribGroup, "#y-clip");
+                this.yDistribPlot.generate(distribGroup, `${this.bindto}-y-clip`);
             }
             if (updateType & (ScatterPlot.INIT | ScatterPlot.SHAPE | ScatterPlot.RANGE | ScatterPlot.DOMAIN | ScatterPlot.Z_AXIS)) {
                 const yDistribPlotRange = [0, this.width * this.distribRatio() * 0.8];

@@ -410,13 +410,13 @@ import { VisibilityPad } from "./visibilityPad";
             const defs = svg.append("defs");
     
             defs.append("clipPath")
-                .attr("id", "tile-clip")
+                .attr("id", `${this.id()}-tile-clip`)
                 .append("rect");
             defs.append("clipPath")
-                .attr("id", "x-clip")
+                .attr("id", `${this.id()}-x-clip`)
                 .append("rect");
             defs.append("clipPath")
-                .attr("id", "y-clip")
+                .attr("id", `${this.id()}-y-clip`)
                 .append("rect");
         }
     
@@ -438,17 +438,17 @@ import { VisibilityPad } from "./visibilityPad";
                     plot.width = tileWidth;
                 });
     
-                d3.select(this.bindto + " #tile-clip > rect")
+                d3.select(`${this.bindto}-tile-clip > rect`)
                     .attr("x", tileWidth * this.distribRatio())
                     .attr("y", ScatterPlot.padding.t)
                     .attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r)
                     .attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
-                d3.select(this.bindto + " #x-clip > rect")
+                d3.select(`${this.bindto}-x-clip > rect`)
                     .attr("x", tileWidth * this.distribRatio())
                     .attr("y", tileHeight * (1 - this.distribRatio()))
                     .attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r)
                     .attr("height", tileHeight * this.distribRatio());
-                d3.select(this.bindto + " #y-clip > rect")
+                d3.select(`${this.bindto}-y-clip > rect`)
                     .attr("y", ScatterPlot.padding.t)
                     .attr("width", tileWidth * this.distribRatio())
                     .attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
@@ -466,7 +466,7 @@ import { VisibilityPad } from "./visibilityPad";
                     .attr("class", "axesGroup")
                 scatterPlot.append("g")
                     .attr("class", "spArea")
-                    .attr("clip-path", "url(#tile-clip)");
+                    .attr("clip-path", `url(${this.bindto}-tile-clip)`);
                 scatterPlot.append("g")
                     .attr("class", "distribGroup");
             }

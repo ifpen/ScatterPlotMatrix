@@ -199,7 +199,7 @@ import { Column } from "./column";
                     this.xPlot, 
                     this.yPlot
                 );
-                this.distribPlot.generate(distribGroup, "#tile-clip");
+                this.distribPlot.generate(distribGroup, `${this.bindto}-tile-clip`);
             }
             if (updateType & (DiagPlot.INIT | DiagPlot.SHAPE | DiagPlot.RANGE | DiagPlot.DOMAIN | DiagPlot.Z_AXIS)) {
                 this.distribPlot

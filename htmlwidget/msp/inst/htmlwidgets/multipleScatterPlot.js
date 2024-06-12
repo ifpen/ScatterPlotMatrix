@@ -7319,7 +7319,7 @@
           this.xPlot,
           this.yPlot
         );
-        this.xDistribPlot.generate(distribGroup, "#x-clip");
+        this.xDistribPlot.generate(distribGroup, `${this.bindto}-x-clip`);
       }
       if (updateType & (_ScatterPlot.INIT | _ScatterPlot.SHAPE | _ScatterPlot.RANGE | _ScatterPlot.DOMAIN | _ScatterPlot.Z_AXIS)) {
         const xDistribPlotRange = [this.height, this.height * (1 - this.distribRatio() * 0.8)];
@@ -7345,7 +7345,7 @@
           this.xPlot,
           this.yPlot
         );
-        this.yDistribPlot.generate(distribGroup, "#y-clip");
+        this.yDistribPlot.generate(distribGroup, `${this.bindto}-y-clip`);
       }
       if (updateType & (_ScatterPlot.INIT | _ScatterPlot.SHAPE | _ScatterPlot.RANGE | _ScatterPlot.DOMAIN | _ScatterPlot.Z_AXIS)) {
         const yDistribPlotRange = [0, this.width * this.distribRatio() * 0.8];
@@ -8575,9 +8575,9 @@
     appendSvgDefs() {
       const svg = select_default2(this.bindto + " svg");
       const defs = svg.append("defs");
-      defs.append("clipPath").attr("id", "tile-clip").append("rect");
-      defs.append("clipPath").attr("id", "x-clip").append("rect");
-      defs.append("clipPath").attr("id", "y-clip").append("rect");
+      defs.append("clipPath").attr("id", `${this.id()}-tile-clip`).append("rect");
+      defs.append("clipPath").attr("id", `${this.id()}-x-clip`).append("rect");
+      defs.append("clipPath").attr("id", `${this.id()}-y-clip`).append("rect");
     }
     // eslint-disable-next-line max-lines-per-function
     updatePlots(updateType) {
@@ -8590,16 +8590,16 @@
           plot.height = tileHeight;
           plot.width = tileWidth;
         });
-        select_default2(this.bindto + " #tile-clip > rect").attr("x", tileWidth * this.distribRatio()).attr("y", ScatterPlot.padding.t).attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r).attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
-        select_default2(this.bindto + " #x-clip > rect").attr("x", tileWidth * this.distribRatio()).attr("y", tileHeight * (1 - this.distribRatio())).attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r).attr("height", tileHeight * this.distribRatio());
-        select_default2(this.bindto + " #y-clip > rect").attr("y", ScatterPlot.padding.t).attr("width", tileWidth * this.distribRatio()).attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
+        select_default2(`${this.bindto}-tile-clip > rect`).attr("x", tileWidth * this.distribRatio()).attr("y", ScatterPlot.padding.t).attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r).attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
+        select_default2(`${this.bindto}-x-clip > rect`).attr("x", tileWidth * this.distribRatio()).attr("y", tileHeight * (1 - this.distribRatio())).attr("width", tileWidth * (1 - this.distribRatio()) - ScatterPlot.padding.r).attr("height", tileHeight * this.distribRatio());
+        select_default2(`${this.bindto}-y-clip > rect`).attr("y", ScatterPlot.padding.t).attr("width", tileWidth * this.distribRatio()).attr("height", tileHeight * (1 - this.distribRatio()) - ScatterPlot.padding.t);
       }
       if (updateType & ScatterPlot.INIT) {
         const scatterPlot = mspGroup.selectAll(".scatterPlot").data(this.visibilityPad.visibleScatterPlots()).enter().append("g").attr("class", "scatterPlot").attr("transform", function(plot) {
           return `translate(${thisMPlot.xScatterPlot(plot)}, ${thisMPlot.yScatterPlot(plot)})`;
         });
         scatterPlot.append("g").attr("class", "axesGroup");
-        scatterPlot.append("g").attr("class", "spArea").attr("clip-path", "url(#tile-clip)");
+        scatterPlot.append("g").attr("class", "spArea").attr("clip-path", `url(${this.bindto}-tile-clip)`);
         scatterPlot.append("g").attr("class", "distribGroup");
       }
       mspGroup.selectAll(".scatterPlot").each(function(plot) {

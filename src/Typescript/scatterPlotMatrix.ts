@@ -574,7 +574,7 @@ import { Style } from "./style";
             const defs = svg.append("defs");
     
             defs.append("clipPath")
-                .attr("id", "tile-clip")
+                .attr("id", `${this.id()}-tile-clip`)
                 .append("rect");
         }
     
@@ -628,7 +628,7 @@ import { Style } from "./style";
                     plot.width = tileWidth;
                 });
             
-                d3.select(this.bindto + " #tile-clip > rect")
+                d3.select(`${this.bindto}-tile-clip > rect`)
                     .attr("x", 0)
                     .attr("y", ScatterPlot.padding.t)
                     .attr("width", tileWidth - ScatterPlot.padding.r)
@@ -659,7 +659,7 @@ import { Style } from "./style";
                     .attr("class", "axesGroup")
                 diagPlot.append("g")
                     .attr("class", "spArea")
-                    .attr("clip-path", "url(#tile-clip)");
+                    .attr("clip-path", `url(${this.bindto}-tile-clip)`);
                 diagPlot.append("g")
                     .attr("class", "distribGroup");
     
@@ -675,7 +675,7 @@ import { Style } from "./style";
                     .attr("class", "axesGroup")
                 scatterPlot.append("g")
                     .attr("class", "spArea")
-                    .attr("clip-path", "url(#tile-clip)");
+                    .attr("clip-path", `url(${this.bindto}-tile-clip)`);
                 scatterPlot.append("g")
                     .attr("class", "distribGroup");
             }

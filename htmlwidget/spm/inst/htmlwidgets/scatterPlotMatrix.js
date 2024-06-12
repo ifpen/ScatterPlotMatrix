@@ -8517,7 +8517,7 @@
           this.xPlot,
           this.yPlot
         );
-        this.xDistribPlot.generate(distribGroup, "#x-clip");
+        this.xDistribPlot.generate(distribGroup, `${this.bindto}-x-clip`);
       }
       if (updateType & (_ScatterPlot.INIT | _ScatterPlot.SHAPE | _ScatterPlot.RANGE | _ScatterPlot.DOMAIN | _ScatterPlot.Z_AXIS)) {
         const xDistribPlotRange = [this.height, this.height * (1 - this.distribRatio() * 0.8)];
@@ -8543,7 +8543,7 @@
           this.xPlot,
           this.yPlot
         );
-        this.yDistribPlot.generate(distribGroup, "#y-clip");
+        this.yDistribPlot.generate(distribGroup, `${this.bindto}-y-clip`);
       }
       if (updateType & (_ScatterPlot.INIT | _ScatterPlot.SHAPE | _ScatterPlot.RANGE | _ScatterPlot.DOMAIN | _ScatterPlot.Z_AXIS)) {
         const yDistribPlotRange = [0, this.width * this.distribRatio() * 0.8];
@@ -9216,7 +9216,7 @@
           this.xPlot,
           this.yPlot
         );
-        this.distribPlot.generate(distribGroup, "#tile-clip");
+        this.distribPlot.generate(distribGroup, `${this.bindto}-tile-clip`);
       }
       if (updateType & (_DiagPlot.INIT | _DiagPlot.SHAPE | _DiagPlot.RANGE | _DiagPlot.DOMAIN | _DiagPlot.Z_AXIS)) {
         this.distribPlot.valuesScaleRange(this.xScale.range()).computePlot(this.zColumn).distribScaleRange(this.yScale.range());
@@ -9930,7 +9930,7 @@
     appendSvgDefs() {
       const svg = select_default2(this.bindto + " svg");
       const defs = svg.append("defs");
-      defs.append("clipPath").attr("id", "tile-clip").append("rect");
+      defs.append("clipPath").attr("id", `${this.id()}-tile-clip`).append("rect");
     }
     appendBrushSliders() {
       this.xBrushSlider = new BrushSlider(this, true);
@@ -9973,7 +9973,7 @@
           plot.height = tileHeight;
           plot.width = tileWidth;
         });
-        select_default2(this.bindto + " #tile-clip > rect").attr("x", 0).attr("y", ScatterPlot.padding.t).attr("width", tileWidth - ScatterPlot.padding.r).attr("height", tileHeight - ScatterPlot.padding.t);
+        select_default2(`${this.bindto}-tile-clip > rect`).attr("x", 0).attr("y", ScatterPlot.padding.t).attr("width", tileWidth - ScatterPlot.padding.r).attr("height", tileHeight - ScatterPlot.padding.t);
       }
       if (updateType & ScatterPlot.INIT) {
         this.initColHeaders();
@@ -9984,13 +9984,13 @@
           return `translate(${thisMPlot.xSubPlot(plot)}, ${thisMPlot.ySubPlot(plot)})`;
         });
         diagPlot.append("g").attr("class", "axesGroup");
-        diagPlot.append("g").attr("class", "spArea").attr("clip-path", "url(#tile-clip)");
+        diagPlot.append("g").attr("class", "spArea").attr("clip-path", `url(${this.bindto}-tile-clip)`);
         diagPlot.append("g").attr("class", "distribGroup");
         const scatterPlot = mspGroup.selectAll(".scatterPlot").data(this.scatterPlotList).enter().append("g").attr("class", "scatterPlot").attr("transform", function(plot) {
           return `translate(${thisMPlot.xSubPlot(plot)}, ${thisMPlot.ySubPlot(plot)})`;
         });
         scatterPlot.append("g").attr("class", "axesGroup");
-        scatterPlot.append("g").attr("class", "spArea").attr("clip-path", "url(#tile-clip)");
+        scatterPlot.append("g").attr("class", "spArea").attr("clip-path", `url(${this.bindto}-tile-clip)`);
         scatterPlot.append("g").attr("class", "distribGroup");
       }
       mspGroup.selectAll(".scatterPlot").each(function(plot) {
