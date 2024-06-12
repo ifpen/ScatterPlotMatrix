@@ -189,7 +189,7 @@ Here, points of plot are customised: two times greater, with opacity reduced fro
 ## `controlWidgets` argument
 
 ```{r}
-scatterPlotMatrix(iris, controlWidgets = TRUE)
+scatterPlotMatrix(iris, controlWidgets = TRUE, width = 770, height = 770)
 ```
 
-Some widgets are available to control the plot.
+Widgets are added above the graph, allowing to modify some of its attributes.

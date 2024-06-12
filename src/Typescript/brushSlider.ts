@@ -43,7 +43,7 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
                 // Tick Values set to none to have no overlayed names
                 .call(axisGenerator.tickSize(0).tickFormat(() => ""));
 
-            const dx = this.xOriented ? ScatterPlotMatrix.margin.l : ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.width - 16;
+            const dx = this.xOriented ? ScatterPlotMatrix.margin.l : ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.getSize() - 16;
             const dy = this.xOriented ? ScatterPlotMatrix.margin.t / 4.0 : ScatterPlotMatrix.margin.t;
             d3.select(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`)
                 .attr("transform", `translate(${dx}, ${dy})`);
@@ -65,7 +65,7 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
             d3.select(`${this.scatterPlotMatrix.bindto} .chainGroup`).remove();
             const chainGroup = d3.select(this.scatterPlotMatrix.bindto + " .MultiPlot svg").append("g")
                 .attr("class", "chainGroup")
-                .attr("transform", `translate(${ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.width - 16}, ${ScatterPlotMatrix.margin.t / 4.0})`)
+                .attr("transform", `translate(${ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.getSize() - 16}, ${ScatterPlotMatrix.margin.t / 4.0})`)
                 .on("mousedown", function() {
                     chainGroup.classed("mousedown", true);
                     d3.select(window).on("mouseup", function() { chainGroup.classed("mousedown", false); });
@@ -96,7 +96,7 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
         private updateDimIndexScale() {
             const spData = this.scatterPlotMatrix.spData;
 
-            const size = this.xOriented ? this.scatterPlotMatrix.width : this.scatterPlotMatrix.height;
+            const size = this.scatterPlotMatrix.getSize();
             this.dimIndexScale
                 .domain(d3.range(spData.dimensions.length))
                 .range([0, size]);
@@ -221,11 +221,11 @@ import { ScatterPlotMatrix } from "./scatterPlotMatrix";
                 .extent(this.xOriented
                     ? [
                         [0, -5],
-                        [this.scatterPlotMatrix.width, 5]
+                        [this.scatterPlotMatrix.getSize(), 5]
                     ]
                     : [
                         [-5, 0],
-                        [5, this.scatterPlotMatrix.height]
+                        [5, this.scatterPlotMatrix.getSize()]
                     ]
                 )
                 // When the brush moves (such as on mousemove), brush is dragged or a brush bound is moved

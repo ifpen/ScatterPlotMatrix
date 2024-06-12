@@ -40,9 +40,7 @@ import { Style } from "./style";
     
         zColumn: Column | null = null;
         
-        width = 900;
-    
-        height = 750;
+        size = 900;
     
         mouseMode = SpConst.tooltipMouse.key;
     
@@ -93,6 +91,8 @@ import { Style } from "./style";
 
         style: Style;
 
+        useControlWidgets = false;
+
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
             this.style = new Style(this.bindto);
@@ -103,8 +103,8 @@ import { Style } from "./style";
             this.setSize(width, height);
     
             d3.select(this.bindto + " .MultiPlot svg")
-                .attr("width", this.width + ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r)
-                .attr("height", this.height + ScatterPlotMatrix.margin.b + ScatterPlotMatrix.margin.t);
+                .attr("width", this.getSize() + ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r)
+                .attr("height", this.getSize() + ScatterPlotMatrix.margin.b + ScatterPlotMatrix.margin.t);
     
             this.removePlots();
             this.updatePlots(ScatterPlot.INIT);
@@ -115,10 +115,23 @@ import { Style } from "./style";
         private setSize(width: number, height: number) {
             const wSize = width - (ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r);
             const hSize = height - (ScatterPlotMatrix.margin.t + ScatterPlotMatrix.margin.b);
-            this.width = Math.max(200, Math.min(wSize, hSize));
-            this.height = this.width;
+            this.size = Math.max(200, Math.min(wSize, hSize));
         }
     
+        public getSize() {
+            // Try to take into account the height of 'controlWidgets'
+            if (this.useControlWidgets) {
+                const controlDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .controlDiv").node();
+                if (controlDivNode !== null) {
+                    const controlDivHeight = controlDivNode.getBoundingClientRect().height;
+                    if (this.size > controlDivHeight) {
+                        return this.size - controlDivHeight;
+                    }
+                }
+            }
+            return this.size;
+        }
+
         private removePlots() {
             this.scatterPlotList.forEach(plot => {
                 plot.removePlot();
@@ -189,18 +202,11 @@ import { Style } from "./style";
             this.initTilePlots();
             this.setZAxis(config.zAxisDim, true);
             
-            this.buildMainDomElements(config);
+            this.useControlWidgets = config.controlWidgets ? config.controlWidgets : false;
+    
+            this.buildMainDomElements();
     
             this.appendPlotSvg();
-            this.appendDistribRepSelect();
-            this.appendContCsSelect();
-            this.appendCatCsSelect();
-            this.appendCorrTypeSelect();
-            this.appendCorrCsSelect();
-            this.appendZAxisSelector();
-            this.initZAxisUsedCB();
-            this.appendMouseModeSelect();
-            this.initRegressionCB();
     
             this.spData.on(SpData.HL_GRAPH_EVENT, ScatterPlotMatrix.prototype.hlGraph.bind(this));
             this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, ScatterPlotMatrix.prototype.mouseOverEvent.bind(this));
@@ -506,14 +512,12 @@ import { Style } from "./style";
         }
     
         // eslint-disable-next-line max-lines-per-function
-        private buildMainDomElements(config: SpmConfig) {
-            const controlWidgets = config.controlWidgets ? config.controlWidgets : false;
-    
+        private buildMainDomElements() {
             d3.select(this.bindto + " .mspDiv").remove();
             const mspDiv = d3.select(this.bindto).append("div")
                 .attr("class", "mspDiv")
-                .classed("withWidgets", controlWidgets)
-                .classed("withoutWidgets", !controlWidgets);
+                .classed("withWidgets", this.useControlWidgets)
+                .classed("withoutWidgets", !this.useControlWidgets);
     
             const controlDiv = mspDiv.append("div").attr("class", "controlDiv");
     
@@ -554,13 +558,23 @@ import { Style } from "./style";
                 .html("Mouse mode: <span class=\"mouseModeSelect\"></span>");
     
             mspDiv.append("div").attr("class", "MultiPlot");
+
+            this.appendDistribRepSelect();
+            this.appendContCsSelect();
+            this.appendCatCsSelect();
+            this.appendCorrTypeSelect();
+            this.appendCorrCsSelect();
+            this.appendZAxisSelector();
+            this.initZAxisUsedCB();
+            this.appendMouseModeSelect();
+            this.initRegressionCB();
         }
     
         private appendPlotSvg() {
             const mspSvg = d3.select(this.bindto + " .MultiPlot")
                 .append("svg")
-                .attr("width", this.width + ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r)
-                .attr("height", this.height + ScatterPlotMatrix.margin.b + ScatterPlotMatrix.margin.t);
+                .attr("width", this.getSize() + ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r)
+                .attr("height", this.getSize() + ScatterPlotMatrix.margin.b + ScatterPlotMatrix.margin.t);
             mspSvg.append("g")
                 .attr("transform", `translate(${ScatterPlotMatrix.margin.l}, ${ScatterPlotMatrix.margin.t})`)
                 .attr("class", "mspGroup");
@@ -609,9 +623,9 @@ import { Style } from "./style";
     
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
     
-            const tileWidth = (this.width / thisMPlot.visibleDimCount) 
+            const tileWidth = (this.getSize() / thisMPlot.visibleDimCount) 
                 /*- ScatterPlot.margin.l - ScatterPlot.margin.r*/;
-            const tileHeight = (this.height / thisMPlot.visibleDimCount) 
+            const tileHeight = (this.getSize() / thisMPlot.visibleDimCount) 
                 /*- ScatterPlot.margin.t - ScatterPlot.margin.b*/;
     
             if (updateType & (ScatterPlot.INIT | ScatterPlot.RANGE)) {
@@ -710,7 +724,7 @@ import { Style } from "./style";
         private initTopHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileWidth = (this.width / thisMPlot.visibleDimCount);
+            const tileWidth = (this.getSize() / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".topHeader")
                 .data(d3.range(this.visibleDimCount))
@@ -741,7 +755,7 @@ import { Style } from "./style";
         private initRightHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileHeight = (this.height / thisMPlot.visibleDimCount);
+            const tileHeight = (this.getSize() / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".rightHeader")
                 .data(d3.range(this.visibleDimCount))
@@ -757,10 +771,10 @@ import { Style } from "./style";
                 .classed("zAxis", function(colIndex) { return thisMPlot.zColumn === thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]]; })
                 .attr("transform", function (rowIndex) {
                     if (thisMPlot.rotateTitle) {
-                        return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
+                        return `translate(${thisMPlot.getSize() + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
                     }
                     else {
-                        return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.5)})rotate(90)`;
+                        return `translate(${thisMPlot.getSize() + 10}, ${tileHeight * (rowIndex + 0.5)})rotate(90)`;
                     }
                 })
                 .each(function(rowIndex) {
@@ -772,7 +786,7 @@ import { Style } from "./style";
         private initBottomHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileWidth = (this.width / thisMPlot.visibleDimCount);
+            const tileWidth = (this.getSize() / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".bottomHeader")
                 .data(d3.range(this.visibleDimCount))
@@ -788,10 +802,10 @@ import { Style } from "./style";
                 .classed("zAxis", function(colIndex) { return thisMPlot.zColumn === thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]]; })
                 .attr("transform", function (colIndex) {
                     if (thisMPlot.rotateTitle) {
-                        return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.height + 55})rotate(-10)`;
+                        return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.getSize() + 55})rotate(-10)`;
                     }
                     else {
-                        return `translate(${tileWidth * (colIndex + 0.5)}, ${thisMPlot.height + 45})`;
+                        return `translate(${tileWidth * (colIndex + 0.5)}, ${thisMPlot.getSize() + 45})`;
                     }
                 })
                 .each(function(colIndex) {
@@ -803,7 +817,7 @@ import { Style } from "./style";
         private initLeftHeaders() {
             const thisMPlot = this;
             const mspGroup = d3.select(this.bindto + " .MultiPlot .mspGroup");
-            const tileHeight = (this.height / thisMPlot.visibleDimCount);
+            const tileHeight = (this.getSize() / thisMPlot.visibleDimCount);
     
             mspGroup.selectAll<SVGTextElement, number>(".leftHeader")
                 .data(d3.range(this.visibleDimCount))
@@ -861,13 +875,13 @@ import { Style } from "./style";
         }
     
         private xSubPlot(plot: ScatterPlot | DiagPlot | CorrPlot) {
-            const tileWidth = (this.width / this.visibleDimCount) 
+            const tileWidth = (this.getSize() / this.visibleDimCount) 
                 /*- ScatterPlot.margin.l - ScatterPlot.margin.r*/;
             return plot.col * tileWidth/* + ScatterPlot.margin.l*/;
         }
     
         private ySubPlot(plot: ScatterPlot | DiagPlot | CorrPlot) {
-            const tileHeight = (this.height / this.visibleDimCount) 
+            const tileHeight = (this.getSize() / this.visibleDimCount) 
                 /*- ScatterPlot.margin.t - ScatterPlot.margin.b*/;
             return plot.row * tileHeight/* + ScatterPlot.margin.t*/;
         }

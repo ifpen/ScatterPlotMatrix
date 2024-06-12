@@ -215,4 +215,4 @@ yAxisDim <- rep(colnames(iris), each = 2, len = 9) # columns to associate to eac
 multipleScatterPlot(iris, xAxisDim = xAxisDim, yAxisDim = yAxisDim, controlWidgets = TRUE)
 ```
 
-Some widgets are available to control the plot.
+Widgets are added above the graph, allowing to modify some of its attributes.

@@ -64,6 +64,8 @@ import { VisibilityPad } from "./visibilityPad";
     
         style: Style;
 
+        useControlWidgets = false;
+
         constructor(id: string, width: number, height: number) {
             this.bindto = "#" + id;
             this.style = new Style(this.bindto);
@@ -78,7 +80,7 @@ import { VisibilityPad } from "./visibilityPad";
     
             d3.select(this.bindto + " .MultiPlot svg")
                 .attr("width", this.width + MultipleScatterPlot.margin.l + MultipleScatterPlot.margin.r)
-                .attr("height", this.height + MultipleScatterPlot.margin.b + MultipleScatterPlot.margin.t);
+                .attr("height", this.getHeight() + MultipleScatterPlot.margin.b + MultipleScatterPlot.margin.t);
     
             this.removePlots();
             this.updatePlots(ScatterPlot.INIT);
@@ -89,6 +91,20 @@ import { VisibilityPad } from "./visibilityPad";
             this.height = height - MultipleScatterPlot.margin.b - MultipleScatterPlot.margin.t;
         }
     
+        private getHeight() {
+            // Try to take into account the height of 'controlWidgets'
+            if (this.useControlWidgets) {
+                const controlDivNode = d3.select<HTMLElement, unknown>(this.bindto + " .controlDiv").node();
+                if (controlDivNode !== null) {
+                    const controlDivHeight = controlDivNode.getBoundingClientRect().height;
+                    if (this.height > controlDivHeight) {
+                        return this.height - controlDivHeight;
+                    }
+                }
+            }
+            return this.height;
+        }
+
         public removePlots() {
             this.scatterPlotList.forEach(plot => {
                 plot.removePlot();
@@ -107,12 +123,11 @@ import { VisibilityPad } from "./visibilityPad";
             this.scatterPlotList.splice(0, this.scatterPlotList.length);
             this.initData(config);
             
-            this.buildMainDomElements(config);
+            this.useControlWidgets = config.controlWidgets ? config.controlWidgets : false;
     
+            this.buildMainDomElements();
             this.visibilityPad.generate(config.visibilityPadId, config.visiblePlots);
             this.selectionPad.generate(config.selectionPadId).update();
-    
-            this.appendPlotSvg();
             this.appendDistribRepSelect();
             this.appendContCsSelect();
             this.appendCatCsSelect();
@@ -123,6 +138,9 @@ import { VisibilityPad } from "./visibilityPad";
             this.initZAxisUsedCB();
             this.appendMouseModeSelect();
             this.initRegressionCB();
+            this.selectionPad.update();
+            
+            this.appendPlotSvg();
     
             this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, MultipleScatterPlot.prototype.mouseOverEvent.bind(this));
 
@@ -318,14 +336,12 @@ import { VisibilityPad } from "./visibilityPad";
         }
     
         // eslint-disable-next-line max-lines-per-function
-        private buildMainDomElements(config: MspConfig) {
-            const controlWidgets = config.controlWidgets ? config.controlWidgets : false;
-    
+        private buildMainDomElements() {
             d3.select(this.bindto + " .mspDiv").remove();
             const mspDiv = d3.select(this.bindto).append("div")
                 .attr("class", "mspDiv")
-                .classed("withWidgets", controlWidgets)
-                .classed("withoutWidgets", !controlWidgets);
+                .classed("withWidgets", this.useControlWidgets)
+                .classed("withoutWidgets", !this.useControlWidgets);
     
             const controlDiv = mspDiv.append("div").attr("class", "controlDiv");
     
@@ -397,7 +413,7 @@ import { VisibilityPad } from "./visibilityPad";
             const mspSvg = d3.select(this.bindto + " .MultiPlot")
                 .append("svg")
                 .attr("width", this.width + MultipleScatterPlot.margin.l + MultipleScatterPlot.margin.r)
-                .attr("height", this.height + MultipleScatterPlot.margin.b + MultipleScatterPlot.margin.t);
+                .attr("height", this.getHeight() + MultipleScatterPlot.margin.b + MultipleScatterPlot.margin.t);
             mspSvg.append("g")
                 .attr("transform", "translate(" + MultipleScatterPlot.margin.l + "," + MultipleScatterPlot.margin.t + ")")
                 .attr("class", "mspGroup");
@@ -430,7 +446,7 @@ import { VisibilityPad } from "./visibilityPad";
                 const tileWidth = (this.width / this.visibilityPad.nCol) 
                     - ScatterPlot.margin.l - ScatterPlot.margin.r 
                     - (this.legendVisibility ? ScatterPlot.cslTotalWidth : 0);
-                const tileHeight = (this.height / thisMPlot.visibilityPad.nRow) 
+                const tileHeight = (this.getHeight() / thisMPlot.visibilityPad.nRow) 
                     - ScatterPlot.margin.t - ScatterPlot.margin.b;
     
                 this.scatterPlotList.forEach(plot => {
@@ -490,7 +506,7 @@ import { VisibilityPad } from "./visibilityPad";
     
         private yScatterPlot(plot: ScatterPlot) {
             const vcell = this.visibilityPad.vcell(plot);
-            return vcell.vrow * this.height / this.visibilityPad.nRow + ScatterPlot.margin.t;
+            return vcell.vrow * this.getHeight() / this.visibilityPad.nRow + ScatterPlot.margin.t;
         }
     
         private distribRatio() {

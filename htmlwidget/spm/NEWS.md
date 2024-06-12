@@ -16,7 +16,9 @@
 
 * Fixed:
   * when `renderScatterPlotMatrix` function is called again but without specifying the `plotProperties` attribute, previous value is used (default is not applied)
-  * if there are several plots in an html page (as in the vignette "Introduction to 'scatterPlotMatrix'"), resizing slider only works well for first plot (clipping issue)
+  * if there are several plots in an html page (as in the vignette "Introduction to `scatterPlotMatrix`"), resizing slider only works well for first plot (clipping issue)
+  * the area reserved to the plot is reduced to take into account the height of `controlWidgets`
+
 
 # scatterPlotMatrix 0.2.0
 

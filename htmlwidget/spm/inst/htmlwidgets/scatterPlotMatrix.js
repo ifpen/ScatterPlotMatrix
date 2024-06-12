@@ -5689,7 +5689,7 @@
       }
       const axisGenerator = this.xOriented ? axisBottom(this.dimIndexScale) : axisRight(this.dimIndexScale);
       const axis2 = select_default2(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).append("g").attr("pointer-events", "none").attr("class", "axisGroup").call(axisGenerator.tickSize(0).tickFormat(() => ""));
-      const dx = this.xOriented ? ScatterPlotMatrix.margin.l : ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.width - 16;
+      const dx = this.xOriented ? ScatterPlotMatrix.margin.l : ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.getSize() - 16;
       const dy = this.xOriented ? ScatterPlotMatrix.margin.t / 4 : ScatterPlotMatrix.margin.t;
       select_default2(`${this.scatterPlotMatrix.bindto} .${this.sliderClass}`).attr("transform", `translate(${dx}, ${dy})`);
       this.createBrush();
@@ -5699,7 +5699,7 @@
     buildChainGroup() {
       const thisBS = this;
       select_default2(`${this.scatterPlotMatrix.bindto} .chainGroup`).remove();
-      const chainGroup = select_default2(this.scatterPlotMatrix.bindto + " .MultiPlot svg").append("g").attr("class", "chainGroup").attr("transform", `translate(${ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.width - 16}, ${ScatterPlotMatrix.margin.t / 4})`).on("mousedown", function() {
+      const chainGroup = select_default2(this.scatterPlotMatrix.bindto + " .MultiPlot svg").append("g").attr("class", "chainGroup").attr("transform", `translate(${ScatterPlotMatrix.margin.l + ScatterPlotMatrix.margin.r + this.scatterPlotMatrix.getSize() - 16}, ${ScatterPlotMatrix.margin.t / 4})`).on("mousedown", function() {
         chainGroup.classed("mousedown", true);
         select_default2(window).on("mouseup", function() {
           chainGroup.classed("mousedown", false);
@@ -5717,7 +5717,7 @@
     }
     updateDimIndexScale() {
       const spData = this.scatterPlotMatrix.spData;
-      const size = this.xOriented ? this.scatterPlotMatrix.width : this.scatterPlotMatrix.height;
+      const size = this.scatterPlotMatrix.getSize();
       this.dimIndexScale.domain(range(spData.dimensions.length)).range([0, size]);
       this.dimIndexScaleInvertFn.domain([0, size]).range(range(spData.dimensions.length));
     }
@@ -5797,10 +5797,10 @@
       return this.buildBrushBehavior().handleSize(4).extent(
         this.xOriented ? [
           [0, -5],
-          [this.scatterPlotMatrix.width, 5]
+          [this.scatterPlotMatrix.getSize(), 5]
         ] : [
           [-5, 0],
-          [5, this.scatterPlotMatrix.height]
+          [5, this.scatterPlotMatrix.getSize()]
         ]
       ).on("brush", (event) => {
         const selection2 = event.selection;
@@ -9507,8 +9507,7 @@
   var ScatterPlotMatrix = class _ScatterPlotMatrix {
     constructor(id2, width, height) {
       this.zColumn = null;
-      this.width = 900;
-      this.height = 750;
+      this.size = 900;
       this.mouseMode = SpConst.tooltipMouse.key;
       this.rotateTitle = false;
       this.distribType = // DistributionPlot.DENS_REP;
@@ -9533,6 +9532,7 @@
       this.visibleDimCount = 0;
       this.xStartingDimIndex = 0;
       this.yStartingDimIndex = 0;
+      this.useControlWidgets = false;
       this.bindto = "#" + id2;
       this.style = new Style(this.bindto);
       this.setSize(width, height);
@@ -9570,7 +9570,7 @@
     }
     resize(width, height) {
       this.setSize(width, height);
-      select_default2(this.bindto + " .MultiPlot svg").attr("width", this.width + _ScatterPlotMatrix.margin.l + _ScatterPlotMatrix.margin.r).attr("height", this.height + _ScatterPlotMatrix.margin.b + _ScatterPlotMatrix.margin.t);
+      select_default2(this.bindto + " .MultiPlot svg").attr("width", this.getSize() + _ScatterPlotMatrix.margin.l + _ScatterPlotMatrix.margin.r).attr("height", this.getSize() + _ScatterPlotMatrix.margin.b + _ScatterPlotMatrix.margin.t);
       this.removePlots();
       this.updatePlots(ScatterPlot.INIT);
       this.xBrushSlider.update();
@@ -9579,8 +9579,19 @@
     setSize(width, height) {
       const wSize = width - (_ScatterPlotMatrix.margin.l + _ScatterPlotMatrix.margin.r);
       const hSize = height - (_ScatterPlotMatrix.margin.t + _ScatterPlotMatrix.margin.b);
-      this.width = Math.max(200, Math.min(wSize, hSize));
-      this.height = this.width;
+      this.size = Math.max(200, Math.min(wSize, hSize));
+    }
+    getSize() {
+      if (this.useControlWidgets) {
+        const controlDivNode = select_default2(this.bindto + " .controlDiv").node();
+        if (controlDivNode !== null) {
+          const controlDivHeight = controlDivNode.getBoundingClientRect().height;
+          if (this.size > controlDivHeight) {
+            return this.size - controlDivHeight;
+          }
+        }
+      }
+      return this.size;
     }
     removePlots() {
       this.scatterPlotList.forEach((plot) => {
@@ -9637,17 +9648,9 @@
       this.initSlidersPosition(config);
       this.initTilePlots();
       this.setZAxis(config.zAxisDim, true);
-      this.buildMainDomElements(config);
+      this.useControlWidgets = config.controlWidgets ? config.controlWidgets : false;
+      this.buildMainDomElements();
       this.appendPlotSvg();
-      this.appendDistribRepSelect();
-      this.appendContCsSelect();
-      this.appendCatCsSelect();
-      this.appendCorrTypeSelect();
-      this.appendCorrCsSelect();
-      this.appendZAxisSelector();
-      this.initZAxisUsedCB();
-      this.appendMouseModeSelect();
-      this.initRegressionCB();
       this.spData.on(SpData.HL_GRAPH_EVENT, _ScatterPlotMatrix.prototype.hlGraph.bind(this));
       this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, _ScatterPlotMatrix.prototype.mouseOverEvent.bind(this));
       this.updatePlots(ScatterPlot.INIT);
@@ -9902,10 +9905,9 @@
       return null;
     }
     // eslint-disable-next-line max-lines-per-function
-    buildMainDomElements(config) {
-      const controlWidgets = config.controlWidgets ? config.controlWidgets : false;
+    buildMainDomElements() {
       select_default2(this.bindto + " .mspDiv").remove();
-      const mspDiv = select_default2(this.bindto).append("div").attr("class", "mspDiv").classed("withWidgets", controlWidgets).classed("withoutWidgets", !controlWidgets);
+      const mspDiv = select_default2(this.bindto).append("div").attr("class", "mspDiv").classed("withWidgets", this.useControlWidgets).classed("withoutWidgets", !this.useControlWidgets);
       const controlDiv = mspDiv.append("div").attr("class", "controlDiv");
       const optionalPlotsDiv = controlDiv.append("div").attr("class", "optionalPlotsDiv");
       optionalPlotsDiv.append("div").attr("class", "distribRepDiv").html('Distribution Representation: <span class="distribRepSelect"></span>');
@@ -9920,9 +9922,18 @@
       corrDiv.append("div").attr("class", "corrCsDiv").html('Correlation Color Scale: <span class="corrCsSelect"></span>');
       corrDiv.append("div").attr("class", "mouseModeDiv").html('Mouse mode: <span class="mouseModeSelect"></span>');
       mspDiv.append("div").attr("class", "MultiPlot");
+      this.appendDistribRepSelect();
+      this.appendContCsSelect();
+      this.appendCatCsSelect();
+      this.appendCorrTypeSelect();
+      this.appendCorrCsSelect();
+      this.appendZAxisSelector();
+      this.initZAxisUsedCB();
+      this.appendMouseModeSelect();
+      this.initRegressionCB();
     }
     appendPlotSvg() {
-      const mspSvg = select_default2(this.bindto + " .MultiPlot").append("svg").attr("width", this.width + _ScatterPlotMatrix.margin.l + _ScatterPlotMatrix.margin.r).attr("height", this.height + _ScatterPlotMatrix.margin.b + _ScatterPlotMatrix.margin.t);
+      const mspSvg = select_default2(this.bindto + " .MultiPlot").append("svg").attr("width", this.getSize() + _ScatterPlotMatrix.margin.l + _ScatterPlotMatrix.margin.r).attr("height", this.getSize() + _ScatterPlotMatrix.margin.b + _ScatterPlotMatrix.margin.t);
       mspSvg.append("g").attr("transform", `translate(${_ScatterPlotMatrix.margin.l}, ${_ScatterPlotMatrix.margin.t})`).attr("class", "mspGroup");
       this.appendSvgDefs();
       this.appendBrushSliders();
@@ -9958,8 +9969,8 @@
     updatePlots(updateType) {
       const thisMPlot = this;
       const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
-      const tileWidth = this.width / thisMPlot.visibleDimCount;
-      const tileHeight = this.height / thisMPlot.visibleDimCount;
+      const tileWidth = this.getSize() / thisMPlot.visibleDimCount;
+      const tileHeight = this.getSize() / thisMPlot.visibleDimCount;
       if (updateType & (ScatterPlot.INIT | ScatterPlot.RANGE)) {
         this.scatterPlotList.forEach((plot) => {
           plot.height = tileHeight;
@@ -10017,7 +10028,7 @@
     initTopHeaders() {
       const thisMPlot = this;
       const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
-      const tileWidth = this.width / thisMPlot.visibleDimCount;
+      const tileWidth = this.getSize() / thisMPlot.visibleDimCount;
       mspGroup.selectAll(".topHeader").data(range(this.visibleDimCount)).join(
         (enter) => enter.append("text").attr("class", "topHeader Header").on("click", _ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)),
         (update) => update,
@@ -10041,7 +10052,7 @@
     initRightHeaders() {
       const thisMPlot = this;
       const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
-      const tileHeight = this.height / thisMPlot.visibleDimCount;
+      const tileHeight = this.getSize() / thisMPlot.visibleDimCount;
       mspGroup.selectAll(".rightHeader").data(range(this.visibleDimCount)).join(
         (enter) => enter.append("text").attr("class", "rightHeader Header").on("click", _ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)),
         (update) => update,
@@ -10054,9 +10065,9 @@
         return thisMPlot.zColumn === thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]];
       }).attr("transform", function(rowIndex) {
         if (thisMPlot.rotateTitle) {
-          return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
+          return `translate(${thisMPlot.getSize() + 10}, ${tileHeight * (rowIndex + 0.3)})rotate(80)`;
         } else {
-          return `translate(${thisMPlot.width + 10}, ${tileHeight * (rowIndex + 0.5)})rotate(90)`;
+          return `translate(${thisMPlot.getSize() + 10}, ${tileHeight * (rowIndex + 0.5)})rotate(90)`;
         }
       }).each(function(rowIndex) {
         ScatterPlot.tspanColumnTitleBT(select_default2(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.yStartingDimIndex + rowIndex]]);
@@ -10065,7 +10076,7 @@
     initBottomHeaders() {
       const thisMPlot = this;
       const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
-      const tileWidth = this.width / thisMPlot.visibleDimCount;
+      const tileWidth = this.getSize() / thisMPlot.visibleDimCount;
       mspGroup.selectAll(".bottomHeader").data(range(this.visibleDimCount)).join(
         (enter) => enter.append("text").attr("class", "bottomHeader Header").on("click", _ScatterPlotMatrix.prototype.clickColTitle.bind(thisMPlot)),
         (update) => update,
@@ -10078,9 +10089,9 @@
         return thisMPlot.zColumn === thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]];
       }).attr("transform", function(colIndex) {
         if (thisMPlot.rotateTitle) {
-          return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.height + 55})rotate(-10)`;
+          return `translate(${tileWidth * (colIndex + 0.3)}, ${thisMPlot.getSize() + 55})rotate(-10)`;
         } else {
-          return `translate(${tileWidth * (colIndex + 0.5)}, ${thisMPlot.height + 45})`;
+          return `translate(${tileWidth * (colIndex + 0.5)}, ${thisMPlot.getSize() + 45})`;
         }
       }).each(function(colIndex) {
         ScatterPlot.tspanColumnTitleTB(select_default2(this), thisMPlot.spData.columns[thisMPlot.spData.dimensions[thisMPlot.xStartingDimIndex + colIndex]]);
@@ -10089,7 +10100,7 @@
     initLeftHeaders() {
       const thisMPlot = this;
       const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
-      const tileHeight = this.height / thisMPlot.visibleDimCount;
+      const tileHeight = this.getSize() / thisMPlot.visibleDimCount;
       mspGroup.selectAll(".leftHeader").data(range(this.visibleDimCount)).join(
         (enter) => enter.append("text").attr("class", "leftHeader Header").on("click", _ScatterPlotMatrix.prototype.clickRowTitle.bind(thisMPlot)),
         (update) => update,
@@ -10136,11 +10147,11 @@
       });
     }
     xSubPlot(plot) {
-      const tileWidth = this.width / this.visibleDimCount;
+      const tileWidth = this.getSize() / this.visibleDimCount;
       return plot.col * tileWidth;
     }
     ySubPlot(plot) {
-      const tileHeight = this.height / this.visibleDimCount;
+      const tileHeight = this.getSize() / this.visibleDimCount;
       return plot.row * tileHeight;
     }
     //***********************************

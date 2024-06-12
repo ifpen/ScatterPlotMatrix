@@ -8313,6 +8313,7 @@
       // RegressionPlot.LINEAR_REP;
       this.continuousCsId = SpConst.CONTINUOUS_CS_IDS[0];
       this.categoricalCsId = SpConst.CATEGORIAL_CS_IDS[0];
+      this.useControlWidgets = false;
       this.bindto = "#" + id2;
       this.style = new Style(this.bindto);
       this.setSize(width, height);
@@ -8345,13 +8346,25 @@
     }
     resize(width, height) {
       this.setSize(width, height);
-      select_default2(this.bindto + " .MultiPlot svg").attr("width", this.width + _MultipleScatterPlot.margin.l + _MultipleScatterPlot.margin.r).attr("height", this.height + _MultipleScatterPlot.margin.b + _MultipleScatterPlot.margin.t);
+      select_default2(this.bindto + " .MultiPlot svg").attr("width", this.width + _MultipleScatterPlot.margin.l + _MultipleScatterPlot.margin.r).attr("height", this.getHeight() + _MultipleScatterPlot.margin.b + _MultipleScatterPlot.margin.t);
       this.removePlots();
       this.updatePlots(ScatterPlot.INIT);
     }
     setSize(width, height) {
       this.width = width - _MultipleScatterPlot.margin.l - _MultipleScatterPlot.margin.r;
       this.height = height - _MultipleScatterPlot.margin.b - _MultipleScatterPlot.margin.t;
+    }
+    getHeight() {
+      if (this.useControlWidgets) {
+        const controlDivNode = select_default2(this.bindto + " .controlDiv").node();
+        if (controlDivNode !== null) {
+          const controlDivHeight = controlDivNode.getBoundingClientRect().height;
+          if (this.height > controlDivHeight) {
+            return this.height - controlDivHeight;
+          }
+        }
+      }
+      return this.height;
     }
     removePlots() {
       this.scatterPlotList.forEach((plot) => {
@@ -8368,10 +8381,10 @@
       this.style.initWith(config.cssRules, config.plotProperties);
       this.scatterPlotList.splice(0, this.scatterPlotList.length);
       this.initData(config);
-      this.buildMainDomElements(config);
+      this.useControlWidgets = config.controlWidgets ? config.controlWidgets : false;
+      this.buildMainDomElements();
       this.visibilityPad.generate(config.visibilityPadId, config.visiblePlots);
       this.selectionPad.generate(config.selectionPadId).update();
-      this.appendPlotSvg();
       this.appendDistribRepSelect();
       this.appendContCsSelect();
       this.appendCatCsSelect();
@@ -8382,6 +8395,8 @@
       this.initZAxisUsedCB();
       this.appendMouseModeSelect();
       this.initRegressionCB();
+      this.selectionPad.update();
+      this.appendPlotSvg();
       this.spData.on(SpData.MOUSE_OVER_POINT_EVENT, _MultipleScatterPlot.prototype.mouseOverEvent.bind(this));
       this.updatePlots(ScatterPlot.INIT);
       this.selectionPad.sendSelectionEvent();
@@ -8539,10 +8554,9 @@
       this.scatterPlotList.push(scatterPlot);
     }
     // eslint-disable-next-line max-lines-per-function
-    buildMainDomElements(config) {
-      const controlWidgets = config.controlWidgets ? config.controlWidgets : false;
+    buildMainDomElements() {
       select_default2(this.bindto + " .mspDiv").remove();
-      const mspDiv = select_default2(this.bindto).append("div").attr("class", "mspDiv").classed("withWidgets", controlWidgets).classed("withoutWidgets", !controlWidgets);
+      const mspDiv = select_default2(this.bindto).append("div").attr("class", "mspDiv").classed("withWidgets", this.useControlWidgets).classed("withoutWidgets", !this.useControlWidgets);
       const controlDiv = mspDiv.append("div").attr("class", "controlDiv");
       const optionalPlotsDiv = controlDiv.append("div").attr("class", "optionalPlotsDiv");
       optionalPlotsDiv.append("div").attr("class", "distribRepDiv").html('Distribution Representation: <span class="distribRepSelect"></span>');
@@ -8568,7 +8582,7 @@
       mspDiv.append("div").attr("class", "MultiPlot");
     }
     appendPlotSvg() {
-      const mspSvg = select_default2(this.bindto + " .MultiPlot").append("svg").attr("width", this.width + _MultipleScatterPlot.margin.l + _MultipleScatterPlot.margin.r).attr("height", this.height + _MultipleScatterPlot.margin.b + _MultipleScatterPlot.margin.t);
+      const mspSvg = select_default2(this.bindto + " .MultiPlot").append("svg").attr("width", this.width + _MultipleScatterPlot.margin.l + _MultipleScatterPlot.margin.r).attr("height", this.getHeight() + _MultipleScatterPlot.margin.b + _MultipleScatterPlot.margin.t);
       mspSvg.append("g").attr("transform", "translate(" + _MultipleScatterPlot.margin.l + "," + _MultipleScatterPlot.margin.t + ")").attr("class", "mspGroup");
       this.appendSvgDefs();
     }
@@ -8585,7 +8599,7 @@
       const mspGroup = select_default2(this.bindto + " .MultiPlot .mspGroup");
       if (updateType & (ScatterPlot.INIT | ScatterPlot.RANGE)) {
         const tileWidth = this.width / this.visibilityPad.nCol - ScatterPlot.margin.l - ScatterPlot.margin.r - (this.legendVisibility ? ScatterPlot.cslTotalWidth : 0);
-        const tileHeight = this.height / thisMPlot.visibilityPad.nRow - ScatterPlot.margin.t - ScatterPlot.margin.b;
+        const tileHeight = this.getHeight() / thisMPlot.visibilityPad.nRow - ScatterPlot.margin.t - ScatterPlot.margin.b;
         this.scatterPlotList.forEach((plot) => {
           plot.height = tileHeight;
           plot.width = tileWidth;
@@ -8617,7 +8631,7 @@
     }
     yScatterPlot(plot) {
       const vcell = this.visibilityPad.vcell(plot);
-      return vcell.vrow * this.height / this.visibilityPad.nRow + ScatterPlot.margin.t;
+      return vcell.vrow * this.getHeight() / this.visibilityPad.nRow + ScatterPlot.margin.t;
     }
     distribRatio() {
       return this.distribVisibility ? ScatterPlot.DISTRIB_RATIO : 0;
