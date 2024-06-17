@@ -1,36 +1,24 @@
-## rhub::check_for_cran()
+## rhub::rc_submit()
 
--- scatterPlotMatrix 0.2.0: NOTE
+Platform:   linux (R-devel)
 
-  Build ID:   scatterPlotMatrix_0.2.0.tar.gz-97177e58fcae4c02bc4d1930e268a362
-  Platform:   Windows Server 2022, R-devel, 64 bit
-  Submitted:  33m 30.5s ago
-  Build time: 2m 39s
+Status: OK
 
-> checking for detritus in the temp directory ... NOTE
-  Found the following files/directories:
-    'lastMiKTeXException'
+Platform:   macos (R-devel)
 
-0 errors √ | 0 warnings √ | 1 note x
+Status: OK
 
--- scatterPlotMatrix 0.2.0: OK
+Platform:   macos-arm64 (R-devel)
 
-  Build ID:   scatterPlotMatrix_0.2.0.tar.gz-d9e6b6f362d3422d9b64c50ce6d425f6
-  Platform:   Ubuntu Linux 20.04.1 LTS, R-release, GCC
-  Submitted:  33m 30.6s ago
-  Build time: 14m 56.4s
+Status: OK
 
-0 errors √ | 0 warnings √ | 0 notes √
+## devtools::check()
 
--- scatterPlotMatrix 0.2.0: OK
+── R CMD check results ───────────────────────────────────────────────────────────────────── parallelPlot 0.4.0 ────
+Duration: 50.5s
 
-  Build ID:   scatterPlotMatrix_0.2.0.tar.gz-c8f6c0917853453684529987d7938a11
-  Platform:   Fedora Linux, R-devel, clang, gfortran
-  Submitted:  33m 30.6s ago
-  Build time: 15m 55.8s
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
 
-0 errors √ | 0 warnings √ | 0 notes √
+## R CMD check --as-cran
 
-## R CMD check results
-
-0 errors √ | 0 warnings √ | 0 notes √
+Status: OK
