@@ -18839,11 +18839,13 @@ var SpData = class _SpData {
               xyCutoff[0][0] = xyCutoff[0][1];
               xyCutoff[0][1] = tmp;
             }
-            if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
-              xyCutoff[0][0] = xMin;
-            }
-            if (xyCutoff[0][1] > xMax || xyCutoff[0][1] < xMin) {
-              xyCutoff[0][1] = xMax;
+            if (this.columns[xDim].categories === null) {
+              if (xyCutoff[0][0] < xMin || xyCutoff[0][0] > xMax) {
+                xyCutoff[0][0] = xMin;
+              }
+              if (xyCutoff[0][1] > xMax || xyCutoff[0][1] < xMin) {
+                xyCutoff[0][1] = xMax;
+              }
             }
           } else {
             xyCutoff[0] = [xMin, xMax];
@@ -18863,11 +18865,13 @@ var SpData = class _SpData {
               xyCutoff[1][0] = xyCutoff[1][1];
               xyCutoff[1][1] = tmp;
             }
-            if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
-              xyCutoff[1][0] = yMin;
-            }
-            if (xyCutoff[1][1] > yMax || xyCutoff[1][1] < yMin) {
-              xyCutoff[1][1] = yMax;
+            if (this.columns[yDim].categories === null) {
+              if (xyCutoff[1][0] < yMin || xyCutoff[1][0] > yMax) {
+                xyCutoff[1][0] = yMin;
+              }
+              if (xyCutoff[1][1] > yMax || xyCutoff[1][1] < yMin) {
+                xyCutoff[1][1] = yMax;
+              }
             }
           } else {
             xyCutoff[1] = [yMin, yMax];
